@@ -9,10 +9,12 @@
 </head>
 <body>
 
+<div class="cms-sidebar-backdrop" id="cms-sidebar-backdrop" onclick="toggleCmsSidebar(false)"></div>
+
 <div class="layout">
     
     <!-- LEFT SIDEBAR -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="cms-sidebar">
         <div class="sidebar-header">
             <div class="d-flex align-center gap-1">
                 <div style="width: 8px; height: 8px; background: white;"></div>
@@ -23,23 +25,24 @@
         
         <nav class="sidebar-nav" style="overflow-y: auto;">
             <!-- Main Nav Item -->
-            <div class="nav-item active" style="margin-bottom: 8px;">
+            <div class="nav-item active" id="nav-landing-page" style="margin-bottom: 8px;">
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line></svg>
                 Landing Page
             </div>
             
             <!-- NEW: Sections moved into Sidebar as a submenu -->
-            <div style="padding-left: 48px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px;">
-                <a href="#" class="sidebar-section-link text-sm" data-target="sec-hero" style="color: #fff;">01 // Hero & Bio</a>
+            <div style="padding-left: 20px; display: flex; flex-direction: column; gap: 4px; margin-bottom: 18px;">
+                <a href="#" class="sidebar-section-link text-sm text-sec active" data-target="sec-hero">01 // Hero & Bio</a>
                 <a href="#" class="sidebar-section-link text-sm text-sec" data-target="sec-stats">02 // Stats & Matrix</a>
                 <a href="#" class="sidebar-section-link text-sm text-sec" data-target="sec-skills">03 // Skills & Pillars</a>
                 <a href="#" class="sidebar-section-link text-sm text-sec" data-target="sec-portfolio">04 // Portfolio Seq...</a>
                 <a href="#" class="sidebar-section-link text-sm text-sec" data-target="sec-experience">05 // Experience</a>
                 <a href="#" class="sidebar-section-link text-sm text-sec" data-target="sec-services">06 // Services</a>
                 <a href="#" class="sidebar-section-link text-sm text-sec" data-target="sec-contact">07 // Contact</a>
+                <a href="#" class="sidebar-section-link text-sm text-sec" data-target="sec-journey">08 // Life Journey</a>
             </div>
 
-            <a href="#" class="nav-item" onclick="document.querySelectorAll('.editor-section').forEach(el => el.style.display = 'none'); document.getElementById('sec-inbox').style.display = 'block'; document.querySelectorAll('.sidebar-section-link').forEach(el => {el.style.color = 'var(--text-sec)';});">
+            <a href="#" id="nav-inbox" class="nav-item" onclick="event.preventDefault(); document.querySelectorAll('.editor-section').forEach(el => el.style.display = 'none'); document.getElementById('sec-inbox').style.display = 'block'; document.querySelectorAll('.sidebar-section-link').forEach(el => el.classList.remove('active')); document.getElementById('nav-landing-page').classList.remove('active'); this.classList.add('active'); toggleCmsSidebar(false);">
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
                 Inbox / Inquiries
             </a>
@@ -65,17 +68,20 @@
     <main class="main">
         <header class="main-header">
             <div class="d-flex align-center gap-2">
-                <span class="mono text-xs text-sec" style="line-height:1.2;">PORTFOLIO<br>SUITE</span>
-                <span class="text-sec">&rsaquo;</span>
-                <h1 style="font-size: 13px; font-weight: 600;">LANDING PAGE CONTENT MANAGER</h1>
+                <button type="button" class="cms-mobile-menu-btn" onclick="toggleCmsSidebar()" aria-label="Menu">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+                <span class="mono text-xs text-sec cms-header-meta" style="line-height:1.2;">PORTFOLIO<br>SUITE</span>
+                <span class="text-sec cms-header-meta">&rsaquo;</span>
+                <h1 style="font-size: 13px; font-weight: 600;">CMS MANAGER</h1>
                 
-                <div class="d-flex align-center gap-1" style="margin-left: 24px; border-left: 1px solid var(--border); padding-left: 24px;">
+                <div class="d-flex align-center gap-1 cms-header-meta" style="margin-left: 24px; border-left: 1px solid var(--border); padding-left: 24px;">
                     <div style="width:6px; height:6px; border-radius:50%; background:#10b981;" id="save-status-indicator"></div>
                     <span class="mono text-xs" id="save-status-text">LIVE ROUTER</span>
                 </div>
             </div>
             
-            <div class="d-flex align-center gap-3">
+            <div class="d-flex align-center gap-2">
                 <!-- Lang Toggle -->
                 <div class="d-flex align-center gap-1 cursor-pointer" onclick="toggleCmsLang()" style="border: 1px solid var(--border); border-radius: 20px; padding: 2px;">
                     <span id="cms-lang-en" style="padding: 4px 8px; border-radius: 12px; font-size: 10px; font-weight: bold; background: white; color: black;" class="mono">EN</span>
@@ -87,13 +93,48 @@
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
                 </button>
 
-                <button class="btn btn-ghost" onclick="window.location.reload()">Discard Changes</button>
-                <button class="btn btn-white" id="btn-save">Save & Publish Changes</button>
+                <button class="btn btn-ghost cms-discard-btn" onclick="window.location.reload()">Discard Changes</button>
+                <button class="btn btn-white" id="btn-save">Save & Publish</button>
             </div>
         </header>
         
         <div class="editor">
             <div class="editor-inner">
+
+                <!-- ANALYTICS HUD -->
+                <div class="card" style="margin-bottom: 20px; border-color: rgba(16, 185, 129, 0.25);">
+                    <div class="card-header">
+                        <div class="d-flex align-center">
+                            <span class="badge mono text-xs" style="background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35);">TELEMETRY</span>
+                            <h2 style="font-size: 13px; font-weight: 600;">Portfolio Analytics &amp; Engagement</h2>
+                        </div>
+                        <span class="mono text-xs text-muted">LIVE COUNTERS</span>
+                    </div>
+                    <div class="card-body">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px;">
+                            <div style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 14px;">
+                                <div class="mono text-xs text-muted" style="font-size: 10px; margin-bottom: 4px;">HOME VIEWS</div>
+                                <div style="font-size: 22px; font-weight: 700; color: #fff;">{{ number_format($analytics['home_views'] ?? 0) }}</div>
+                            </div>
+                            <div style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 14px;">
+                                <div class="mono text-xs text-muted" style="font-size: 10px; margin-bottom: 4px;">JOURNEY VIEWS</div>
+                                <div style="font-size: 22px; font-weight: 700; color: #fff;">{{ number_format($analytics['journey_views'] ?? 0) }}</div>
+                            </div>
+                            <div style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 14px;">
+                                <div class="mono text-xs text-muted" style="font-size: 10px; margin-bottom: 4px;">CASE STUDY VIEWS</div>
+                                <div style="font-size: 22px; font-weight: 700; color: #fff;">{{ number_format($analytics['project_views'] ?? 0) }}</div>
+                            </div>
+                            <div style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 14px;">
+                                <div class="mono text-xs text-muted" style="font-size: 10px; margin-bottom: 4px;">AI BOT CHATS</div>
+                                <div style="font-size: 22px; font-weight: 700; color: #34d399;">{{ number_format($analytics['ai_chats'] ?? 0) }}</div>
+                            </div>
+                            <div style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 14px;">
+                                <div class="mono text-xs text-muted" style="font-size: 10px; margin-bottom: 4px;">INBOX INQUIRIES</div>
+                                <div style="font-size: 22px; font-weight: 700; color: #fff;">{{ $analytics['total_inquiries'] ?? 0 }} <span class="mono" style="font-size: 11px; color: #34d399;">({{ $analytics['unread_inquiries'] ?? 0 }} new)</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 
                 <!-- SEC 1 -->
                 <div class="card editor-section" id="sec-hero">
@@ -357,10 +398,62 @@
                         </div>
                     </div>
                     <div class="card-body">
-                        <div class="form-group">
-                            <label class="form-label">INBOUND ROUTING EMAIL ADDRESS</label>
-                            <input type="email" class="form-input" id="input-contact" value="{{ $data['contact_email'] ?? '' }}">
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label class="form-label">INBOUND ROUTING EMAIL ADDRESS (GMAIL)</label>
+                                <input type="email" class="form-input" id="input-contact" value="{{ $data['contact_email'] ?? '' }}" placeholder="muhammad.irfnak@gmail.com">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">GITHUB PROFILE URL</label>
+                                <input type="url" class="form-input" id="input-github" value="{{ $data['contact_github'] ?? 'https://github.com/Irpanai' }}">
+                            </div>
                         </div>
+                        <div class="grid-2" style="margin-top: 16px;">
+                            <div class="form-group">
+                                <label class="form-label">TELEGRAM BOT TOKEN (OPTIONAL REAL-TIME NOTIF)</label>
+                                <input type="text" class="form-input" id="input-telegram-token" value="{{ $data['telegram_bot_token'] ?? '' }}" placeholder="123456789:AAH...">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">TELEGRAM CHAT ID</label>
+                                <input type="text" class="form-input" id="input-telegram-chat-id" value="{{ $data['telegram_chat_id'] ?? '' }}" placeholder="e.g. 987654321">
+                            </div>
+                        </div>
+                        <p class="mono text-xs text-muted" style="margin-top: 10px;">
+                            Setiap pesan baru dari form Start a Collaboration akan otomatis dikirim ke Gmail (via SMTP .env) dan Telegram Bot jika token &amp; chat ID diisi.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- SEC 8: LIFE JOURNEY -->
+                <div class="card editor-section" id="sec-journey" style="display: none;">
+                    <div class="card-header">
+                        <div class="d-flex align-center">
+                            <span class="badge mono text-xs">SEC 8</span>
+                            <h2 style="font-size: 13px; font-weight: 600;">Life Journey Timeline (/journey)</h2>
+                        </div>
+                        <button type="button" class="btn btn-outline mono text-xs" style="padding: 4px 8px;" onclick="addJourneyRow()">+ ADD MILESTONE</button>
+                    </div>
+                    <div class="card-body" id="journey-container">
+                        @foreach(($data['journeys'] ?? []) as $i => $item)
+                        <div class="journey-item grid-2" style="background: var(--bg-input); padding: 16px; margin-bottom: 16px; border: 1px solid var(--border);">
+                            <div class="form-group"><label class="form-label">Year</label><input type="text" class="form-input j-year" value="{{ $item['year'] ?? '' }}"></div>
+                            <div class="form-group"><label class="form-label">Link</label><input type="text" class="form-input j-link" value="{{ $item['link'] ?? '/#portfolio' }}"></div>
+                            <div class="form-group"><label class="form-label">Tag EN</label><input type="text" class="form-input j-tag-en" value="{{ $item['tag_en'] ?? '' }}"></div>
+                            <div class="form-group"><label class="form-label">Tag ID</label><input type="text" class="form-input j-tag-id" value="{{ $item['tag_id'] ?? '' }}"></div>
+                            <div class="form-group"><label class="form-label">Title EN</label><input type="text" class="form-input j-title-en" value="{{ $item['title_en'] ?? '' }}"></div>
+                            <div class="form-group"><label class="form-label">Title ID</label><input type="text" class="form-input j-title-id" value="{{ $item['title_id'] ?? '' }}"></div>
+                            <div class="form-group"><label class="form-label">Badge EN</label><input type="text" class="form-input j-badge-en" value="{{ $item['badge_en'] ?? '' }}"></div>
+                            <div class="form-group"><label class="form-label">Badge ID</label><input type="text" class="form-input j-badge-id" value="{{ $item['badge_id'] ?? '' }}"></div>
+                            <div class="form-group"><label class="form-label">Meta EN</label><input type="text" class="form-input j-meta-en" value="{{ $item['meta_en'] ?? '' }}"></div>
+                            <div class="form-group"><label class="form-label">Meta ID</label><input type="text" class="form-input j-meta-id" value="{{ $item['meta_id'] ?? '' }}"></div>
+                            <div class="form-group"><label class="form-label">Callout EN</label><input type="text" class="form-input j-callout-en" value="{{ $item['callout_en'] ?? '' }}"></div>
+                            <div class="form-group"><label class="form-label">Callout ID</label><input type="text" class="form-input j-callout-id" value="{{ $item['callout_id'] ?? '' }}"></div>
+                            <div class="form-group" style="grid-column: span 2;"><label class="form-label">Image URL</label><input type="text" class="form-input j-image" value="{{ $item['image'] ?? '' }}"></div>
+                            <div class="form-group" style="grid-column: span 2;"><label class="form-label">Description EN</label><textarea class="form-input j-desc-en" rows="2">{{ $item['desc_en'] ?? '' }}</textarea></div>
+                            <div class="form-group" style="grid-column: span 2;"><label class="form-label">Description ID</label><textarea class="form-input j-desc-id" rows="2">{{ $item['desc_id'] ?? '' }}</textarea></div>
+                            <button type="button" class="btn btn-outline text-xs" style="grid-column: span 2; border-color: #ef4444; color: #ef4444;" onclick="this.parentElement.remove()">Remove</button>
+                        </div>
+                        @endforeach
                     </div>
                 </div>
 
@@ -485,6 +578,15 @@
 </div>
 
 <script>
+    function toggleCmsSidebar(forceState) {
+        const sidebar = document.getElementById('cms-sidebar');
+        const backdrop = document.getElementById('cms-sidebar-backdrop');
+        if (!sidebar || !backdrop) return;
+        const shouldOpen = typeof forceState === 'boolean' ? forceState : !sidebar.classList.contains('is-open');
+        sidebar.classList.toggle('is-open', shouldOpen);
+        backdrop.classList.toggle('is-open', shouldOpen);
+    }
+
     // --- SIDEBAR SECTION NAVIGATION ---
     const sectionLinks = document.querySelectorAll('.sidebar-section-link');
     const editorSections = document.querySelectorAll('.editor-section');
@@ -494,12 +596,12 @@
             e.preventDefault();
             // Reset links
             sectionLinks.forEach(l => {
-                l.style.color = 'var(--text-sec)';
                 l.classList.remove('active');
             });
             // Activate current
-            link.style.color = '#fff';
             link.classList.add('active');
+            document.getElementById('nav-landing-page')?.classList.add('active');
+            document.getElementById('nav-inbox')?.classList.remove('active');
             
             // Hide all sections
             editorSections.forEach(sec => sec.style.display = 'none');
@@ -507,6 +609,7 @@
             // Show targeted section
             const targetId = link.getAttribute('data-target');
             document.getElementById(targetId).style.display = 'block';
+            toggleCmsSidebar(false);
         });
     });
 
@@ -610,6 +713,15 @@
         payload.hero_bio_en = document.getElementById('input-hero-bio-en').value;
         payload.hero_bio_id = document.getElementById('input-hero-bio-id').value;
         payload.contact_email = document.getElementById('input-contact').value;
+        if (document.getElementById('input-github')) {
+            payload.contact_github = document.getElementById('input-github').value;
+        }
+        if (document.getElementById('input-telegram-token')) {
+            payload.telegram_bot_token = document.getElementById('input-telegram-token').value;
+        }
+        if (document.getElementById('input-telegram-chat-id')) {
+            payload.telegram_chat_id = document.getElementById('input-telegram-chat-id').value;
+        }
         payload.cv_file = document.getElementById('input-cv-file') ? document.getElementById('input-cv-file').value : '';
         
         if (document.getElementById('input-core-tools')) {
@@ -671,6 +783,26 @@
             tag: el.querySelector('.s-tag').value,
             description_en: el.querySelector('.s-desc-en').value,
             description_id: el.querySelector('.s-desc-id').value
+        }));
+
+        payload.journeys = Array.from(document.querySelectorAll('.journey-item')).map((el, idx) => ({
+            num: idx + 1,
+            side: idx % 2 === 0 ? 'right' : 'left',
+            year: el.querySelector('.j-year').value,
+            tag_en: el.querySelector('.j-tag-en').value,
+            tag_id: el.querySelector('.j-tag-id').value,
+            title_en: el.querySelector('.j-title-en').value,
+            title_id: el.querySelector('.j-title-id').value,
+            desc_en: el.querySelector('.j-desc-en').value,
+            desc_id: el.querySelector('.j-desc-id').value,
+            badge_en: el.querySelector('.j-badge-en').value,
+            badge_id: el.querySelector('.j-badge-id').value,
+            meta_en: el.querySelector('.j-meta-en').value,
+            meta_id: el.querySelector('.j-meta-id').value,
+            callout_en: el.querySelector('.j-callout-en').value,
+            callout_id: el.querySelector('.j-callout-id').value,
+            image: el.querySelector('.j-image').value,
+            link: el.querySelector('.j-link').value
         }));
 
         fetch('/dashboard/save', {
@@ -755,6 +887,30 @@
             </div>
         `;
         document.getElementById('services-container').insertAdjacentHTML('beforeend', html);
+    }
+
+    function addJourneyRow() {
+        const html = `
+            <div class="journey-item grid-2" style="background: var(--bg-input); padding: 16px; margin-bottom: 16px; border: 1px solid var(--border);">
+                <div class="form-group"><label class="form-label">Year</label><input type="text" class="form-input j-year" value="2026"></div>
+                <div class="form-group"><label class="form-label">Link</label><input type="text" class="form-input j-link" value="/#portfolio"></div>
+                <div class="form-group"><label class="form-label">Tag EN</label><input type="text" class="form-input j-tag-en" value="Stop · Milestone"></div>
+                <div class="form-group"><label class="form-label">Tag ID</label><input type="text" class="form-input j-tag-id" value="Titik · Pencapaian"></div>
+                <div class="form-group"><label class="form-label">Title EN</label><input type="text" class="form-input j-title-en" value="New Milestone"></div>
+                <div class="form-group"><label class="form-label">Title ID</label><input type="text" class="form-input j-title-id" value="Pencapaian Baru"></div>
+                <div class="form-group"><label class="form-label">Badge EN</label><input type="text" class="form-input j-badge-en" value="Engineering"></div>
+                <div class="form-group"><label class="form-label">Badge ID</label><input type="text" class="form-input j-badge-id" value="Rekayasa"></div>
+                <div class="form-group"><label class="form-label">Meta EN</label><input type="text" class="form-input j-meta-en" value="Verified"></div>
+                <div class="form-group"><label class="form-label">Meta ID</label><input type="text" class="form-input j-meta-id" value="Terverifikasi"></div>
+                <div class="form-group"><label class="form-label">Callout EN</label><input type="text" class="form-input j-callout-en" value="Key Milestone"></div>
+                <div class="form-group"><label class="form-label">Callout ID</label><input type="text" class="form-input j-callout-id" value="Tonggak Penting"></div>
+                <div class="form-group" style="grid-column: span 2;"><label class="form-label">Image URL</label><input type="text" class="form-input j-image" value="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=600&q=80"></div>
+                <div class="form-group" style="grid-column: span 2;"><label class="form-label">Description EN</label><textarea class="form-input j-desc-en" rows="2"></textarea></div>
+                <div class="form-group" style="grid-column: span 2;"><label class="form-label">Description ID</label><textarea class="form-input j-desc-id" rows="2"></textarea></div>
+                <button type="button" class="btn btn-outline text-xs" style="grid-column: span 2; border-color: #ef4444; color: #ef4444;" onclick="this.parentElement.remove()">Remove</button>
+            </div>
+        `;
+        document.getElementById('journey-container').insertAdjacentHTML('beforeend', html);
     }
 
     function uploadHeroImage(event) {

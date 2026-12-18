@@ -4,10 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>MUHAMMAD IRFAN AKBAR | Senior Graphic Designer & Full-Stack Web Developer</title>
+    <title>{{ $data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR' }} | {{ $data['hero_role'] ?? 'Full-Stack Web Developer & Software Engineer' }}</title>
+    @include('partials.seo-meta', ['data' => $data])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
     @vite(['resources/css/app.css'])
     <style>
         body { font-family: 'Inter', sans-serif; }
@@ -20,6 +22,9 @@
         .lang-id { display: none; }
         html[lang="id"] .lang-en { display: none; }
         html[lang="id"] .lang-id { display: inline; }
+        html[lang="id"] ul.lang-id { display: block; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         
         /* Custom scrollbar */
         ::-webkit-scrollbar { width: 8px; }
@@ -29,78 +34,89 @@
         html:not(.dark) ::-webkit-scrollbar-track { background: #f0f0f0; }
         html:not(.dark) ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
         html:not(.dark) ::-webkit-scrollbar-thumb:hover { background: #999; }
+
+        @keyframes blink-cursor {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+        .typing-cursor {
+            animation: blink-cursor 0.9s infinite;
+        }
+        @keyframes plane-fly {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+            45% { transform: translate(12px, -10px) scale(1.08) rotate(-8deg); opacity: 1; }
+            100% { transform: translate(42px, -32px) scale(0.75) rotate(-18deg); opacity: 0; }
+        }
+        .animate-plane-fly {
+            animation: plane-fly 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes plane-hover {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(3px, -4px) rotate(-6deg); }
+        }
+        .animate-plane-hover {
+            animation: plane-hover 2.6s ease-in-out infinite;
+        }
+        @keyframes card-shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+        .animate-card-shake {
+            animation: card-shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+        .contact-flip-scene {
+            perspective: 1400px;
+            position: relative;
+            width: 100%;
+        }
+        .contact-flip-inner {
+            position: relative;
+            width: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .contact-flip-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+        .contact-face {
+            width: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .contact-face-front {
+            position: relative;
+            transform: rotateY(0deg);
+            z-index: 2;
+        }
+        .contact-face-back {
+            position: absolute;
+            inset: 0;
+            transform: rotateY(180deg);
+            z-index: 1;
+            pointer-events: none;
+        }
+        .contact-flip-inner.is-flipped .contact-face-front {
+            pointer-events: none;
+        }
+        .contact-flip-inner.is-flipped .contact-face-back {
+            pointer-events: auto;
+            z-index: 3;
+        }
     </style>
 </head>
-<body class="min-h-screen relative dark:bg-[#080808] bg-zinc-50 dark:text-white text-zinc-900 transition-colors duration-300">
-    <!-- Grid overlay fader -->
-    <div class="absolute inset-0 dark:bg-grid-dark bg-grid-light z-0"></div>
-    <div class="absolute inset-0 dark:bg-[#080808]/90 bg-zinc-50/90 z-0"></div> 
+<body class="min-h-screen relative overflow-x-hidden dark:bg-[#080808] bg-zinc-50 dark:text-white text-zinc-900 transition-colors duration-300">
+    <!-- Grid overlay fader + Lightweight Radial Ambient Glows (GPU-friendly) -->
+    <div class="fixed inset-0 dark:bg-grid-dark bg-grid-light z-0 pointer-events-none"></div>
+    <div class="fixed inset-0 z-0 pointer-events-none dark:bg-[#080808]/80 bg-zinc-50/75"></div>
+    @include('partials.ambient-light')
+    @include('partials.navbar', ['activePage' => 'home', 'data' => $data])
     
-    <div class="relative z-10 w-full max-w-[1800px] px-5 md:px-8 xl:px-12 mx-auto py-8">
+    <div class="relative z-10 w-full max-w-[1800px] px-5 md:px-8 xl:px-12 mx-auto pt-4 pb-8">
         
-        <!-- Navbar -->
-        <nav class="flex flex-col lg:flex-row items-center justify-between gap-6 mb-12">
-            <!-- Left: Brand & Mobile Actions -->
-            <div class="flex items-center justify-between w-full lg:w-auto">
-                <!-- Brand -->
-                <div class="flex items-center gap-3">
-                    <div class="w-3 h-3 dark:bg-white bg-black hidden sm:block"></div>
-                    <span class="font-bold dark:text-white text-black tracking-widest text-[12px] sm:text-sm md:text-base lg:text-lg uppercase">{{ $data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR' }}</span>
-                    <span class="dark:text-zinc-600 text-zinc-400 font-mono text-[10px] tracking-widest ml-2 hidden xl:inline-block">/ ARCH.01 // SYSTEM</span>
-                </div>
-                
-                <!-- Mobile Actions (Theme & Hamburger) -->
-                <div class="flex items-center gap-2 lg:hidden">
-                    <button onclick="toggleTheme()" class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 dark:text-zinc-400 text-zinc-500 dark:hover:text-white hover:text-black w-8 h-8 rounded-full flex items-center justify-center transition-colors shadow-sm">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
-                    </button>
-                    <button onclick="toggleMobileMenu()" class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 dark:text-zinc-400 text-zinc-500 dark:hover:text-white hover:text-black w-8 h-8 rounded-full flex items-center justify-center transition-colors shadow-sm">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-                    </button>
-                </div>
-            </div>
-            
-            <!-- Center: Navigation Links (Desktop) -->
-            <div class="hidden lg:flex dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 rounded-full px-2 py-1.5 gap-1 text-sm shadow-sm">
-                <a href="#about" class="dark:text-white text-black font-medium dark:bg-[#2a2a2a] bg-zinc-100 px-4 xl:px-5 py-2 rounded-full whitespace-nowrap">
-                    <span class="lang-en">About</span><span class="lang-id">Tentang</span>
-                </a>
-                <a href="#skills" class="dark:text-zinc-400 text-zinc-500 hover:text-black dark:hover:text-white dark:hover:bg-[#1a1a1a] hover:bg-zinc-50 transition-colors px-4 xl:px-5 py-2 rounded-full whitespace-nowrap">
-                    <span class="lang-en">Skills</span><span class="lang-id">Keahlian</span>
-                </a>
-                <a href="#experience" class="dark:text-zinc-400 text-zinc-500 hover:text-black dark:hover:text-white dark:hover:bg-[#1a1a1a] hover:bg-zinc-50 transition-colors px-4 xl:px-5 py-2 rounded-full whitespace-nowrap">
-                    <span class="lang-en">Experience</span><span class="lang-id">Pengalaman</span>
-                </a>
-                <a href="#portfolio" class="dark:text-zinc-400 text-zinc-500 hover:text-black dark:hover:text-white dark:hover:bg-[#1a1a1a] hover:bg-zinc-50 transition-colors px-4 xl:px-5 py-2 rounded-full whitespace-nowrap">
-                    <span class="lang-en">Portfolio</span><span class="lang-id">Portofolio</span>
-                </a>
-                <a href="#services" class="dark:text-zinc-400 text-zinc-500 hover:text-black dark:hover:text-white dark:hover:bg-[#1a1a1a] hover:bg-zinc-50 transition-colors px-4 xl:px-5 py-2 rounded-full whitespace-nowrap">
-                    <span class="lang-en">Services</span><span class="lang-id">Layanan</span>
-                </a>
-                <a href="#contact" class="dark:text-zinc-400 text-zinc-500 hover:text-black dark:hover:text-white dark:hover:bg-[#1a1a1a] hover:bg-zinc-50 transition-colors px-4 xl:px-5 py-2 rounded-full whitespace-nowrap">
-                    <span class="lang-en">Contact</span><span class="lang-id">Kontak</span>
-                </a>
-            </div>
-            
-            <!-- Right: Actions (Desktop) -->
-            <div class="hidden lg:flex items-center gap-3">
-                <!-- Lang Toggle -->
-                <div class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 rounded-full p-1 flex text-xs font-mono cursor-pointer shadow-sm" onclick="toggleLang()">
-                    <span id="lang-en-btn" class="dark:bg-white bg-black dark:text-black text-white px-3 py-1.5 rounded-full font-bold transition-colors">EN</span>
-                    <span id="lang-id-btn" class="dark:text-zinc-400 text-zinc-500 px-3 py-1.5 rounded-full transition-colors">ID</span>
-                </div>
-                
-                <!-- Theme Toggle -->
-                <button onclick="toggleTheme()" id="theme-btn" class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 dark:text-zinc-400 text-zinc-500 dark:hover:text-white hover:text-black w-9 h-9 rounded-full flex items-center justify-center transition-colors shadow-sm">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
-                </button>
-                
-                <!-- CMS Button -->
-                <a href="/dashboard" class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 dark:hover:bg-[#1a1a1a] hover:bg-zinc-50 dark:text-zinc-300 text-zinc-600 px-4 py-2 rounded-full text-xs font-mono flex items-center gap-2 transition-colors shadow-sm">
-                    <span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span> CMS
-                </a>
-            </div>
-        </nav>
+        <div id="about" class="h-20 lg:h-24"></div>
 
         <!-- Status Bar -->
         @php $isAvailable = ($data['hero_availability_status'] ?? '1') == '1'; @endphp
@@ -110,7 +126,7 @@
                 <span class="dark:text-white text-black font-bold">STATUS: {{ $isAvailable ? 'ONLINE' : 'BUSY' }}</span> // {{ $isAvailable ? 'ARCH.VERIFIED' : 'STANDBY MODE' }}
             </div>
             <div class="font-mono text-[10px] text-zinc-500 tracking-widest uppercase hidden sm:block">
-                COORDINATES [33.8844° N, 73.0479° E]
+                COORDINATES [3.3194° S, 114.5908° E]
             </div>
         </div>
 
@@ -118,9 +134,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             
             <!-- Left Column: Content -->
-            <div class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 rounded-2xl p-6 md:p-10 relative flex flex-col justify-between overflow-hidden group shadow-sm transition-colors duration-300">
-                <!-- Hover Glow -->
-                <div class="absolute -top-40 -right-40 w-80 h-80 dark:bg-white/5 bg-black/5 rounded-full blur-[100px] opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+            <div class="dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-2xl p-6 md:p-10 relative flex flex-col justify-between overflow-hidden group shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-colors duration-300">
                 
                 <!-- Top Right Arch Canvas -->
                 <span class="absolute top-6 right-8 font-mono text-[10px] text-zinc-400 dark:text-zinc-600 tracking-widest hidden md:block">
@@ -146,9 +160,9 @@
                         {!! $formattedName !!}
                     </h1>
                     
-                    <!-- Subtitle -->
-                    <h2 class="text-lg md:text-2xl font-medium dark:text-zinc-300 text-zinc-700 mb-6 break-words">
-                        {{ $data['hero_role'] ?? 'Senior Graphic Designer & Full-Stack Web Developer' }}
+                    <!-- Subtitle with Typewriter -->
+                    <h2 class="text-lg md:text-2xl font-medium dark:text-zinc-300 text-zinc-700 mb-6 break-words min-h-[1.75em]">
+                        <span id="typed-role">{{ $data['hero_role'] ?? 'Senior Graphic Designer & Full-Stack Web Developer' }}</span><span class="typing-cursor inline-block w-[2px] h-[1.05em] bg-emerald-500 align-middle ml-1"></span>
                     </h2>
                     
                     <!-- Bio -->
@@ -157,13 +171,13 @@
                         <span class="lang-id">{{ $data['hero_bio_id'] ?? 'Menciptakan pengalaman digital yang berdampak, identitas visual yang cermat, dan antarmuka web modern yang bersih melalui disiplin geometris yang kuat dan minimalisme arsitektural.' }}</span>
                     </p>
                     
-                    <!-- Buttons -->
+                    <!-- Buttons (Glassmorphic) -->
                     <div class="flex flex-wrap items-center gap-4 mb-6 relative z-10">
-                        <a href="#portfolio" class="dark:bg-white bg-black dark:text-black text-white hover:opacity-90 font-semibold px-6 py-3.5 rounded-lg flex items-center gap-2 transition-opacity">
+                        <a href="#portfolio" class="dark:bg-emerald-500/20 bg-emerald-500/15 backdrop-blur-md border border-emerald-500/40 dark:text-emerald-300 text-emerald-700 hover:bg-emerald-500/30 font-semibold px-6 py-3.5 rounded-xl flex items-center gap-2 transition-all shadow-lg shadow-emerald-500/10">
                             <span class="lang-en">Explore Projects &darr;</span>
                             <span class="lang-id">Jelajahi Proyek &darr;</span>
                         </a>
-                        <a href="{{ route('cv.view') }}" target="_blank" rel="noopener noreferrer" class="dark:bg-[#1a1a1a] bg-zinc-50 border dark:border-[#333] border-zinc-200 dark:text-white text-black dark:hover:bg-[#222] hover:bg-zinc-100 font-medium px-6 py-3.5 rounded-lg flex items-center gap-2 transition-colors group">
+                        <a href="{{ route('cv.view') }}" target="_blank" rel="noopener noreferrer" class="dark:bg-white/[0.06] bg-black/[0.04] backdrop-blur-md border dark:border-white/15 border-black/10 dark:text-white text-black dark:hover:bg-white/[0.12] hover:bg-black/[0.08] font-medium px-6 py-3.5 rounded-xl flex items-center gap-2 transition-all group">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-zinc-400 group-hover:text-current transition-colors"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
                             <span class="lang-en">View & Download CV &nearr;</span>
                             <span class="lang-id">Lihat & Unduh CV &nearr;</span>
@@ -181,7 +195,7 @@
                 <div class="dark:bg-[#0a0a0a] bg-zinc-50/50 rounded-xl p-6 grid grid-cols-3 gap-4 border dark:border-[#1a1a1a] border-zinc-100 mt-auto">
                     @forelse($data['stats'] ?? [] as $stat)
                     <div>
-                        <div class="text-3xl md:text-5xl font-bold dark:text-white text-black mb-1 tracking-tight">{{ $stat['value'] }}</div>
+                        <div class="text-3xl md:text-5xl font-bold dark:text-white text-black mb-1 tracking-tight stat-counter" data-target="{{ $stat['value'] }}">{{ $stat['value'] }}</div>
                         <div class="font-mono text-[9px] md:text-[10px] text-zinc-500 tracking-wider uppercase">
                             <span class="lang-en">{{ $stat['label_en'] }}</span>
                             <span class="lang-id">{{ $stat['label_id'] ?? $stat['label_en'] }}</span>
@@ -206,11 +220,11 @@
             </div>
             
             <!-- Right Column: Image -->
-            <div class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 rounded-2xl p-4 flex flex-col group shadow-sm transition-colors duration-300">
+            <div class="dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-2xl p-4 flex flex-col group shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-colors duration-300">
                 <div class="relative w-full h-[450px] sm:h-[600px] lg:h-full min-h-[450px] sm:min-h-[600px] rounded-xl overflow-hidden dark:bg-[#1a1a1a] bg-zinc-100">
                     
                     <!-- Background Grid inside image -->
-                    <div class="absolute inset-0 dark:bg-grid-dark bg-grid-light opacity-30 z-0 mix-blend-overlay"></div>
+                    <div class="absolute inset-0 dark:bg-grid-dark bg-grid-light opacity-30 z-0"></div>
                     
                     <!-- Top Left Label -->
                     <div class="absolute top-5 left-5 font-mono text-[10px] text-zinc-300 dark:text-zinc-500 z-20 tracking-widest drop-shadow-md">
@@ -218,7 +232,7 @@
                     </div>
                     
                     <!-- The Portrait Image -->
-                    <img src="{{ $data['hero_image'] ?? 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' }}" alt="Portrait" class="absolute inset-0 w-full h-full object-cover z-10 transition-transform duration-700 group-hover:scale-105" style="filter: grayscale(100%) contrast(120%) brightness(0.8); object-position: center {{ $data['hero_image_align'] ?? '50' }}%;">
+                    <img src="{{ $data['hero_image'] ?? '/portfolio/profile.jpg' }}" alt="Portrait" class="absolute inset-0 w-full h-full object-cover z-10 transition-transform duration-700 group-hover:scale-105" style="filter: grayscale(100%) contrast(115%) brightness(0.88); object-position: center {{ $data['hero_image_align'] ?? '50' }}%;">
                     
                     <!-- Vignette overlay -->
                     <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent z-10"></div>
@@ -241,7 +255,7 @@
         <!-- Skills Matrix Section -->
         <div class="mt-32 mb-20" id="skills">
             <!-- Section Header -->
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-6" data-aos="fade-up">
                 <div>
                     <div class="font-mono text-[10px] text-zinc-500 tracking-widest uppercase mb-2">
                         <span class="lang-en">CAPABILITIES & TAXONOMY</span>
@@ -263,7 +277,7 @@
                 
                 @foreach($data['skills'] ?? [] as $index => $skill)
                 <!-- Pillar {{ sprintf('%02d', $index + 1) }} -->
-                <div class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 rounded-xl p-6 md:p-8 flex flex-col group shadow-sm transition-all duration-300 hover:-translate-y-1 dark:hover:border-[#444] hover:border-zinc-400">
+                <div class="interactive-card dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-xl p-6 md:p-8 flex flex-col group shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" data-aos="fade-up" data-aos-delay="{{ $index * 100 }}">
                     <div class="flex justify-between items-start mb-10">
                         <div class="font-mono text-[10px] text-zinc-500 tracking-widest">PIL.{{ sprintf('%02d', $index + 1) }}</div>
                         <div class="dark:text-white text-black opacity-80">
@@ -280,12 +294,18 @@
                         <span class="lang-id">{{ $skill['description_id'] ?? $skill['description_en'] }}</span>
                     </p>
                     @endif
-                    <ul class="space-y-3 mb-12">
-                        @foreach(explode(',', $skill['items_en']) as $item)
-                        <li class="flex items-start gap-3 text-sm dark:text-zinc-300 text-zinc-700 font-medium lang-en"><div class="w-1.5 h-1.5 dark:bg-zinc-400 bg-zinc-600 mt-1.5 flex-shrink-0"></div>{{ trim($item) }}</li>
+                    <ul class="space-y-3 mb-12 lang-en">
+                        @foreach(preg_split('/,\s*(?![^()]*\))/', $skill['items_en'] ?? '') as $item)
+                        @if(trim($item) !== '')
+                        <li class="flex items-start gap-3 text-sm dark:text-zinc-300 text-zinc-700 font-medium"><span class="w-1.5 h-1.5 dark:bg-zinc-400 bg-zinc-600 mt-1.5 shrink-0"></span><span>{{ trim($item) }}</span></li>
+                        @endif
                         @endforeach
-                        @foreach(explode(',', $skill['items_id'] ?? $skill['items_en']) as $item)
-                        <li class="flex items-start gap-3 text-sm dark:text-zinc-300 text-zinc-700 font-medium lang-id"><div class="w-1.5 h-1.5 dark:bg-zinc-400 bg-zinc-600 mt-1.5 flex-shrink-0"></div>{{ trim($item) }}</li>
+                    </ul>
+                    <ul class="space-y-3 mb-12 lang-id">
+                        @foreach(preg_split('/,\s*(?![^()]*\))/', $skill['items_id'] ?? $skill['items_en'] ?? '') as $item)
+                        @if(trim($item) !== '')
+                        <li class="flex items-start gap-3 text-sm dark:text-zinc-300 text-zinc-700 font-medium"><span class="w-1.5 h-1.5 dark:bg-zinc-400 bg-zinc-600 mt-1.5 shrink-0"></span><span>{{ trim($item) }}</span></li>
+                        @endif
                         @endforeach
                     </ul>
                     <div class="mt-auto font-mono text-[9px] text-zinc-600 tracking-widest uppercase">SPECS: COGNITIVE / SYNC</div>
@@ -296,14 +316,14 @@
         </div>
         
         <!-- Core Tooling Suite Section -->
-        <div class="mb-24 dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 rounded-xl p-4 md:p-5 flex flex-col xl:flex-row items-center xl:justify-between gap-6 shadow-sm transition-colors duration-300">
+        <div class="interactive-card mb-24 dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-xl p-4 md:p-5 flex flex-col xl:flex-row items-center xl:justify-between gap-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
             <div class="flex items-center gap-3 font-mono text-[10px] dark:text-zinc-400 text-zinc-500 tracking-widest uppercase shrink-0 w-full xl:w-auto">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
                 CORE TOOLING SUITE //
             </div>
             <div class="flex flex-wrap items-center xl:justify-end gap-3 w-full xl:w-auto">
                 @php
-                    $coreTools = explode(',', $data['core_tools'] ?? 'Figma Pro, Adobe Creative Cloud (Ps, Ai, Pr), VS Code Engine, CapCut Pro, Git & CLI');
+                    $coreTools = preg_split('/,\s*(?![^()]*\))/', $data['core_tools'] ?? 'Figma Pro, Adobe Creative Cloud (Ps, Ai, Pr), VS Code Engine, CapCut Pro, Git & CLI');
                 @endphp
                 @foreach($coreTools as $tool)
                 <span class="dark:bg-[#1e1e1e] bg-zinc-100 dark:text-zinc-300 text-zinc-700 font-mono text-[10px] px-3.5 py-2 rounded-full flex items-center gap-2 border dark:border-[#2a2a2a] border-zinc-200 transition-colors">
@@ -321,20 +341,32 @@
                     <div class="font-mono text-[10px] text-zinc-500 tracking-widest uppercase mb-2">CURATED WORKS // Q1 2026</div>
                     <h2 class="text-4xl md:text-5xl font-bold dark:text-white text-black tracking-tight uppercase">FEATURED PORTFOLIO</h2>
                 </div>
-                <div class="flex flex-wrap gap-2 md:gap-4 font-mono text-[10px] tracking-widest font-bold" id="portfolio-filters">
-                    @php
-                        $projectsCount = count($data['projects'] ?? []);
-                        $categories = [];
-                        foreach($data['projects'] ?? [] as $p) {
-                            $cat = strtoupper($p['category'] ?? 'WEB PLATFORM');
-                            if(!isset($categories[$cat])) $categories[$cat] = 0;
-                            $categories[$cat]++;
-                        }
-                    @endphp
-                    <button class="filter-btn active dark:bg-white bg-black dark:text-black text-white px-4 py-2 uppercase transition-colors" data-filter="all">ALL [{{ sprintf('%02d', $projectsCount) }}]</button>
-                    @foreach($categories as $cat => $count)
-                    <button class="filter-btn dark:text-zinc-500 text-zinc-400 dark:hover:text-white hover:text-black px-2 py-2 uppercase transition-colors" data-filter="{{ strtolower($cat) }}">{{ $cat }} [{{ sprintf('%02d', $count) }}]</button>
-                    @endforeach
+                <div class="w-full md:w-auto max-w-full flex items-center gap-2 dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-full p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                    <span class="hidden sm:inline-flex items-center gap-1.5 pl-3 pr-1 font-mono text-[9px] dark:text-zinc-500 text-zinc-400 tracking-widest uppercase shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-500"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                        FILTER
+                    </span>
+                    <button type="button" onclick="document.getElementById('portfolio-filters').scrollBy({left: -180, behavior: 'smooth'})" aria-label="Scroll filters left" class="w-7 h-7 rounded-full dark:bg-white/[0.05] bg-black/[0.04] border dark:border-white/10 border-black/10 dark:text-zinc-400 text-zinc-600 hover:text-emerald-500 flex items-center justify-center shrink-0 transition-colors cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                    </button>
+                    <div class="flex items-center gap-1.5 font-mono text-[10px] tracking-wider font-semibold overflow-x-auto whitespace-nowrap no-scrollbar min-w-0 flex-1" id="portfolio-filters">
+                        @php
+                            $projectsCount = count($data['projects'] ?? []);
+                            $categories = [];
+                            foreach($data['projects'] ?? [] as $p) {
+                                $cat = strtoupper($p['category'] ?? 'WEB PLATFORM');
+                                if(!isset($categories[$cat])) $categories[$cat] = 0;
+                                $categories[$cat]++;
+                            }
+                        @endphp
+                        <button class="filter-btn active shrink-0 rounded-full dark:bg-emerald-500/20 bg-emerald-500/15 border border-emerald-500/45 dark:text-emerald-300 text-emerald-700 px-3.5 py-1.5 uppercase transition-all cursor-pointer" data-filter="all">ALL [{{ sprintf('%02d', $projectsCount) }}]</button>
+                        @foreach($categories as $cat => $count)
+                        <button class="filter-btn shrink-0 rounded-full dark:bg-white/[0.04] bg-black/[0.03] border dark:border-white/10 border-black/10 dark:text-zinc-300 text-zinc-600 hover:border-emerald-500/40 dark:hover:text-white hover:text-black px-3.5 py-1.5 uppercase transition-all cursor-pointer" data-filter="{{ strtolower($cat) }}">{{ $cat }} [{{ sprintf('%02d', $count) }}]</button>
+                        @endforeach
+                    </div>
+                    <button type="button" onclick="document.getElementById('portfolio-filters').scrollBy({left: 180, behavior: 'smooth'})" aria-label="Scroll filters right" class="w-7 h-7 rounded-full dark:bg-white/[0.05] bg-black/[0.04] border dark:border-white/10 border-black/10 dark:text-zinc-400 text-zinc-600 hover:text-emerald-500 flex items-center justify-center shrink-0 transition-colors cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
                 </div>
             </div>
             
@@ -343,9 +375,9 @@
                 
                 @foreach($data['projects'] ?? [] as $index => $project)
                 <!-- Project {{ $index + 1 }} -->
-                <div class="portfolio-card dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 flex flex-col group shadow-sm transition-all duration-300" data-category="{{ strtolower($project['category'] ?? 'web platform') }}">
+                <div class="portfolio-card interactive-card dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-2xl overflow-hidden flex flex-col group shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" data-aos="fade-up" data-aos-delay="{{ ($index % 2) * 120 }}" data-category="{{ strtolower($project['category'] ?? 'web platform') }}">
                     <div class="relative h-64 md:h-[340px] w-full overflow-hidden dark:bg-[#0a0a0a] bg-zinc-200 border-b dark:border-[#222] border-zinc-200">
-                        <img src="{{ $project['image'] }}" alt="{{ $project['title_en'] }}" class="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700">
+                        <img src="{{ $project['image'] }}" alt="{{ $project['title_en'] }}" loading="lazy" decoding="async" class="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700">
                         <div class="absolute top-4 left-4 font-mono text-[10px] text-white tracking-wider z-10 drop-shadow-md">
                             <div class="uppercase">{{ $project['top_label'] ?? 'ID: PRJ-' . sprintf('%02d', $index + 1) . ' // WEB' }}</div>
                         </div>
@@ -372,21 +404,11 @@
                                 @endif
                             </div>
                             <div class="flex gap-2">
-                                <button type="button" onclick="openPortfolioModal({{ htmlspecialchars(json_encode([
-                                    'title_en' => $project['title_en'],
-                                    'title_id' => $project['title_id'] ?? $project['title_en'],
-                                    'category' => $project['category'] ?? 'WEB PLATFORM',
-                                    'year' => $project['year'] ?? '2024',
-                                    'image' => $project['image'],
-                                    'description_en' => $project['description_en'],
-                                    'description_id' => $project['description_id'] ?? $project['description_en'],
-                                    'tags' => $project['tags'] ?? '',
-                                    'link' => $project['link'] ?? '#'
-                                ])) }})" class="dark:bg-white bg-black dark:text-black text-white text-xs font-bold px-4 py-2.5 flex items-center gap-2 dark:hover:bg-zinc-200 hover:bg-zinc-800 transition-colors">
+                                <a href="{{ !empty($project['id']) ? route('projects.show', $project['id']) : '#' }}" class="backdrop-blur-md dark:bg-emerald-500/20 bg-emerald-500/15 border border-emerald-500/40 dark:text-emerald-300 text-emerald-700 hover:bg-emerald-500/30 rounded-xl text-xs font-bold px-4 py-2.5 flex items-center gap-2 transition-all shadow-sm">
                                     CASE STUDY &rarr;
-                                </button>
+                                </a>
                                 @if(!empty($project['action_icon']))
-                                <a href="{{ $project['link'] }}" target="_blank" class="dark:bg-[#1a1a1a] bg-zinc-100 dark:text-zinc-300 text-zinc-700 dark:hover:text-white hover:text-black px-3 py-2.5 flex items-center justify-center transition-colors">
+                                <a href="{{ $project['link'] }}" target="_blank" class="dark:bg-[#1a1a1a] bg-zinc-100 border dark:border-white/10 border-black/10 rounded-xl dark:text-zinc-300 text-zinc-700 dark:hover:text-white hover:text-black px-3 py-2.5 flex items-center justify-center transition-colors">
                                     {!! $project['action_icon'] !!}
                                 </a>
                                 @endif
@@ -397,13 +419,118 @@
                 @endforeach
                 
             </div>
+
+            <!-- GitHub Live Telemetry Strip -->
+            @if (!empty($github))
+            <div class="interactive-card mt-10 dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-2xl p-6 md:p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" data-aos="fade-up">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <div class="font-mono text-[10px] dark:text-emerald-400 text-emerald-600 tracking-widest uppercase mb-1 flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            GITHUB // LIVE TELEMETRY
+                        </div>
+                        <h3 class="text-xl md:text-2xl font-bold dark:text-white text-black tracking-tight">
+                            {{ '@' . ($github['username'] ?? 'Irpanai') }}
+                            <span class="text-sm font-normal dark:text-zinc-400 text-zinc-600 ml-2">
+                                &bull; {{ $github['public_repos'] ?? 0 }} Public Repos &bull; {{ $github['followers'] ?? 0 }} Followers
+                            </span>
+                        </h3>
+                    </div>
+                    <a href="https://github.com/{{ $github['username'] ?? 'Irpanai' }}" target="_blank" rel="noopener noreferrer" class="font-mono text-xs uppercase tracking-wider px-4 py-2 rounded-full dark:bg-emerald-500/15 bg-emerald-500/10 border border-emerald-500/35 dark:text-emerald-300 text-emerald-700 hover:bg-emerald-500/25 transition-all inline-flex items-center gap-2 self-start md:self-auto">
+                        <span class="lang-en">View GitHub Profile</span>
+                        <span class="lang-id">Lihat Profil GitHub</span>
+                        <span>&nearr;</span>
+                    </a>
+                </div>
+                @if (!empty($github['repos']))
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    @foreach ($github['repos'] as $repo)
+                        <a href="{{ $repo['url'] }}" target="_blank" rel="noopener noreferrer" class="dark:bg-white/[0.03] bg-black/[0.03] border dark:border-white/10 border-black/10 hover:border-emerald-500/40 rounded-xl p-4 flex flex-col justify-between transition-all group">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <span class="font-mono text-xs font-bold dark:text-white text-black group-hover:text-emerald-400 transition-colors truncate">{{ $repo['name'] }}</span>
+                                    <span class="font-mono text-[10px] dark:text-zinc-400 text-zinc-500 shrink-0">&starf; {{ $repo['stars'] }}</span>
+                                </div>
+                                <p class="text-xs dark:text-zinc-400 text-zinc-600 line-clamp-2 leading-relaxed">
+                                    {{ $repo['description'] ?: 'Repository source code & implementation.' }}
+                                </p>
+                            </div>
+                            <div class="mt-3 pt-2.5 border-t dark:border-white/10 border-black/10 font-mono text-[10px] dark:text-emerald-400 text-emerald-600 flex justify-between items-center">
+                                <span>{{ $repo['language'] }}</span>
+                                <span>&nearr;</span>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+                @endif
+            </div>
+            @endif
         </div>
         
     </div> <!-- End of main max-w container -->
 
     <!-- Unified Background Wrapper for Experience & Services (Edge-to-Edge) -->
-    <div class="w-full py-24 md:py-32 mt-20 mb-10 dark:bg-[#0a0a0a] bg-zinc-100 border-y dark:border-[#222]/60 border-zinc-200/60 shadow-2xl relative z-10">
-        <div class="max-w-[1800px] mx-auto px-6 md:px-12 w-full">
+    <div class="w-full py-24 md:py-32 mt-20 mb-10 dark:bg-[#0a0a0a]/85 bg-zinc-100/85 border-y dark:border-[#222]/60 border-zinc-200/60 shadow-2xl relative z-10 overflow-hidden">
+        <!-- PCB Circuit & Architectural Blueprint Background SVG (Matching /journey) -->
+        <svg class="absolute inset-0 w-full h-full opacity-[0.06] dark:opacity-[0.09] pointer-events-none z-0" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 1400">
+            <defs>
+                <pattern id="exp-dot-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                    <circle cx="1.5" cy="1.5" r="1" fill="currentColor" class="dark:text-zinc-400 text-zinc-500" />
+                </pattern>
+            </defs>
+            <rect width="1200" height="1400" fill="url(#exp-dot-grid)" opacity="0.55" />
+
+            <g fill="none" stroke="currentColor" stroke-width="1.25" class="dark:text-emerald-400 text-zinc-700">
+                <!-- Upper-left circuit traces -->
+                <path d="M 0 110 H 190 L 240 160 H 350" />
+                <path d="M 0 138 H 175 L 225 188 H 310" />
+                <circle cx="350" cy="160" r="3.5" fill="currentColor" />
+                <circle cx="310" cy="188" r="3.5" fill="currentColor" />
+
+                <!-- Upper-right microchip & bus -->
+                <rect x="1030" y="90" width="68" height="68" rx="6" stroke-width="1.5" />
+                <rect x="1048" y="108" width="32" height="32" rx="3" />
+                <path d="M 1030 112 H 920 L 875 157 H 800" />
+                <path d="M 1030 136 H 935 L 890 181 H 830" />
+                <path d="M 1098 124 H 1200" />
+                <circle cx="800" cy="157" r="3.5" fill="currentColor" />
+                <circle cx="830" cy="181" r="3.5" fill="currentColor" />
+
+                <!-- Center vertical data bus -->
+                <path d="M 600 40 V 260 L 635 295 V 540 L 600 575 V 880" />
+                <path d="M 578 120 V 270 L 613 305 V 525" />
+                <circle cx="600" cy="40" r="3.5" fill="currentColor" />
+                <circle cx="578" cy="120" r="3.5" fill="currentColor" />
+                <circle cx="600" cy="880" r="3.5" fill="currentColor" />
+
+                <!-- Mid-left microchip -->
+                <rect x="80" y="540" width="64" height="64" rx="6" stroke-width="1.5" />
+                <rect x="96" y="556" width="32" height="32" rx="3" />
+                <path d="M 80 562 H 0 M 80 584 H 0" />
+                <path d="M 144 572 H 260 L 305 617 H 390" />
+                <circle cx="390" cy="617" r="3.5" fill="currentColor" />
+
+                <!-- Lower-right circuit traces -->
+                <path d="M 1200 760 H 1010 L 960 810 H 860" />
+                <path d="M 1200 788 H 1025 L 975 838 H 890" />
+                <circle cx="860" cy="810" r="3.5" fill="currentColor" />
+                <circle cx="890" cy="838" r="3.5" fill="currentColor" />
+
+                <!-- Bottom-left traces -->
+                <path d="M 40 1180 H 230 L 280 1130 H 380" />
+                <circle cx="40" cy="1180" r="3.5" fill="currentColor" />
+                <circle cx="380" cy="1130" r="3.5" fill="currentColor" />
+            </g>
+
+            <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11" class="dark:text-zinc-400 text-zinc-600">
+                <text x="840" y="80">SYS.CERT // BNSP</text>
+                <text x="82" y="626">TRACK_RECORD</text>
+                <text x="615" y="420">BUS_02</text>
+                <text x="960" y="750">TX // INQUIRY</text>
+            </g>
+        </svg>
+
+        <div class="max-w-[1800px] mx-auto px-6 md:px-12 w-full relative z-10">
             
             <!-- Experience & Credentials Section -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-32" id="experience">
@@ -417,7 +544,7 @@
                 
                 @foreach($data['experiences'] ?? [] as $experience)
                 <!-- Experience Card -->
-                <div class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 rounded-xl p-5 md:p-8 flex flex-col shadow-sm transition-all duration-300 dark:hover:border-[#444] hover:border-zinc-400 group">
+                <div class="interactive-card dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-xl p-5 md:p-8 flex flex-col shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] group" data-aos="fade-up" data-aos-delay="{{ $loop->index * 100 }}">
                     <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-2 gap-2">
                         <h3 class="text-xl font-bold dark:text-white text-black">
                             <span class="lang-en">{{ $experience['role_en'] }}</span>
@@ -443,7 +570,7 @@
                 
                 @foreach($data['services'] ?? [] as $service)
                 <!-- Accreditation Card -->
-                <div class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 rounded-xl p-5 md:p-8 flex flex-col shadow-sm transition-all duration-300 dark:hover:border-[#444] hover:border-zinc-400 group">
+                <div class="interactive-card dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-xl p-5 md:p-8 flex flex-col shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] group" data-aos="fade-up" data-aos-delay="{{ $loop->index * 100 }}">
                     <div class="flex justify-between items-center mb-6">
                         <div class="flex items-center gap-2 font-mono text-[10px] dark:text-white text-black font-bold tracking-widest uppercase">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
@@ -508,10 +635,10 @@
                 <div class="flex flex-col space-y-3 mb-8">
                     @foreach($data['catalogs'] ?? [] as $index => $catalog)
                     <!-- Service {{ $index + 1 }} -->
-                    <div class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 rounded-xl p-5 md:p-6 flex flex-col group cursor-pointer hover:dark:border-[#444] hover:border-zinc-400 transition-colors shadow-sm">
+                    <div class="interactive-card dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-xl p-5 md:p-6 flex flex-col group cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" data-aos="fade-up" data-aos-delay="{{ $index * 90 }}">
                         <div class="flex justify-between items-start">
                             <div class="flex gap-4 items-start">
-                                <div class="font-mono text-[10px] dark:text-zinc-500 text-zinc-400 mt-1.5 shrink-0">{{ sprintf('%02d', $index + 1) }}</div>
+                                <div class="font-mono text-[10px] dark:text-emerald-400 text-emerald-600 font-bold mt-1.5 shrink-0">{{ sprintf('%02d', $index + 1) }}</div>
                                 <div>
                                     <h3 class="text-lg font-bold dark:text-white text-black mb-1">
                                         <span class="lang-en">{{ $catalog['title_en'] }}</span>
@@ -532,71 +659,161 @@
                 </div>
                 
                 <div class="mt-auto flex justify-between items-center font-mono text-[10px] dark:text-zinc-400 text-zinc-500 tracking-widest uppercase">
-                    <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 dark:bg-zinc-500 bg-zinc-400 rounded-full"></div>CMS SYNC: ACTIVE</div>
-                    <div>LATENCY: 12MS</div>
+                    <div class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></div>CMS SYNC: ACTIVE</div>
+                    <div class="dark:text-emerald-400 text-emerald-600">LATENCY: 12MS</div>
                 </div>
             </div>
 
             <!-- Right Column: Collaboration / Contact Form -->
             <div class="flex flex-col h-full" id="contact">
-                <div class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 rounded-xl p-6 md:p-8 flex flex-col shadow-sm w-full relative">
-                    <div class="flex justify-between items-start mb-8">
-                        <div>
-                            <div class="font-mono text-[10px] text-zinc-500 tracking-widest uppercase mb-2">TRANSMISSION // INQUIRY</div>
-                            <h2 class="text-3xl font-bold dark:text-white text-black tracking-tight uppercase">START A COLLABORATION</h2>
+                <div class="contact-flip-scene w-full">
+                    <div id="contact-flip-card" class="contact-flip-inner">
+                        <!-- Front Face: Contact Form -->
+                        <div class="contact-face contact-face-front dark:bg-[#121212] bg-white border dark:border-white/15 border-black/10 rounded-xl p-6 md:p-8 flex flex-col shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] w-full">
+                            <div class="flex justify-between items-start mb-8">
+                                <div>
+                                    <div class="font-mono text-[10px] dark:text-emerald-400 text-emerald-600 tracking-widest uppercase mb-2 flex items-center gap-2">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                        TRANSMISSION // INQUIRY
+                                    </div>
+                                    <h2 class="text-3xl font-bold dark:text-white text-black tracking-tight uppercase">START A COLLABORATION</h2>
+                                </div>
+                                <div class="dark:text-emerald-400 text-emerald-600">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                                </div>
+                            </div>
+                            
+                            <form class="flex flex-col gap-6" id="contact-form">
+                                <div id="contact-status" class="hidden"></div>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <!-- Name -->
+                                    <div class="flex flex-col gap-2">
+                                        <label class="font-mono text-[10px] dark:text-zinc-400 text-zinc-500 tracking-widest uppercase">FULL NAME *</label>
+                                        <input type="text" id="contact-name" placeholder="e.g. John Doe" class="dark:bg-[#0a0a0a] bg-zinc-50 dark:text-white text-black border dark:border-[#222] border-zinc-200 px-4 py-3 rounded-md text-sm focus:outline-none focus:border-emerald-500/60 transition-all placeholder:text-zinc-600" required>
+                                    </div>
+                                    <!-- Email -->
+                                    <div class="flex flex-col gap-2">
+                                        <label class="font-mono text-[10px] dark:text-zinc-400 text-zinc-500 tracking-widest uppercase">EMAIL ADDRESS *</label>
+                                        <input type="email" id="contact-email" placeholder="e.g. name@domain.com" class="dark:bg-[#0a0a0a] bg-zinc-50 dark:text-white text-black border dark:border-[#222] border-zinc-200 px-4 py-3 rounded-md text-sm focus:outline-none focus:border-emerald-500/60 transition-all placeholder:text-zinc-600" required>
+                                    </div>
+                                </div>
+                                
+                                <!-- Category -->
+                                <div class="flex flex-col gap-2">
+                                    <label class="font-mono text-[10px] dark:text-zinc-400 text-zinc-500 tracking-widest uppercase">PROJECT SCOPE / CATEGORY</label>
+                                    <select id="contact-category" class="dark:bg-[#0a0a0a] bg-zinc-50 dark:text-white text-black border dark:border-[#222] border-zinc-200 px-4 py-3 rounded-md text-sm focus:outline-none focus:border-emerald-500/60 transition-colors">
+                                        <option>Full Web Development (Design & Code)</option>
+                                        <option>UI/UX Design Only</option>
+                                        <option>Branding & Identity</option>
+                                        <option>Other / Custom Consultation</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Message -->
+                                <div class="flex flex-col gap-2">
+                                    <label class="font-mono text-[10px] dark:text-zinc-400 text-zinc-500 tracking-widest uppercase">MESSAGE & REQUIREMENTS *</label>
+                                    <textarea id="contact-message" placeholder="Briefly describe your objectives, timeframe, and deliverables..." rows="4" class="dark:bg-[#0a0a0a] bg-zinc-50 dark:text-white text-black border dark:border-[#222] border-zinc-200 px-4 py-3 rounded-md text-sm focus:outline-none focus:border-emerald-500/60 transition-all placeholder:text-zinc-600 resize-y" required></textarea>
+                                </div>
+                                
+                                <!-- Submit Area -->
+                                <div class="flex flex-col sm:flex-row justify-between items-center mt-2 gap-4">
+                                    <div class="font-mono text-[9px] dark:text-zinc-500 text-zinc-400 tracking-widest uppercase text-center sm:text-left">
+                                        RECORDS PROTECTED UNDER STRICT ENCRYPTION
+                                    </div>
+                                    <button type="button" onclick="submitInquiry()" id="btn-submit-inquiry" class="overflow-hidden backdrop-blur-md dark:bg-emerald-500/20 bg-emerald-500/15 border border-emerald-500/40 dark:text-emerald-300 text-emerald-700 font-bold text-sm px-6 py-3 rounded-xl flex items-center gap-2.5 hover:bg-emerald-500/30 transition-all shadow-lg shadow-emerald-500/10 w-full sm:w-auto justify-center cursor-pointer">
+                                        <span id="send-btn-label">Send Message</span>
+                                        <svg id="send-plane-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                                    </button>
+                                </div>
+                            </form>
                         </div>
-                        <div class="dark:text-white text-black">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+
+                        <!-- Back Face: Transmission Confirmed -->
+                        <div class="contact-face contact-face-back dark:bg-[#121212] bg-white border dark:border-emerald-500/35 border-emerald-500/30 rounded-xl p-6 md:p-8 flex flex-col justify-between shadow-[0_0_40px_rgba(16,185,129,0.08),inset_0_1px_0_rgba(255,255,255,0.08)]">
+                            <div class="flex justify-between items-center">
+                                <div class="font-mono text-[10px] dark:text-emerald-400 text-emerald-600 tracking-widest uppercase flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    TRANSMISSION // CONFIRMED
+                                </div>
+                                <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 dark:text-emerald-300 text-emerald-700 uppercase">
+                                    200 OK
+                                </span>
+                            </div>
+
+                            <div class="flex flex-col items-center text-center my-auto py-8 px-2">
+                                <div class="w-20 h-20 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center dark:text-emerald-400 text-emerald-600 mb-6 shadow-lg shadow-emerald-500/10">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-plane-hover">
+                                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                    </svg>
+                                </div>
+
+                                <h3 class="text-2xl md:text-3xl font-bold dark:text-white text-black tracking-tight mb-3">
+                                    <span class="lang-en">Thank You! Message Sent</span>
+                                    <span class="lang-id">Terima Kasih! Pesan Terkirim</span>
+                                </h3>
+
+                                <p class="dark:text-zinc-400 text-zinc-600 text-sm md:text-base leading-relaxed max-w-md mb-6">
+                                    <span class="lang-en">
+                                        Your inquiry has been transmitted successfully. Please check your inbox periodically at
+                                        <span id="submitted-email-en" class="font-mono dark:text-emerald-400 text-emerald-600 font-semibold break-all"></span>
+                                        for our reply.
+                                    </span>
+                                    <span class="lang-id">
+                                        Pesan Anda sudah berhasil dikirim. Silakan cek berkala email Anda di
+                                        <span id="submitted-email-id" class="font-mono dark:text-emerald-400 text-emerald-600 font-semibold break-all"></span>
+                                        untuk balasan dari kami.
+                                    </span>
+                                </p>
+
+                                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full dark:bg-white/[0.04] bg-black/[0.04] border dark:border-white/10 border-black/10 font-mono text-[10px] dark:text-zinc-400 text-zinc-500 uppercase tracking-wider">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                    <span class="lang-en">Estimated Response: &lt; 24 Hours</span>
+                                    <span class="lang-id">Estimasi Balasan: &lt; 24 Jam</span>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 pt-5 border-t dark:border-white/10 border-black/10">
+                                <div class="font-mono text-[9px] dark:text-zinc-500 text-zinc-400 tracking-widest uppercase">
+                                    ARCH.01 // ENCRYPTED LOGGED
+                                </div>
+                                <button type="button" onclick="flipContactBack()" class="group backdrop-blur-md dark:bg-emerald-500/20 bg-emerald-500/15 border border-emerald-500/40 dark:text-emerald-300 text-emerald-700 font-bold text-sm px-6 py-3 rounded-xl flex items-center gap-2.5 hover:bg-emerald-500/30 transition-all shadow-lg shadow-emerald-500/10 w-full sm:w-auto justify-center cursor-pointer">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                                    <span class="lang-en">Send Another Message</span>
+                                    <span class="lang-id">Kirim Pesan Lagi</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
-                    
-                    <form class="flex flex-col gap-6" id="contact-form">
-                        <div id="contact-status" class="hidden px-4 py-3 rounded-md text-sm font-bold"></div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <!-- Name -->
-                            <div class="flex flex-col gap-2">
-                                <label class="font-mono text-[10px] dark:text-zinc-400 text-zinc-500 tracking-widest uppercase">FULL NAME *</label>
-                                <input type="text" id="contact-name" placeholder="e.g. John Doe" class="dark:bg-[#0a0a0a] bg-zinc-50 dark:text-white text-black border dark:border-[#222] border-zinc-200 px-4 py-3 rounded-md text-sm focus:outline-none focus:border-zinc-500 transition-colors placeholder:text-zinc-600" required>
-                            </div>
-                            <!-- Email -->
-                            <div class="flex flex-col gap-2">
-                                <label class="font-mono text-[10px] dark:text-zinc-400 text-zinc-500 tracking-widest uppercase">EMAIL ADDRESS *</label>
-                                <input type="email" id="contact-email" placeholder="e.g. name@domain.com" class="dark:bg-[#0a0a0a] bg-zinc-50 dark:text-white text-black border dark:border-[#222] border-zinc-200 px-4 py-3 rounded-md text-sm focus:outline-none focus:border-zinc-500 transition-colors placeholder:text-zinc-600" required>
-                            </div>
+                </div>
+
+                <!-- Direct Channels & SLA Card (Balances column height with Services Catalog) -->
+                <div class="interactive-card mt-4 dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-xl p-5 md:p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+                    <div>
+                        <div class="font-mono text-[9px] text-zinc-500 tracking-widest uppercase mb-1">DIRECT_EMAIL</div>
+                        <a href="mailto:{{ $data['contact_email'] ?? 'muhammad.irfnak@gmail.com' }}" class="text-xs font-semibold dark:text-zinc-200 text-zinc-800 hover:text-emerald-500 transition-colors truncate block">
+                            {{ $data['contact_email'] ?? 'muhammad.irfnak@gmail.com' }}
+                        </a>
+                    </div>
+                    <div>
+                        <div class="font-mono text-[9px] text-zinc-500 tracking-widest uppercase mb-1">RESPONSE_SLA</div>
+                        <div class="text-xs font-semibold dark:text-emerald-400 text-emerald-600 flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span class="lang-en">&lt; 24 Hours</span>
+                            <span class="lang-id">&lt; 24 Jam</span>
                         </div>
-                        
-                        <!-- Category -->
-                        <div class="flex flex-col gap-2">
-                            <label class="font-mono text-[10px] dark:text-zinc-400 text-zinc-500 tracking-widest uppercase">PROJECT SCOPE / CATEGORY</label>
-                            <select id="contact-category" class="dark:bg-[#0a0a0a] bg-zinc-50 dark:text-white text-black border dark:border-[#222] border-zinc-200 px-4 py-3 rounded-md text-sm focus:outline-none focus:border-zinc-500 transition-colors">
-                                <option>Full Web Development (Design & Code)</option>
-                                <option>UI/UX Design Only</option>
-                                <option>Branding & Identity</option>
-                                <option>Other / Custom Consultation</option>
-                            </select>
-                        </div>
-                        
-                        <!-- Message -->
-                        <div class="flex flex-col gap-2">
-                            <label class="font-mono text-[10px] dark:text-zinc-400 text-zinc-500 tracking-widest uppercase">MESSAGE & REQUIREMENTS *</label>
-                            <textarea id="contact-message" placeholder="Briefly describe your objectives, timeframe, and deliverables..." rows="4" class="dark:bg-[#0a0a0a] bg-zinc-50 dark:text-white text-black border dark:border-[#222] border-zinc-200 px-4 py-3 rounded-md text-sm focus:outline-none focus:border-zinc-500 transition-colors placeholder:text-zinc-600 resize-y" required></textarea>
-                        </div>
-                        
-                        <!-- Submit Area -->
-                        <div class="flex flex-col sm:flex-row justify-between items-center mt-2 gap-4">
-                            <div class="font-mono text-[9px] dark:text-zinc-500 text-zinc-400 tracking-widest uppercase text-center sm:text-left">
-                                RECORDS PROTECTED UNDER STRICT ENCRYPTION
-                            </div>
-                            <button type="button" onclick="submitInquiry()" id="btn-submit-inquiry" class="dark:bg-white bg-black dark:text-black text-white font-bold text-sm px-6 py-3 rounded-sm flex items-center gap-2 dark:hover:bg-zinc-200 hover:bg-zinc-800 transition-colors w-full sm:w-auto justify-center">
-                                Send Message <span class="text-lg leading-none">&#9655;</span>
-                            </button>
-                        </div>
-                    </form>
+                    </div>
+                    <div class="sm:text-right">
+                        <div class="font-mono text-[9px] text-zinc-500 tracking-widest uppercase mb-1">SOURCE_CODE</div>
+                        <a href="https://github.com/Irpanai" target="_blank" rel="noopener noreferrer" class="font-mono text-xs font-bold dark:text-white text-black hover:text-emerald-500 transition-colors inline-flex items-center gap-1">
+                            github.com/Irpanai &nearr;
+                        </a>
+                    </div>
                 </div>
                 
                 <div class="mt-auto pt-6 flex flex-col sm:flex-row sm:justify-between items-center gap-2 font-mono text-[9px] dark:text-zinc-500 text-zinc-400 tracking-widest uppercase px-2 text-center">
                     <div>CONTENT MANAGED DYNAMICALLY VIA CONTROL PANEL</div>
-                    <div>NODE: ID_JKT_01</div>
+                    <div>NODE: ID_BDJ_01</div>
                 </div>
             </div>
         </div>
@@ -607,34 +824,12 @@
     <!-- Re-open main max-w container for Footer -->
     <div class="max-w-[1800px] mx-auto px-6 md:px-12 pb-20 relative z-10 w-full">
         
-        <!-- Footer -->
-        <div class="mt-20 pt-8 flex flex-col gap-12">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
-                <div>
-                    <div class="text-xl font-bold dark:text-white text-black mb-2 flex items-center gap-2">
-                        <span class="text-[10px]">■</span> MUHAMMAD IRFAN AKBAR
-                    </div>
-                    <p class="dark:text-zinc-400 text-zinc-600 text-sm max-w-md leading-relaxed">
-                        Senior Graphic Designer & Full-Stack Web Developer. Constructing exact, architectural, and brutalist digital products.
-                    </p>
-                </div>
-                <div class="flex flex-wrap items-center gap-4 md:gap-6 font-mono text-[10px] tracking-widest uppercase">
-                    <div class="dark:text-zinc-400 text-zinc-500">LAT: 33.6844&deg; N</div>
-                    <div class="dark:text-zinc-400 text-zinc-500">LON: 73.0479&deg; E</div>
-                    <div class="dark:text-white text-black font-bold">AVAILABLE FOR Q3/Q4</div>
-                </div>
-            </div>
-            
-            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 font-mono text-[9px] dark:text-zinc-500 text-zinc-400 tracking-widest uppercase">
-                <div>&copy; {{ date('Y') }} MUHAMMAD IRFAN AKBAR. ALL RIGHTS RESERVED.</div>
-                <div>PRECISION GRID 12-COL V 2.4.0</div>
-            </div>
-        </div>
+        @include('partials.footer', ['data' => $data])
         
     </div>
 
     <!-- Mobile Sidebar Overlay -->
-    <div id="mobile-sidebar" class="fixed inset-0 z-50 transform translate-x-full transition-transform duration-300 lg:hidden" style="visibility: hidden;">
+    <div id="mobile-sidebar" class="fixed inset-0 z-[60] transform translate-x-full transition-transform duration-300 lg:hidden" style="visibility: hidden;">
         <!-- Backdrop -->
         <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="toggleMobileMenu()"></div>
         <!-- Sidebar Content -->
@@ -652,6 +847,7 @@
                 <a href="#portfolio" onclick="toggleMobileMenu()" class="dark:text-zinc-300 text-zinc-700 hover:text-black dark:hover:text-white transition-colors border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Portfolio</span><span class="lang-id">Portofolio</span></a>
                 <a href="#services" onclick="toggleMobileMenu()" class="dark:text-zinc-300 text-zinc-700 hover:text-black dark:hover:text-white transition-colors border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Services</span><span class="lang-id">Layanan</span></a>
                 <a href="#contact" onclick="toggleMobileMenu()" class="dark:text-zinc-300 text-zinc-700 hover:text-black dark:hover:text-white transition-colors border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Contact</span><span class="lang-id">Kontak</span></a>
+                <a href="{{ route('journey') }}" onclick="toggleMobileMenu()" class="dark:text-zinc-300 text-zinc-700 hover:text-black dark:hover:text-white transition-colors border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Journey</span><span class="lang-id">Perjalanan</span></a>
                 <a href="{{ route('cv.view') }}" target="_blank" rel="noopener noreferrer" class="dark:text-emerald-400 text-emerald-600 font-semibold transition-colors pb-3 flex items-center justify-between"><span class="lang-en">View CV (PDF) &nearr;</span><span class="lang-id">Lihat CV (PDF) &nearr;</span></a>
             </div>
             <div class="mt-auto flex flex-col gap-4">
@@ -697,8 +893,13 @@
                         <div class="font-mono text-[10px] dark:text-zinc-500 text-zinc-400 tracking-widest uppercase mb-2">ROLE / EXPERTISE</div>
                         <div class="font-bold dark:text-white text-black">End-to-End Product Design & Engineering</div>
                     </div>
-                    <div class="mt-4 pt-6 border-t dark:border-[#333] border-zinc-200">
-                        <a href="#" id="modal-link" target="_blank" class="w-full dark:bg-white bg-black dark:text-black text-white font-bold text-sm px-6 py-4 rounded-sm flex items-center justify-between dark:hover:bg-zinc-200 hover:bg-zinc-800 transition-colors">
+                    <div class="mt-4 pt-6 border-t dark:border-[#333] border-zinc-200 flex flex-col gap-3">
+                        <a href="#" id="modal-case-study-link" class="w-full backdrop-blur-md dark:bg-emerald-500/20 bg-emerald-500/15 border border-emerald-500/40 dark:text-emerald-300 text-emerald-700 font-bold text-sm px-6 py-3.5 rounded-xl flex items-center justify-between hover:bg-emerald-500/30 transition-all">
+                            <span class="lang-en">Full Case Study</span>
+                            <span class="lang-id">Studi Kasus Lengkap</span>
+                            <span>&rarr;</span>
+                        </a>
+                        <a href="#" id="modal-link" target="_blank" class="w-full dark:bg-white bg-black dark:text-black text-white font-bold text-sm px-6 py-3.5 rounded-xl flex items-center justify-between dark:hover:bg-zinc-200 hover:bg-zinc-800 transition-colors">
                             Visit Live Site <span>&#9655;</span>
                         </a>
                     </div>
@@ -720,73 +921,111 @@
             }
         }
 
-        function toggleLang() {
-            const html = document.documentElement;
-            const currentLang = html.getAttribute('lang');
-            const enBtn = document.getElementById('lang-en-btn');
-            const idBtn = document.getElementById('lang-id-btn');
-            const enSidebarBtn = document.getElementById('lang-en-sidebar-btn');
-            const idSidebarBtn = document.getElementById('lang-id-sidebar-btn');
-            const isDark = html.classList.contains('dark');
-            
-            const activeClass = isDark ? "dark:bg-white bg-black dark:text-black text-white px-3 py-1.5 rounded-full font-bold transition-colors" : "bg-black text-white px-3 py-1.5 rounded-full font-bold transition-colors";
-            const inactiveClass = isDark ? "dark:text-zinc-400 text-zinc-500 px-3 py-1.5 rounded-full transition-colors" : "text-zinc-500 px-3 py-1.5 rounded-full transition-colors";
-            
-            const activeSidebarClass = isDark ? "dark:bg-white bg-black dark:text-black text-white px-6 py-2.5 rounded-full font-bold transition-colors w-1/2 text-center" : "bg-black text-white px-6 py-2.5 rounded-full font-bold transition-colors w-1/2 text-center";
-            const inactiveSidebarClass = isDark ? "dark:text-zinc-400 text-zinc-500 px-6 py-2.5 rounded-full transition-colors w-1/2 text-center" : "text-zinc-500 px-6 py-2.5 rounded-full transition-colors w-1/2 text-center";
-            
-            if (currentLang === 'id') {
-                html.setAttribute('lang', 'en');
-                if (enBtn) enBtn.className = activeClass;
-                if (idBtn) idBtn.className = inactiveClass;
-                if (enSidebarBtn) enSidebarBtn.className = activeSidebarClass;
-                if (idSidebarBtn) idSidebarBtn.className = inactiveSidebarClass;
-            } else {
-                html.setAttribute('lang', 'id');
-                if (idBtn) idBtn.className = activeClass;
-                if (enBtn) enBtn.className = inactiveClass;
-                if (idSidebarBtn) idSidebarBtn.className = activeSidebarClass;
-                if (enSidebarBtn) enSidebarBtn.className = inactiveSidebarClass;
+        // Contact Form Submission & 3D Flip Confirmation
+        const contactFieldIds = ['contact-name', 'contact-email', 'contact-message'];
+        contactFieldIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', () => {
+                    el.classList.remove('border-red-500/70', 'ring-2', 'ring-red-500/15');
+                });
             }
-        }
-        
-        function toggleTheme() {
-            const html = document.documentElement;
-            const themeBtn = document.getElementById('theme-btn');
-            const isDark = html.classList.contains('dark');
-            
-            if (isDark) {
-                html.classList.remove('dark');
-                themeBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>'; // Moon icon
-                localStorage.setItem('theme', 'light');
-            } else {
-                html.classList.add('dark');
-                themeBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>'; // Sun icon
-                localStorage.setItem('theme', 'dark');
+        });
+
+        function showContactAlert(titleEn, titleId, descEn, descId) {
+            const statusEl = document.getElementById('contact-status');
+            statusEl.className = "backdrop-blur-md bg-red-500/10 dark:bg-red-500/12 border border-red-500/35 rounded-xl px-4 py-3.5 flex items-start justify-between gap-3 shadow-lg shadow-red-500/5";
+            statusEl.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-red-500/20 border border-red-500/30 flex items-center justify-center text-red-500 dark:text-red-400 shrink-0 mt-0.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    </div>
+                    <div class="text-xs leading-relaxed">
+                        <div class="font-bold text-red-600 dark:text-red-300 uppercase tracking-wider font-mono text-[10px] mb-0.5">
+                            <span class="lang-en">${titleEn}</span>
+                            <span class="lang-id">${titleId}</span>
+                        </div>
+                        <div class="text-red-700/90 dark:text-red-200/80 font-medium">
+                            <span class="lang-en">${descEn}</span>
+                            <span class="lang-id">${descId}</span>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" onclick="document.getElementById('contact-status').classList.add('hidden')" class="text-red-400 hover:text-red-300 transition-colors p-1 cursor-pointer shrink-0" aria-label="Close alert">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            `;
+            const flipCard = document.getElementById('contact-flip-card');
+            if (flipCard) {
+                flipCard.classList.remove('animate-card-shake');
+                void flipCard.offsetWidth;
+                flipCard.classList.add('animate-card-shake');
             }
-            // Trigger lang refresh to update button colors based on theme
-            const currentLang = html.getAttribute('lang') || 'en';
-            html.setAttribute('lang', currentLang === 'en' ? 'id' : 'en');
-            toggleLang();
         }
 
-        // Contact Form Submission
+        function flipContactBack() {
+            const flipCard = document.getElementById('contact-flip-card');
+            const statusEl = document.getElementById('contact-status');
+            const btn = document.getElementById('btn-submit-inquiry');
+            const planeMarkup = '<span id="send-btn-label">Send Message</span> <svg id="send-plane-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>';
+
+            if (flipCard) flipCard.classList.remove('is-flipped');
+            if (statusEl) {
+                statusEl.className = 'hidden';
+                statusEl.innerHTML = '';
+            }
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = planeMarkup;
+            }
+            setTimeout(() => {
+                const nameInput = document.getElementById('contact-name');
+                if (nameInput) nameInput.focus();
+            }, 450);
+        }
+
         function submitInquiry() {
-            const name = document.getElementById('contact-name').value;
-            const email = document.getElementById('contact-email').value;
+            const nameEl = document.getElementById('contact-name');
+            const emailEl = document.getElementById('contact-email');
+            const messageEl = document.getElementById('contact-message');
+            const name = nameEl.value.trim();
+            const email = emailEl.value.trim();
             const category = document.getElementById('contact-category').value;
-            const message = document.getElementById('contact-message').value;
+            const message = messageEl.value.trim();
             const statusEl = document.getElementById('contact-status');
             const btn = document.getElementById('btn-submit-inquiry');
 
-            if(!name || !email || !message) {
-                statusEl.className = "px-4 py-3 rounded-md text-sm font-bold bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 block";
-                statusEl.innerText = "Please fill in all required fields.";
+            const planeMarkup = '<span id="send-btn-label">Send Message</span> <svg id="send-plane-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>';
+
+            [nameEl, emailEl, messageEl].forEach(el => el.classList.remove('border-red-500/70', 'ring-2', 'ring-red-500/15'));
+
+            if (!name || !email || !message) {
+                if (!name) nameEl.classList.add('border-red-500/70', 'ring-2', 'ring-red-500/15');
+                if (!email) emailEl.classList.add('border-red-500/70', 'ring-2', 'ring-red-500/15');
+                if (!message) messageEl.classList.add('border-red-500/70', 'ring-2', 'ring-red-500/15');
+                showContactAlert(
+                    'Validation Warning // Incomplete Fields',
+                    'Peringatan Validasi // Data Belum Lengkap',
+                    'Please fill in your full name, email address, and project message before sending.',
+                    'Harap lengkapi nama lengkap, alamat email, dan pesan Anda sebelum mengirim.'
+                );
                 return;
             }
 
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                emailEl.classList.add('border-red-500/70', 'ring-2', 'ring-red-500/15');
+                showContactAlert(
+                    'Validation Warning // Invalid Email',
+                    'Peringatan Validasi // Email Tidak Valid',
+                    'Please enter a valid email address so we can reply to your message.',
+                    'Harap masukkan format alamat email yang valid agar kami dapat membalas pesan Anda.'
+                );
+                return;
+            }
+
+            statusEl.className = 'hidden';
             btn.disabled = true;
-            btn.innerHTML = "Sending... <span class='text-lg leading-none'>&#8987;</span>";
+            btn.innerHTML = "<span id='send-btn-label'>Launching...</span> <svg id='send-plane-icon' xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' class='shrink-0'><line x1='22' y1='2' x2='11' y2='13'></line><polygon points='22 2 15 22 11 13 2 9 22 2'></polygon></svg>";
 
             fetch('/inquiry', {
                 method: 'POST',
@@ -796,22 +1035,43 @@
                 },
                 body: JSON.stringify({ name, email, category, message })
             }).then(r => r.json()).then(res => {
-                btn.disabled = false;
-                btn.innerHTML = "Send Message <span class='text-lg leading-none'>&#9655;</span>";
-                
-                if(res.success) {
-                    statusEl.className = "px-4 py-3 rounded-md text-sm font-bold bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 block";
-                    statusEl.innerText = "Message transmitted successfully! I will reach out shortly.";
-                    document.getElementById('contact-form').reset();
+                if (res.success) {
+                    const plane = document.getElementById('send-plane-icon');
+                    const label = document.getElementById('send-btn-label');
+                    if (plane) plane.classList.add('animate-plane-fly');
+                    if (label) label.innerText = "Sent!";
+
+                    const emailEn = document.getElementById('submitted-email-en');
+                    const emailId = document.getElementById('submitted-email-id');
+                    if (emailEn) emailEn.innerText = email;
+                    if (emailId) emailId.innerText = email;
+
+                    setTimeout(() => {
+                        const flipCard = document.getElementById('contact-flip-card');
+                        if (flipCard) flipCard.classList.add('is-flipped');
+                        document.getElementById('contact-form').reset();
+                        btn.disabled = false;
+                        btn.innerHTML = planeMarkup;
+                    }, 380);
                 } else {
-                    statusEl.className = "px-4 py-3 rounded-md text-sm font-bold bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 block";
-                    statusEl.innerText = "An error occurred. Please try again.";
+                    btn.disabled = false;
+                    btn.innerHTML = planeMarkup;
+                    showContactAlert(
+                        'Transmission Error',
+                        'Gagal Mengirim',
+                        'An error occurred while sending your message. Please try again.',
+                        'Terjadi kesalahan saat mengirim pesan. Silakan coba lagi.'
+                    );
                 }
-            }).catch(e => {
+            }).catch(() => {
                 btn.disabled = false;
-                btn.innerHTML = "Send Message <span class='text-lg leading-none'>&#9655;</span>";
-                statusEl.className = "px-4 py-3 rounded-md text-sm font-bold bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 block";
-                statusEl.innerText = "Connection error. Please try again.";
+                btn.innerHTML = planeMarkup;
+                showContactAlert(
+                    'Connection Error',
+                    'Koneksi Terputus',
+                    'Unable to reach the server. Please check your internet connection.',
+                    'Tidak dapat terhubung ke server. Periksa koneksi internet Anda dan coba lagi.'
+                );
             });
         }
 
@@ -820,9 +1080,9 @@
             btn.addEventListener('click', function() {
                 // Update active state on buttons
                 document.querySelectorAll('.filter-btn').forEach(b => {
-                    b.className = "filter-btn dark:text-zinc-500 text-zinc-400 dark:hover:text-white hover:text-black px-2 py-2 uppercase transition-colors";
+                    b.className = "filter-btn shrink-0 rounded-full dark:bg-white/[0.04] bg-black/[0.03] border dark:border-white/10 border-black/10 dark:text-zinc-300 text-zinc-600 hover:border-emerald-500/40 dark:hover:text-white hover:text-black px-3.5 py-1.5 uppercase transition-all cursor-pointer";
                 });
-                this.className = "filter-btn active dark:bg-white bg-black dark:text-black text-white px-4 py-2 uppercase transition-colors";
+                this.className = "filter-btn active shrink-0 rounded-full dark:bg-emerald-500/20 bg-emerald-500/15 border border-emerald-500/45 dark:text-emerald-300 text-emerald-700 px-3.5 py-1.5 uppercase transition-all cursor-pointer";
 
                 const filter = this.getAttribute('data-filter');
                 const projects = document.querySelectorAll('.portfolio-card');
@@ -851,6 +1111,15 @@
             document.getElementById('modal-desc').innerText = currentLanguage() === 'en' ? project.description_en : project.description_id;
             document.getElementById('modal-category').innerText = project.category;
             document.getElementById('modal-year').innerText = project.year;
+            const caseLink = document.getElementById('modal-case-study-link');
+            if (caseLink) {
+                if (project.id) {
+                    caseLink.href = '/projects/' + project.id;
+                    caseLink.style.display = 'flex';
+                } else {
+                    caseLink.style.display = 'none';
+                }
+            }
             document.getElementById('modal-link').href = project.link;
             if(project.link === '#') {
                 document.getElementById('modal-link').style.display = 'none';
@@ -895,15 +1164,94 @@
                 closePortfolioModal();
             }
         });
+    </script>
+    @include('partials.theme-lang-init')
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            duration: 650,
+            easing: 'ease-out-cubic',
+            once: false,
+            mirror: true,
+            offset: 50,
+            anchorPlacement: 'top-bottom',
+        });
 
-        // Init theme from localStorage
-        window.onload = function() {
-            const savedTheme = localStorage.getItem('theme');
-            if (savedTheme === 'light') {
-                document.documentElement.classList.remove('dark');
-                document.getElementById('theme-btn').innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+        // Typewriter Effect for Hero Role
+        (function () {
+            const el = document.getElementById('typed-role');
+            if (!el) return;
+            const primaryRole = el.textContent.trim();
+            const roles = [
+                primaryRole,
+                'Laravel & React Architect',
+                'Flutter & IoT Engineer',
+                'UI/UX Systems Designer',
+            ];
+            let roleIdx = 0;
+            let charIdx = primaryRole.length;
+            let isDeleting = true;
+
+            function tick() {
+                const current = roles[roleIdx];
+                if (isDeleting) {
+                    charIdx--;
+                    el.textContent = current.substring(0, charIdx);
+                    if (charIdx <= 0) {
+                        isDeleting = false;
+                        roleIdx = (roleIdx + 1) % roles.length;
+                        setTimeout(tick, 320);
+                        return;
+                    }
+                    setTimeout(tick, 28);
+                } else {
+                    charIdx++;
+                    el.textContent = current.substring(0, charIdx);
+                    if (charIdx >= current.length) {
+                        isDeleting = true;
+                        setTimeout(tick, 2200);
+                        return;
+                    }
+                    setTimeout(tick, 52);
+                }
             }
+            setTimeout(tick, 2200);
+        })();
+
+        // Smooth Stat Counter Animation
+        (function () {
+            const counters = document.querySelectorAll('.stat-counter');
+            counters.forEach((el) => {
+                const raw = (el.dataset.target || el.textContent).trim();
+                const match = raw.match(/^(\d+(?:\.\d+)?)(.*)$/);
+                if (!match) return;
+                const targetNum = parseFloat(match[1]);
+                const suffix = match[2] || '';
+                const decimals = (match[1].split('.')[1] || '').length;
+                const padZero = match[1].startsWith('0') && decimals === 0 && match[1].length > 1;
+                const duration = 1100;
+                const start = performance.now();
+
+                function step(now) {
+                    const progress = Math.min(1, (now - start) / duration);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    const val = targetNum * eased;
+                    let formatted = decimals > 0 ? val.toFixed(decimals) : Math.round(val).toString();
+                    if (padZero && formatted.length < 2) formatted = '0' + formatted;
+                    el.textContent = formatted + suffix;
+                    if (progress < 1) requestAnimationFrame(step);
+                    else el.textContent = raw;
+                }
+                requestAnimationFrame(step);
+            });
+        })();
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            });
         }
     </script>
+    @include('partials.floating-widgets')
 </body>
 </html>

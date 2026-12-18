@@ -24,17 +24,21 @@ class PortfolioSeeder extends Seeder
             }
         }
         if (! $existingHeroImage) {
-            $uploadedSample = 'storage/portfolio/PhshLusI283ZzJZ5HfJXgEAGeP5Jk6FDeexNMcv0.jpg';
-            $existingHeroImage = file_exists(public_path($uploadedSample))
-                ? '/'.$uploadedSample
-                : 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=150';
+            if (file_exists(public_path('portfolio/profile.jpg'))) {
+                $existingHeroImage = '/portfolio/profile.jpg';
+            } else {
+                $uploadedSample = 'storage/portfolio/PhshLusI283ZzJZ5HfJXgEAGeP5Jk6FDeexNMcv0.jpg';
+                $existingHeroImage = file_exists(public_path($uploadedSample))
+                    ? '/'.$uploadedSample
+                    : 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=150';
+            }
         }
 
         $existingHeroAlign = PortfolioSetting::where('key', 'hero_image_align')->value('value') ?: '14';
 
         // 1. Settings from CV
         $settings = [
-            'hero_name' => 'MUHAMMAD IRFAN AKBAR',
+            'hero_name' => 'MUHAMMAD IRFAN AKBAR, S.TR.KOM.',
             'hero_role' => 'Full-Stack Web Developer & Software Engineer',
             'hero_availability_status' => '1',
             'hero_bio_en' => 'Smart City Information Systems graduate with comprehensive expertise in Software Engineering, web & mobile app development. Experienced in architecting robust digital solutions with Laravel, React, Flutter, Python, and IoT systems.',

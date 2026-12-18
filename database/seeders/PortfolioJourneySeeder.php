@@ -1,0 +1,141 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\PortfolioJourney;
+use Illuminate\Database\Seeder;
+
+class PortfolioJourneySeeder extends Seeder
+{
+    public function run(): void
+    {
+        PortfolioJourney::truncate();
+
+        $milestones = [
+            [
+                'num' => 1,
+                'side' => 'right',
+                'year' => '2022',
+                'tag_en' => 'Stop 1 · Foundation',
+                'tag_id' => 'Titik 1 · Fondasi Awal',
+                'title_en' => 'SMKN 2 Banjarmasin',
+                'title_id' => 'SMKN 2 Banjarmasin',
+                'desc_en' => 'Graduated in Multimedia Skills Competence and earned the BNSP KKNI Level II national certification—building early discipline in visual design, layout, and digital production.',
+                'desc_id' => 'Lulus Kompetensi Keahlian Multimedia dan meraih sertifikasi nasional BNSP Level II KKNI—membangun fondasi kuat di desain visual, tata letak, dan produksi digital.',
+                'badge_en' => 'Multimedia & Visual Design',
+                'badge_id' => 'Multimedia & Desain Visual',
+                'meta_en' => 'BNSP KKNI Level II',
+                'meta_id' => 'BNSP KKNI Level II',
+                'callout_en' => 'Certified by BNSP Indonesia',
+                'callout_id' => 'Tersertifikasi BNSP Indonesia',
+                'icon' => '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>',
+                'image' => 'https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&w=600&q=80',
+                'link' => '/#services',
+            ],
+            [
+                'num' => 2,
+                'side' => 'left',
+                'year' => '2022 – 2026',
+                'tag_en' => 'Stop 2 · Higher Education',
+                'tag_id' => 'Titik 2 · Pendidikan Tinggi',
+                'title_en' => 'Politeknik Negeri Banjarmasin',
+                'title_id' => 'Politeknik Negeri Banjarmasin',
+                'desc_en' => 'Bachelor of Applied Science (D4) in Smart City Information Systems. Graduated Cum Laude with a 3.90 / 4.00 GPA, focusing on Full-Stack Engineering, Mobile Apps, and IoT.',
+                'desc_id' => 'Sarjana Terapan (D4) Sistem Informasi Kota Cerdas. Meraih predikat Cum Laude dengan IPK 3.90 / 4.00, berfokus pada rekayasa web, aplikasi mobile, dan IoT.',
+                'badge_en' => 'D4 Smart City Info Systems',
+                'badge_id' => 'D4 Sistem Info Kota Cerdas',
+                'meta_en' => 'GPA 3.90 · Cum Laude',
+                'meta_id' => 'IPK 3.90 · Cum Laude',
+                'callout_en' => '4 years · Academic Excellence',
+                'callout_id' => '4 tahun · Predikat Cum Laude',
+                'icon' => '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
+                'image' => 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=600&q=80',
+                'link' => '/#skills',
+            ],
+            [
+                'num' => 3,
+                'side' => 'right',
+                'year' => '2023 – 2025',
+                'tag_en' => 'Stop 3 · Campus Leadership',
+                'tag_id' => 'Titik 3 · Organisasi & Kepemimpinan',
+                'title_en' => 'LPM Lensa Poliban',
+                'title_id' => 'LPM Lensa Poliban',
+                'desc_en' => 'Served as Head of Research & Development and Publications member—structuring divisional work programs, editorial design, and campus digital communication channels.',
+                'desc_id' => 'Menjabat sebagai Koordinator Litbang & Anggota Penerbitan—merancang program kerja divisi, desain editorial media aspirasi, dan komunikasi digital kampus.',
+                'badge_en' => 'Editorial & Research',
+                'badge_id' => 'Editorial & Riset',
+                'meta_en' => 'Head of R&D',
+                'meta_id' => 'Koordinator Litbang',
+                'callout_en' => 'Student Press & Publications',
+                'callout_id' => 'Pers Mahasiswa & Penerbitan',
+                'icon' => '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/></svg>',
+                'image' => 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=600&q=80',
+                'link' => '/#experience',
+            ],
+            [
+                'num' => 4,
+                'side' => 'left',
+                'year' => '2024 – 2025',
+                'tag_en' => 'Stop 4 · National Recognition',
+                'tag_id' => 'Titik 4 · Prestasi Nasional',
+                'title_en' => 'KMIPN VII, KOMVAS & iTech',
+                'title_id' => 'KMIPN VII, KOMVAS & iTech',
+                'desc_en' => 'Won 2nd Place at KMIPN VII 2025 (UI/UX E-Gov), 2nd Place at KOMVAS Banjarmasin, and 1st Place in Scientific Paper & UI/UX at iTech Poliban, alongside BNSP Junior Web Developer.',
+                'desc_id' => 'Meraih Juara 2 KMIPN VII 2025 (UI/UX E-Gov), Juara 2 KOMVAS Banjarmasin, dan Juara 1 KTI & UI/UX iTech Poliban, disertai sertifikasi Junior Web Developer BNSP.',
+                'badge_en' => 'UI/UX & Innovation',
+                'badge_id' => 'UI/UX & Inovasi',
+                'meta_en' => '5+ National Awards',
+                'meta_id' => '5+ Penghargaan Lomba',
+                'callout_en' => 'National Polytechnic Competition',
+                'callout_id' => 'Kompetisi Politeknik Nasional',
+                'icon' => '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+                'image' => 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=600&q=80',
+                'link' => '/#services',
+            ],
+            [
+                'num' => 5,
+                'side' => 'right',
+                'year' => '2024 – 2026',
+                'tag_en' => 'Stop 5 · Applied Engineering',
+                'tag_id' => 'Titik 5 · Proyek Terapan & Riset',
+                'title_en' => 'Huma IoT & CerdasSampah',
+                'title_id' => 'Huma IoT & CerdasSampah',
+                'desc_en' => 'Architected Huma (Fuzzy Mamdani agricultural expert system with Flask, Laravel, Flutter & ESP32 soil sensors) and CerdasSampah (GIS Leaflet JS mapping & gamified UI).',
+                'desc_id' => 'Membangun Huma (sistem pakar pertanian Fuzzy Mamdani dengan Flask, Laravel, Flutter & sensor tanah ESP32) serta CerdasSampah (pemetaan GIS Leaflet JS & gamifikasi).',
+                'badge_en' => 'Full-Stack & Hardware',
+                'badge_id' => 'Full-Stack & IoT',
+                'meta_en' => 'AI · IoT · GIS',
+                'meta_id' => 'AI · IoT · GIS',
+                'callout_en' => 'Laravel + Flask + Flutter + ESP32',
+                'callout_id' => 'Laravel + Flask + Flutter + ESP32',
+                'icon' => '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+                'image' => 'https://images.unsplash.com/photo-1586771107445-d3ca888129ff?auto=format&fit=crop&w=600&q=80',
+                'link' => '/#portfolio',
+            ],
+            [
+                'num' => 6,
+                'side' => 'left',
+                'year' => '2025 – 2026',
+                'tag_en' => 'Stop 6 · Industry & Production',
+                'tag_id' => 'Titik 6 · Industri & Produksi',
+                'title_en' => 'PT Via Digital Indonesia',
+                'title_id' => 'PT Via Digital Indonesia',
+                'desc_en' => 'Software Engineer & UI/UX Designer delivering KSPSS Intira Syariah mobile banking app (Flutter & REST API) and ViaSpace internship platform with automated WhatsApp alerts.',
+                'desc_id' => 'Software Engineer & UI/UX Designer yang mengembangkan aplikasi mobile KSPSS Intira Syariah (Flutter & REST API) serta platform ViaSpace dengan notifikasi WhatsApp otomatis.',
+                'badge_en' => 'Production Engineering',
+                'badge_id' => 'Rekayasa Produksi',
+                'meta_en' => 'BNSP Programmer 2026',
+                'meta_id' => 'BNSP Programmer 2026',
+                'callout_en' => 'FinTech Mobile & Web Platforms',
+                'callout_id' => 'Aplikasi FinTech & Web Platform',
+                'icon' => '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
+                'image' => 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=600&q=80',
+                'link' => '/#portfolio',
+            ],
+        ];
+
+        foreach ($milestones as $milestone) {
+            PortfolioJourney::create($milestone);
+        }
+    }
+}

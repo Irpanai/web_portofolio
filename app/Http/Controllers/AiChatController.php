@@ -1,0 +1,264 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\PortfolioCatalog;
+use App\Models\PortfolioExperience;
+use App\Models\PortfolioJourney;
+use App\Models\PortfolioProject;
+use App\Models\PortfolioService;
+use App\Models\PortfolioSetting;
+use App\Models\PortfolioSkill;
+use App\Models\PortfolioStat;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+
+class AiChatController extends Controller
+{
+    public function chat(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'message' => 'required|string|max:500',
+            'lang' => 'nullable|string|in:en,id',
+        ]);
+
+        $userMessage = trim($validated['message']);
+        $preferredLang = $validated['lang'] ?? 'id';
+        $detectedLang = $this->detectLanguage($userMessage, $preferredLang);
+        $context = $this->buildPortfolioContext();
+
+        try {
+            $count = (int) (PortfolioSetting::where('key', 'analytics_ai_chats')->value('value') ?? 0);
+            PortfolioSetting::updateOrCreate(
+                ['key' => 'analytics_ai_chats'],
+                ['value' => (string) ($count + 1)]
+            );
+        } catch (\Throwable $e) {
+            // Non-blocking analytics increment
+        }
+
+        $apiKey = env('GEMINI_API_KEY');
+        if (! empty($apiKey)) {
+            $aiReply = $this->askGemini($apiKey, $userMessage, $detectedLang, $context);
+            if ($aiReply !== null) {
+                return response()->json([
+                    'success' => true,
+                    'reply' => $aiReply,
+                    'lang' => $detectedLang,
+                    'source' => 'gemini',
+                ]);
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'reply' => $this->localFallbackReply($userMessage, $detectedLang, $context),
+            'lang' => $detectedLang,
+            'source' => 'local',
+        ]);
+    }
+
+    private function detectLanguage(string $text, string $fallback): string
+    {
+        $q = mb_strtolower($text);
+
+        $idSignals = preg_match_all('/\b(apa|siapa|bagaimana|gimana|dimana|kapan|berapa|kenapa|bisa|buat|proyek|keahlian|pengalaman|pendidikan|kuliah|lomba|juara|sertifikat|sertifikasi|layanan|jasa|kontak|hubungi|unduh|tentang|saya|kamu|dia|nya|yang|dan|atau|di|dari|untuk)\b/u', $q);
+        $enSignals = preg_match_all('/\b(what|who|how|where|when|why|can|could|projects?|skills?|experience|education|awards?|certifications?|services?|contact|hire|download|about|you|his|her|the|and|or|in|from|for|built|tech|stack)\b/u', $q);
+
+        if ($idSignals > $enSignals) {
+            return 'id';
+        }
+        if ($enSignals > $idSignals) {
+            return 'en';
+        }
+
+        return $fallback;
+    }
+
+    private function buildPortfolioContext(): array
+    {
+        $settings = PortfolioSetting::pluck('value', 'key')->toArray();
+
+        return [
+            'name' => $settings['hero_name'] ?? 'Muhammad Irfan Akbar',
+            'role' => $settings['hero_role'] ?? 'Full-Stack Web Developer & Software Engineer',
+            'available' => ($settings['hero_availability_status'] ?? '1') === '1',
+            'bio_en' => $settings['hero_bio_en'] ?? '',
+            'bio_id' => $settings['hero_bio_id'] ?? '',
+            'email' => $settings['contact_email'] ?? 'muhammad.irfnak@gmail.com',
+            'core_tools' => $settings['core_tools'] ?? '',
+            'stats' => PortfolioStat::all()->toArray(),
+            'skills' => PortfolioSkill::all()->toArray(),
+            'projects' => PortfolioProject::all()->toArray(),
+            'experiences' => PortfolioExperience::all()->toArray(),
+            'services' => PortfolioService::all()->toArray(),
+            'catalogs' => PortfolioCatalog::all()->toArray(),
+            'journeys' => PortfolioJourney::orderBy('num')->get()->toArray(),
+        ];
+    }
+
+    private function askGemini(string $apiKey, string $question, string $lang, array $context): ?string
+    {
+        $langInstruction = $lang === 'en'
+            ? 'Reply in clear, friendly, concise English.'
+            : 'Jawab dalam Bahasa Indonesia yang ramah, jelas, dan ringkas.';
+
+        $compactContext = json_encode([
+            'name' => $context['name'],
+            'role' => $context['role'],
+            'location' => 'Banjarmasin, South Kalimantan, Indonesia',
+            'available' => $context['available'],
+            'bio_en' => $context['bio_en'],
+            'bio_id' => $context['bio_id'],
+            'email' => $context['email'],
+            'core_tools' => $context['core_tools'],
+            'stats' => $context['stats'],
+            'skills' => array_map(fn ($s) => ['title' => $s['title_en'], 'items' => $s['items_en']], $context['skills']),
+            'projects' => array_map(fn ($p) => ['title' => $p['title_en'], 'category' => $p['category'], 'year' => $p['year'], 'tags' => $p['tags'], 'desc' => $p['description_en']], $context['projects']),
+            'experiences' => array_map(fn ($e) => ['role' => $e['role_en'], 'company' => $e['company'], 'duration' => $e['duration'], 'desc' => $e['description_en']], $context['experiences']),
+            'certifications' => array_map(fn ($c) => ['title' => $c['title_en'], 'authority' => $c['authority'], 'year' => $c['year']], $context['services']),
+            'services_offered' => array_map(fn ($c) => ['title' => $c['title_en'], 'desc' => $c['description_en']], $context['catalogs']),
+            'journeys' => array_map(fn ($j) => ['year' => $j['year'], 'title' => $j['title_en'], 'desc' => $j['desc_en']], $context['journeys']),
+        ], JSON_UNESCAPED_UNICODE);
+
+        $systemPrompt = "You are the official AI Portfolio Assistant for {$context['name']}. Answer visitor/recruiter questions strictly based on the verified portfolio data below. Do not invent facts. {$langInstruction} Keep answers concise (2-5 sentences or neat bullet points).\n\nDATA:\n{$compactContext}";
+
+        try {
+            $response = Http::timeout(12)->post(
+                "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={$apiKey}",
+                [
+                    'system_instruction' => [
+                        'parts' => [['text' => $systemPrompt]],
+                    ],
+                    'contents' => [
+                        [
+                            'role' => 'user',
+                            'parts' => [['text' => $question]],
+                        ],
+                    ],
+                    'generationConfig' => [
+                        'temperature' => 0.4,
+                        'maxOutputTokens' => 450,
+                    ],
+                ]
+            );
+
+            if ($response->successful()) {
+                $text = data_get($response->json(), 'candidates.0.content.parts.0.text');
+                if (is_string($text) && trim($text) !== '') {
+                    return trim($text);
+                }
+            }
+        } catch (\Throwable $e) {
+            return null;
+        }
+
+        return null;
+    }
+
+    private function localFallbackReply(string $question, string $lang, array $context): string
+    {
+        $q = mb_strtolower($question);
+        $isEn = $lang === 'en';
+
+        if (preg_match('/(layanan|service|jasa|offer|tawar|bisa buat|bikin web|bikin app|freelance)/', $q)) {
+            $catalogs = collect($context['catalogs'])->map(function ($c) use ($isEn) {
+                $title = $isEn ? $c['title_en'] : ($c['title_id'] ?? $c['title_en']);
+                $desc = $isEn ? $c['description_en'] : ($c['description_id'] ?? $c['description_en']);
+
+                return "• {$title}: {$desc}";
+            })->implode("\n");
+
+            return $isEn
+                ? "Services offered by {$context['name']}:\n{$catalogs}"
+                : "Layanan yang ditawarkan {$context['name']}:\n{$catalogs}";
+        }
+
+        if (preg_match('/(journey|perjalanan|timeline|sejarah|riwayat)/', $q)) {
+            $journey = collect($context['journeys'])->map(function ($j) use ($isEn) {
+                $title = $isEn ? $j['title_en'] : ($j['title_id'] ?? $j['title_en']);
+
+                return "• {$j['year']} — {$title}";
+            })->implode("\n");
+
+            return $isEn
+                ? "Career & education milestones:\n{$journey}\n\nVisit /journey for the interactive timeline."
+                : "Tonggak perjalanan pendidikan & karier Irfan:\n{$journey}\n\nKunjungi halaman /journey untuk melihat timeline interaktifnya.";
+        }
+
+        if (preg_match('/(proyek|project|karya|portofolio|portfolio|huma|cerdassampah|viaspace|intira|aplikasi)/', $q)) {
+            $list = collect($context['projects'])->map(function ($p) use ($isEn) {
+                $desc = $isEn ? $p['description_en'] : ($p['description_id'] ?? $p['description_en']);
+
+                return "• {$p['title_en']} ({$p['year']}) [{$p['tags']}]\n  {$desc}";
+            })->implode("\n");
+
+            return $isEn
+                ? "Here are Irfan's featured projects:\n{$list}"
+                : "Berikut proyek unggulan yang pernah dibuat Irfan:\n{$list}";
+        }
+
+        if (preg_match('/(skill|keahlian|tech|stack|bahasa|framework|laravel|react|flutter|python|iot|esp32|figma|tool)/', $q)) {
+            $skills = collect($context['skills'])->map(function ($s) use ($isEn) {
+                $title = $isEn ? $s['title_en'] : ($s['title_id'] ?? $s['title_en']);
+                $items = $isEn ? $s['items_en'] : ($s['items_id'] ?? $s['items_en']);
+
+                return "• {$title}: {$items}";
+            })->implode("\n");
+
+            return $isEn
+                ? "Core technical skills:\n{$skills}\n\nMain tools: {$context['core_tools']}"
+                : "Keahlian teknis utama Irfan:\n{$skills}\n\nTools utama: {$context['core_tools']}";
+        }
+
+        if (preg_match('/(sertifikat|sertifikasi|bnsp|lsp|kkni|akreditasi)/', $q)) {
+            $certs = collect($context['services'])->map(function ($c) use ($isEn) {
+                $title = $isEn ? $c['title_en'] : ($c['title_id'] ?? $c['title_en']);
+
+                return "• {$title} ({$c['authority']}, {$c['year']})";
+            })->implode("\n");
+
+            return $isEn
+                ? "Official national certifications:\n{$certs}"
+                : "Sertifikasi resmi berstandar nasional yang dimiliki Irfan:\n{$certs}";
+        }
+
+        if (preg_match('/(kuliah|pendidikan|education|ipk|gpa|cum laude|poliban|smk|lomba|juara|award|prestasi|kmipn|komvas|itech)/', $q)) {
+            return $isEn
+                ? "Irfan graduated Cum Laude (GPA 3.90/4.00) in D4 Smart City Information Systems at Politeknik Negeri Banjarmasin (after graduating in Multimedia from SMKN 2 Banjarmasin).\n\nNational competition awards:\n• 2nd Place KMIPN VII 2025 (UI/UX E-Gov)\n• 2nd Place KOMVAS Banjarmasin\n• 1st Place KTI & UI/UX iTech Poliban"
+                : "Irfan lulusan Cum Laude (IPK 3.90/4.00) D4 Sistem Informasi Kota Cerdas di Politeknik Negeri Banjarmasin (sebelumnya SMKN 2 Banjarmasin).\n\nPrestasi lomba nasional:\n• Juara 2 KMIPN VII 2025 (UI/UX E-Gov)\n• Juara 2 KOMVAS Banjarmasin\n• Juara 1 KTI & UI/UX iTech Poliban";
+        }
+
+        if (preg_match('/(kerja|pengalaman|experience|magang|intern|via digital|lensa|organisasi)/', $q)) {
+            $exp = collect($context['experiences'])->map(function ($e) use ($isEn) {
+                $role = $isEn ? $e['role_en'] : ($e['role_id'] ?? $e['role_en']);
+
+                return "• {$role} — {$e['company']} ({$e['duration']})";
+            })->implode("\n");
+
+            return $isEn
+                ? "Professional & organizational experience:\n{$exp}"
+                : "Pengalaman kerja dan organisasi Irfan:\n{$exp}";
+        }
+
+        if (preg_match('/(kontak|contact|email|hubungi|hire|cv|resume|unduh|download|alamat|lokasi|banjarmasin)/', $q)) {
+            return $isEn
+                ? "You can reach {$context['name']} (based in Banjarmasin, Indonesia) via email at {$context['email']}, submit the Contact form on the homepage, or download his PDF CV at /download-cv."
+                : "Anda dapat menghubungi {$context['name']} (berdomisili di Banjarmasin, Indonesia) melalui email di {$context['email']}, mengisi formulir Kontak di halaman utama, atau mengunduh CV PDF di /download-cv.";
+        }
+
+        if (preg_match('/(siapa|who|about|tentang|profil|profile|kenal|biodata|halo|hai|hello|hi)/', $q)) {
+            $bio = $isEn ? $context['bio_en'] : $context['bio_id'];
+            $status = $context['available']
+                ? ($isEn ? 'Currently available for freelance & full-time opportunities.' : 'Saat ini tersedia untuk proyek freelance maupun full-time.')
+                : ($isEn ? 'Currently busy with ongoing projects.' : 'Saat ini sedang fokus pada proyek berjalan.');
+
+            return "{$context['name']} — {$context['role']}.\n\n{$bio}\n\n{$status}";
+        }
+
+        return $isEn
+            ? "I'm {$context['name']}'s bilingual AI assistant! Ask me about:\n• Profile & availability\n• Featured projects (Huma IoT, CerdasSampah, ViaSpace, KSPSS Intira)\n• Tech stack & services\n• Work experience & career journey\n• Education (GPA 3.90), awards & BNSP certs\n• Contact & PDF CV"
+            : "Saya asisten AI portofolio {$context['name']} (mendukung Bahasa Indonesia & English)! Anda dapat menanyakan tentang:\n• Profil & ketersediaan kerja\n• Proyek unggulan (Huma IoT, CerdasSampah, ViaSpace, KSPSS Intira)\n• Keahlian teknis & layanan jasa\n• Pengalaman kerja & perjalanan karier\n• Pendidikan (IPK 3.90), prestasi lomba & sertifikasi BNSP\n• Kontak & unduh CV PDF";
+    }
+}

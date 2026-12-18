@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\PortfolioCatalog;
 use App\Models\PortfolioExperience;
 use App\Models\PortfolioInquiry;
+use App\Models\PortfolioJourney;
 use App\Models\PortfolioProject;
 use App\Models\PortfolioService;
 use App\Models\PortfolioSetting;
@@ -12,7 +13,11 @@ use App\Models\PortfolioSkill;
 use App\Models\PortfolioStat;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 
 class CmsController extends Controller
 {
@@ -20,17 +25,156 @@ class CmsController extends Controller
 
     public function index()
     {
+        $this->trackPageView('analytics_home_views');
+        $data = $this->getPortfolioData();
+        $github = $this->getGithubStats($data['contact_github'] ?? 'https://github.com/Irpanai');
+
+        return view('welcome', compact('data', 'github'));
+    }
+
+    public function journey()
+    {
+        $this->trackPageView('analytics_journey_views');
         $data = $this->getPortfolioData();
 
-        return view('welcome', compact('data'));
+        return view('journey', compact('data'));
+    }
+
+    public function showProject(string|int $id)
+    {
+        $this->trackPageView('analytics_project_views');
+        $data = $this->getPortfolioData();
+        $projects = $data['projects'] ?? [];
+
+        $project = collect($projects)->first(function (array $item) use ($id) {
+            return (string) ($item['id'] ?? '') === (string) $id
+                || Str::slug($item['title_en'] ?? '') === (string) $id;
+        });
+
+        if (! $project) {
+            abort(404);
+        }
+
+        $relatedProjects = collect($projects)
+            ->reject(fn (array $item) => ($item['id'] ?? null) === ($project['id'] ?? null))
+            ->take(3)
+            ->values()
+            ->all();
+
+        return view('project-detail', compact('data', 'project', 'relatedProjects'));
+    }
+
+    public function sitemap(): Response
+    {
+        $data = $this->getPortfolioData();
+        $projects = $data['projects'] ?? [];
+        $urls = [
+            ['loc' => url('/'), 'priority' => '1.0', 'changefreq' => 'weekly'],
+            ['loc' => route('journey'), 'priority' => '0.8', 'changefreq' => 'monthly'],
+            ['loc' => route('cv.view'), 'priority' => '0.7', 'changefreq' => 'monthly'],
+        ];
+
+        foreach ($projects as $project) {
+            if (! empty($project['id'])) {
+                $urls[] = [
+                    'loc' => route('projects.show', $project['id']),
+                    'priority' => '0.8',
+                    'changefreq' => 'monthly',
+                ];
+            }
+        }
+
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
+        foreach ($urls as $u) {
+            $xml .= "  <url>\n";
+            $xml .= '    <loc>'.e($u['loc'])."</loc>\n";
+            $xml .= '    <changefreq>'.$u['changefreq']."</changefreq>\n";
+            $xml .= '    <priority>'.$u['priority']."</priority>\n";
+            $xml .= "  </url>\n";
+        }
+        $xml .= '</urlset>';
+
+        return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
     }
 
     public function dashboard()
     {
         $data = $this->getPortfolioData();
         $inquiries = PortfolioInquiry::latest()->get();
+        $analytics = [
+            'home_views' => (int) (PortfolioSetting::where('key', 'analytics_home_views')->value('value') ?? 0),
+            'journey_views' => (int) (PortfolioSetting::where('key', 'analytics_journey_views')->value('value') ?? 0),
+            'project_views' => (int) (PortfolioSetting::where('key', 'analytics_project_views')->value('value') ?? 0),
+            'ai_chats' => (int) (PortfolioSetting::where('key', 'analytics_ai_chats')->value('value') ?? 0),
+            'total_inquiries' => $inquiries->count(),
+            'unread_inquiries' => $inquiries->where('is_read', false)->count(),
+        ];
 
-        return view('dashboard', compact('data', 'inquiries'));
+        return view('dashboard', compact('data', 'inquiries', 'analytics'));
+    }
+
+    private function trackPageView(string $key): void
+    {
+        try {
+            $current = (int) (PortfolioSetting::where('key', $key)->value('value') ?? 0);
+            PortfolioSetting::updateOrCreate(
+                ['key' => $key],
+                ['value' => (string) ($current + 1)]
+            );
+        } catch (\Throwable $e) {
+            // Non-blocking analytics counter
+        }
+    }
+
+    private function getGithubStats(string $githubUrl): array
+    {
+        $username = trim((string) parse_url($githubUrl, PHP_URL_PATH), '/');
+        $username = explode('/', $username)[0] ?: 'Irpanai';
+
+        if (app()->runningUnitTests()) {
+            return [
+                'username' => $username,
+                'public_repos' => 12,
+                'followers' => 18,
+                'repos' => [],
+            ];
+        }
+
+        return Cache::remember("github_stats_{$username}", 21600, function () use ($username) {
+            try {
+                $userRes = Http::timeout(3)
+                    ->withHeaders(['User-Agent' => 'Portfolio-App'])
+                    ->get("https://api.github.com/users/{$username}");
+
+                $reposRes = Http::timeout(3)
+                    ->withHeaders(['User-Agent' => 'Portfolio-App'])
+                    ->get("https://api.github.com/users/{$username}/repos?sort=updated&per_page=3");
+
+                $user = $userRes->ok() ? $userRes->json() : [];
+                $repos = $reposRes->ok() ? $reposRes->json() : [];
+
+                return [
+                    'username' => $username,
+                    'public_repos' => $user['public_repos'] ?? 0,
+                    'followers' => $user['followers'] ?? 0,
+                    'repos' => collect(is_array($repos) ? $repos : [])->take(3)->map(fn ($r) => [
+                        'name' => $r['name'] ?? '',
+                        'description' => $r['description'] ?? '',
+                        'language' => $r['language'] ?? 'Code',
+                        'stars' => $r['stargazers_count'] ?? 0,
+                        'url' => $r['html_url'] ?? "https://github.com/{$username}",
+                    ])->all(),
+                ];
+            } catch (\Throwable $e) {
+                return [
+                    'username' => $username,
+                    'public_repos' => 0,
+                    'followers' => 0,
+                    'repos' => [],
+                ];
+            }
+        });
     }
 
     public function uploadImage(Request $request): JsonResponse
@@ -73,6 +217,7 @@ class CmsController extends Controller
             ['key' => 'hero_image'],
             ['value' => $dataUrl]
         );
+        Cache::forget('portfolio_data');
 
         return response()->json([
             'success' => true,
@@ -88,6 +233,7 @@ class CmsController extends Controller
             ['key' => 'hero_image'],
             ['value' => $defaultImage]
         );
+        Cache::forget('portfolio_data');
 
         return response()->json(['success' => true, 'url' => $defaultImage]);
     }
@@ -209,6 +355,7 @@ class CmsController extends Controller
             ['key' => 'cv_file'],
             ['value' => $url]
         );
+        Cache::forget('portfolio_data');
 
         return response()->json(['success' => true, 'url' => $url]);
     }
@@ -218,7 +365,7 @@ class CmsController extends Controller
         $payload = $request->json()->all();
 
         if (! empty($payload)) {
-            $settingKeys = ['hero_name', 'hero_role', 'hero_availability_status', 'hero_bio_en', 'hero_bio_id', 'contact_email', 'core_tools', 'hero_image', 'hero_image_align', 'evolution_title_en', 'evolution_desc_en', 'cv_file'];
+            $settingKeys = ['hero_name', 'hero_role', 'hero_availability_status', 'hero_bio_en', 'hero_bio_id', 'contact_email', 'contact_github', 'telegram_bot_token', 'telegram_chat_id', 'core_tools', 'hero_image', 'hero_image_align', 'evolution_title_en', 'evolution_desc_en', 'cv_file'];
             foreach ($settingKeys as $key) {
                 if (isset($payload[$key])) {
                     PortfolioSetting::updateOrCreate(['key' => $key], ['value' => $payload[$key]]);
@@ -260,6 +407,17 @@ class CmsController extends Controller
                 }
             }
 
+            if (isset($payload['journeys'])) {
+                PortfolioJourney::truncate();
+                foreach ($payload['journeys'] as $index => $item) {
+                    $item['num'] = $index + 1;
+                    $item['side'] = $item['side'] ?? ($index % 2 === 0 ? 'right' : 'left');
+                    PortfolioJourney::create($item);
+                }
+            }
+
+            Cache::forget('portfolio_data');
+
             return response()->json(['success' => true, 'message' => 'Content published successfully.']);
         }
 
@@ -268,15 +426,18 @@ class CmsController extends Controller
 
     private function getPortfolioData()
     {
-        $settings = PortfolioSetting::pluck('value', 'key')->toArray();
+        return Cache::remember('portfolio_data', 300, function () {
+            $settings = PortfolioSetting::pluck('value', 'key')->toArray();
 
-        return array_merge($settings, [
-            'stats' => PortfolioStat::all()->toArray(),
-            'skills' => PortfolioSkill::all()->toArray(),
-            'projects' => PortfolioProject::all()->toArray(),
-            'experiences' => PortfolioExperience::all()->toArray(),
-            'services' => PortfolioService::all()->toArray(),
-            'catalogs' => PortfolioCatalog::all()->toArray(),
-        ]);
+            return array_merge($settings, [
+                'stats' => PortfolioStat::all()->toArray(),
+                'skills' => PortfolioSkill::all()->toArray(),
+                'projects' => PortfolioProject::all()->toArray(),
+                'experiences' => PortfolioExperience::all()->toArray(),
+                'services' => PortfolioService::all()->toArray(),
+                'catalogs' => PortfolioCatalog::all()->toArray(),
+                'journeys' => PortfolioJourney::orderBy('num')->get()->toArray(),
+            ]);
+        });
     }
 }

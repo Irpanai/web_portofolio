@@ -2,8 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\NewInquiryMail;
 use App\Models\PortfolioInquiry;
+use App\Models\PortfolioSetting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 
 class InquiryController extends Controller
@@ -21,9 +26,53 @@ class InquiryController extends Controller
             return response()->json(['success' => false, 'errors' => $validator->errors()], 422);
         }
 
-        PortfolioInquiry::create($request->all());
+        $inquiry = PortfolioInquiry::create($validator->validated());
+
+        $this->notifyViaTelegram($inquiry);
+        $this->notifyViaEmail($inquiry);
 
         return response()->json(['success' => true, 'message' => 'Message sent successfully.']);
+    }
+
+    private function notifyViaTelegram(PortfolioInquiry $inquiry): void
+    {
+        try {
+            $token = env('TELEGRAM_BOT_TOKEN') ?: PortfolioSetting::where('key', 'telegram_bot_token')->value('value');
+            $chatId = env('TELEGRAM_CHAT_ID') ?: PortfolioSetting::where('key', 'telegram_chat_id')->value('value');
+
+            if (empty($token) || empty($chatId)) {
+                return;
+            }
+
+            $text = "📩 <b>New Portfolio Inquiry</b>\n\n"
+                .'👤 <b>Name:</b> '.e($inquiry->name)."\n"
+                .'📧 <b>Email:</b> '.e($inquiry->email)."\n"
+                .'🏷 <b>Scope:</b> '.e($inquiry->category ?: 'General')."\n\n"
+                ."💬 <b>Message:</b>\n".e($inquiry->message);
+
+            Http::timeout(4)->post("https://api.telegram.org/bot{$token}/sendMessage", [
+                'chat_id' => $chatId,
+                'text' => $text,
+                'parse_mode' => 'HTML',
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Telegram inquiry notification failed: '.$e->getMessage());
+        }
+    }
+
+    private function notifyViaEmail(PortfolioInquiry $inquiry): void
+    {
+        try {
+            $recipient = env('INQUIRY_NOTIFY_EMAIL')
+                ?: PortfolioSetting::where('key', 'contact_email')->value('value')
+                ?: 'muhammad.irfnak@gmail.com';
+
+            if (! empty($recipient) && filter_var($recipient, FILTER_VALIDATE_EMAIL)) {
+                Mail::to($recipient)->send(new NewInquiryMail($inquiry));
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Email inquiry notification failed: '.$e->getMessage());
+        }
     }
 
     public function markAsRead(Request $request, $id)
