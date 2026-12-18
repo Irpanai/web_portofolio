@@ -425,9 +425,9 @@
                 
             </div>
 
-            <!-- GitHub Live Telemetry Strip -->
-            @if (!empty($github))
-            <div class="interactive-card mt-10 dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-2xl p-6 md:p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" data-aos="fade-up">
+            <!-- GitHub Live Telemetry Strip (Async Client-Side with 6h Cache) -->
+            @php $ghUser = $githubUsername ?? 'Irpanai'; @endphp
+            <div id="github-telemetry-card" data-username="{{ $ghUser }}" class="interactive-card mt-10 dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-2xl p-6 md:p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" data-aos="fade-up">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
                     <div>
                         <div class="font-mono text-[10px] dark:text-emerald-400 text-emerald-600 tracking-widest uppercase mb-1 flex items-center gap-2">
@@ -435,41 +435,20 @@
                             GITHUB // LIVE TELEMETRY
                         </div>
                         <h3 class="text-xl md:text-2xl font-bold dark:text-white text-black tracking-tight">
-                            {{ '@' . ($github['username'] ?? 'Irpanai') }}
-                            <span class="text-sm font-normal dark:text-zinc-400 text-zinc-600 ml-2">
-                                &bull; {{ $github['public_repos'] ?? 0 }} Public Repos &bull; {{ $github['followers'] ?? 0 }} Followers
+                            {{ '@' . $ghUser }}
+                            <span id="github-meta-stats" class="text-sm font-normal dark:text-zinc-400 text-zinc-600 ml-2">
+                                &bull; Syncing repositories...
                             </span>
                         </h3>
                     </div>
-                    <a href="https://github.com/{{ $github['username'] ?? 'Irpanai' }}" target="_blank" rel="noopener noreferrer" class="font-mono text-xs uppercase tracking-wider px-4 py-2 rounded-full dark:bg-emerald-500/15 bg-emerald-500/10 border border-emerald-500/35 dark:text-emerald-300 text-emerald-700 hover:bg-emerald-500/25 transition-all inline-flex items-center gap-2 self-start md:self-auto">
+                    <a href="https://github.com/{{ $ghUser }}" target="_blank" rel="noopener noreferrer" class="font-mono text-xs uppercase tracking-wider px-4 py-2 rounded-full dark:bg-emerald-500/15 bg-emerald-500/10 border border-emerald-500/35 dark:text-emerald-300 text-emerald-700 hover:bg-emerald-500/25 transition-all inline-flex items-center gap-2 self-start md:self-auto">
                         <span class="lang-en">View GitHub Profile</span>
                         <span class="lang-id">Lihat Profil GitHub</span>
                         <span>&nearr;</span>
                     </a>
                 </div>
-                @if (!empty($github['repos']))
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    @foreach ($github['repos'] as $repo)
-                        <a href="{{ $repo['url'] }}" target="_blank" rel="noopener noreferrer" class="dark:bg-white/[0.03] bg-black/[0.03] border dark:border-white/10 border-black/10 hover:border-emerald-500/40 rounded-xl p-4 flex flex-col justify-between transition-all group">
-                            <div>
-                                <div class="flex items-center justify-between gap-2 mb-1.5">
-                                    <span class="font-mono text-xs font-bold dark:text-white text-black group-hover:text-emerald-400 transition-colors truncate">{{ $repo['name'] }}</span>
-                                    <span class="font-mono text-[10px] dark:text-zinc-400 text-zinc-500 shrink-0">&starf; {{ $repo['stars'] }}</span>
-                                </div>
-                                <p class="text-xs dark:text-zinc-400 text-zinc-600 line-clamp-2 leading-relaxed">
-                                    {{ $repo['description'] ?: 'Repository source code & implementation.' }}
-                                </p>
-                            </div>
-                            <div class="mt-3 pt-2.5 border-t dark:border-white/10 border-black/10 font-mono text-[10px] dark:text-emerald-400 text-emerald-600 flex justify-between items-center">
-                                <span>{{ $repo['language'] }}</span>
-                                <span>&nearr;</span>
-                            </div>
-                        </a>
-                    @endforeach
-                </div>
-                @endif
+                <div id="github-repos-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
             </div>
-            @endif
         </div>
         
     </div> <!-- End of main max-w container -->
@@ -1253,6 +1232,73 @@
                     else el.textContent = raw;
                 }
                 requestAnimationFrame(step);
+            });
+        })();
+
+        // Async GitHub Live Telemetry (6h localStorage cache, non-blocking TTFB)
+        (function () {
+            const card = document.getElementById('github-telemetry-card');
+            if (!card) return;
+            const username = card.dataset.username || 'Irpanai';
+            const metaEl = document.getElementById('github-meta-stats');
+            const gridEl = document.getElementById('github-repos-grid');
+            const cacheKey = 'irfan_github_stats_' + username;
+
+            function renderGithub(data) {
+                if (metaEl) {
+                    metaEl.textContent = `• ${data.public_repos ?? 0} Public Repos • ${data.followers ?? 0} Followers`;
+                }
+                if (gridEl && Array.isArray(data.repos)) {
+                    gridEl.innerHTML = data.repos.map(r => `
+                        <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="dark:bg-white/[0.03] bg-black/[0.03] border dark:border-white/10 border-black/10 hover:border-emerald-500/40 rounded-xl p-4 flex flex-col justify-between transition-all group">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <span class="font-mono text-xs font-bold dark:text-white text-black group-hover:text-emerald-400 transition-colors truncate">${r.name}</span>
+                                    <span class="font-mono text-[10px] dark:text-zinc-400 text-zinc-500 shrink-0">&starf; ${r.stars}</span>
+                                </div>
+                                <p class="text-xs dark:text-zinc-400 text-zinc-600 line-clamp-2 leading-relaxed">
+                                    ${r.description || 'Repository source code & implementation.'}
+                                </p>
+                            </div>
+                            <div class="mt-3 pt-2.5 border-t dark:border-white/10 border-black/10 font-mono text-[10px] dark:text-emerald-400 text-emerald-600 flex justify-between items-center">
+                                <span>${r.language || 'Code'}</span>
+                                <span>&nearr;</span>
+                            </div>
+                        </a>
+                    `).join('');
+                }
+            }
+
+            try {
+                const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+                if (cached && (Date.now() - cached.ts) < 21600000) {
+                    renderGithub(cached.data);
+                    return;
+                }
+            } catch (e) {}
+
+            Promise.all([
+                fetch(`https://api.github.com/users/${encodeURIComponent(username)}`).then(r => r.ok ? r.json() : null),
+                fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=3`).then(r => r.ok ? r.json() : [])
+            ]).then(([user, repos]) => {
+                if (!user) return;
+                const payload = {
+                    public_repos: user.public_repos ?? 0,
+                    followers: user.followers ?? 0,
+                    repos: Array.isArray(repos) ? repos.slice(0, 3).map(r => ({
+                        name: r.name || '',
+                        description: r.description || '',
+                        language: r.language || 'Code',
+                        stars: r.stargazers_count || 0,
+                        url: r.html_url || `https://github.com/${username}`
+                    })) : []
+                };
+                try {
+                    localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: payload }));
+                } catch (e) {}
+                renderGithub(payload);
+            }).catch(() => {
+                if (metaEl) metaEl.textContent = '• Open Source & Repositories';
             });
         })();
 

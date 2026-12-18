@@ -16,7 +16,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 class CmsController extends Controller
@@ -27,9 +26,10 @@ class CmsController extends Controller
     {
         $this->schedulePageView('analytics_home_views');
         $data = $this->getPortfolioData();
-        $github = $this->getGithubStats($data['contact_github'] ?? 'https://github.com/Irpanai');
+        $githubUrl = $data['contact_github'] ?? 'https://github.com/Irpanai';
+        $githubUsername = explode('/', trim((string) parse_url($githubUrl, PHP_URL_PATH), '/'))[0] ?: 'Irpanai';
 
-        return view('welcome', compact('data', 'github'));
+        return view('welcome', compact('data', 'githubUsername'));
     }
 
     public function journey()
@@ -138,56 +138,6 @@ class CmsController extends Controller
         } catch (\Throwable $e) {
             // Non-blocking analytics counter
         }
-    }
-
-    private function getGithubStats(string $githubUrl): array
-    {
-        $username = trim((string) parse_url($githubUrl, PHP_URL_PATH), '/');
-        $username = explode('/', $username)[0] ?: 'Irpanai';
-
-        if (app()->runningUnitTests()) {
-            return [
-                'username' => $username,
-                'public_repos' => 12,
-                'followers' => 18,
-                'repos' => [],
-            ];
-        }
-
-        return Cache::remember("github_stats_{$username}", 21600, function () use ($username) {
-            try {
-                $userRes = Http::timeout(2)
-                    ->withHeaders(['User-Agent' => 'Portfolio-App'])
-                    ->get("https://api.github.com/users/{$username}");
-
-                $reposRes = Http::timeout(2)
-                    ->withHeaders(['User-Agent' => 'Portfolio-App'])
-                    ->get("https://api.github.com/users/{$username}/repos?sort=updated&per_page=3");
-
-                $user = $userRes->ok() ? $userRes->json() : [];
-                $repos = $reposRes->ok() ? $reposRes->json() : [];
-
-                return [
-                    'username' => $username,
-                    'public_repos' => $user['public_repos'] ?? 0,
-                    'followers' => $user['followers'] ?? 0,
-                    'repos' => collect(is_array($repos) ? $repos : [])->take(3)->map(fn ($r) => [
-                        'name' => $r['name'] ?? '',
-                        'description' => $r['description'] ?? '',
-                        'language' => $r['language'] ?? 'Code',
-                        'stars' => $r['stargazers_count'] ?? 0,
-                        'url' => $r['html_url'] ?? "https://github.com/{$username}",
-                    ])->all(),
-                ];
-            } catch (\Throwable $e) {
-                return [
-                    'username' => $username,
-                    'public_repos' => 0,
-                    'followers' => 0,
-                    'repos' => [],
-                ];
-            }
-        });
     }
 
     public function uploadImage(Request $request): JsonResponse
