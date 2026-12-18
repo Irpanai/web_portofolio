@@ -52,7 +52,7 @@
     "APP_ENV": "production",
     "APP_DEBUG": "false",
     "LOG_CHANNEL": "stderr",
-    "CACHE_STORE": "array",
+    "CACHE_STORE": "file",
     "SESSION_DRIVER": "cookie"
   }
 }

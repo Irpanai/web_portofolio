@@ -15,8 +15,11 @@ class PortfolioSeeder extends Seeder
 {
     public function run(): void
     {
-        // Preserve current hero image and alignment if already uploaded
+        // Preserve current hero image and alignment if already uploaded (avoid keeping bloated base64 > 150KB)
         $existingHeroImage = PortfolioSetting::where('key', 'hero_image')->value('value');
+        if ($existingHeroImage && str_starts_with($existingHeroImage, 'data:') && strlen($existingHeroImage) > 150000) {
+            $existingHeroImage = null;
+        }
         if ($existingHeroImage && str_starts_with($existingHeroImage, 'http://localhost')) {
             $parsed = parse_url($existingHeroImage, PHP_URL_PATH);
             if ($parsed) {
@@ -24,14 +27,9 @@ class PortfolioSeeder extends Seeder
             }
         }
         if (! $existingHeroImage) {
-            if (file_exists(public_path('portfolio/profile.jpg'))) {
-                $existingHeroImage = '/portfolio/profile.jpg';
-            } else {
-                $uploadedSample = 'storage/portfolio/PhshLusI283ZzJZ5HfJXgEAGeP5Jk6FDeexNMcv0.jpg';
-                $existingHeroImage = file_exists(public_path($uploadedSample))
-                    ? '/'.$uploadedSample
-                    : 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=150';
-            }
+            $existingHeroImage = file_exists(public_path('portfolio/profile.jpg'))
+                ? '/portfolio/profile.jpg'
+                : 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=150';
         }
 
         $existingHeroAlign = PortfolioSetting::where('key', 'hero_image_align')->value('value') ?: '14';
