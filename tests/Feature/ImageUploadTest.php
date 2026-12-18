@@ -66,20 +66,31 @@ class ImageUploadTest extends TestCase
     {
         Storage::fake('public');
 
-        $user = User::factory()->make(['id' => 1]);
+        $origHeroImage = \App\Models\PortfolioSetting::where('key', 'hero_image')->value('value');
 
-        $file = UploadedFile::fake()->image('hero2.jpg', 600, 600);
+        try {
+            $user = User::factory()->make(['id' => 1]);
 
-        $response = $this->actingAs($user)->postJson('/dashboard/upload-hero', [
-            'image' => $file,
-        ]);
+            $file = UploadedFile::fake()->image('hero2.jpg', 600, 600);
 
-        $response->assertOk()
-            ->assertJson([
-                'success' => true,
+            $response = $this->actingAs($user)->postJson('/dashboard/upload-hero', [
+                'image' => $file,
             ]);
 
-        $hashName = $file->hashName();
-        Storage::disk('public')->assertExists('portfolio/'.$hashName);
+            $response->assertOk()
+                ->assertJson([
+                    'success' => true,
+                ]);
+
+            $hashName = $file->hashName();
+            Storage::disk('public')->assertExists('portfolio/'.$hashName);
+        } finally {
+            if ($origHeroImage === null) {
+                \App\Models\PortfolioSetting::where('key', 'hero_image')->delete();
+            } else {
+                \App\Models\PortfolioSetting::updateOrCreate(['key' => 'hero_image'], ['value' => $origHeroImage]);
+            }
+            \Illuminate\Support\Facades\Cache::forget('portfolio_data');
+        }
     }
 }

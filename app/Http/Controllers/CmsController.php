@@ -392,6 +392,10 @@ class CmsController extends Controller
         return Cache::remember('portfolio_data', 300, function () {
             $settings = PortfolioSetting::pluck('value', 'key')->toArray();
 
+            if (! empty($settings['hero_image']) && str_starts_with($settings['hero_image'], 'data:') && strlen($settings['hero_image']) > 200000) {
+                $settings['hero_image'] = '/portfolio/profile.jpg';
+            }
+
             return array_merge($settings, [
                 'stats' => PortfolioStat::all()->toArray(),
                 'skills' => PortfolioSkill::all()->toArray(),
