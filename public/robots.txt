@@ -3,4 +3,4 @@ Allow: /
 Disallow: /dashboard
 Disallow: /login
 
-Sitemap: /sitemap.xml
+Sitemap: https://irpanai.vercel.app/sitemap.xml

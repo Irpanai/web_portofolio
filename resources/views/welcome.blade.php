@@ -118,6 +118,7 @@
     @include('partials.ambient-light')
     @include('partials.navbar', ['activePage' => 'home', 'data' => $data])
     
+    <main>
     <div class="relative z-10 w-full max-w-[1800px] px-5 md:px-8 xl:px-12 mx-auto pt-4 pb-8">
         
         <div id="about" class="h-20 lg:h-24"></div>
@@ -824,6 +825,7 @@
         
         </div> <!-- End of inner max-w container -->
     </div> <!-- End of full-width unified wrapper -->
+    </main>
     
     <!-- Re-open main max-w container for Footer -->
     <div class="max-w-[1800px] mx-auto px-6 md:px-12 pb-20 relative z-10 w-full">
