@@ -21,10 +21,10 @@
                 </a>
 
                 <div class="flex items-center gap-2 lg:hidden">
-                    <button onclick="toggleTheme()" class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 dark:text-zinc-400 text-zinc-500 dark:hover:text-white hover:text-black w-8 h-8 rounded-full flex items-center justify-center transition-colors shadow-sm">
+                    <button onclick="toggleTheme()" aria-label="Toggle theme" class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 dark:text-zinc-400 text-zinc-500 dark:hover:text-white hover:text-black w-8 h-8 rounded-full flex items-center justify-center transition-colors shadow-sm cursor-pointer">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
                     </button>
-                    <button onclick="toggleMobileMenu()" class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 dark:text-zinc-400 text-zinc-500 dark:hover:text-white hover:text-black w-8 h-8 rounded-full flex items-center justify-center transition-colors shadow-sm">
+                    <button onclick="toggleMobileMenu()" aria-label="Open navigation menu" class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 dark:text-zinc-400 text-zinc-500 dark:hover:text-white hover:text-black w-8 h-8 rounded-full flex items-center justify-center transition-colors shadow-sm cursor-pointer">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
                     </button>
                 </div>
@@ -62,7 +62,7 @@
                     <span id="lang-id-btn" class="dark:text-zinc-400 text-zinc-500 px-3 py-1.5 rounded-full transition-colors">ID</span>
                 </div>
 
-                <button onclick="toggleTheme()" id="theme-btn" class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 dark:text-zinc-400 text-zinc-500 dark:hover:text-white hover:text-black w-9 h-9 rounded-full flex items-center justify-center transition-colors shadow-sm">
+                <button onclick="toggleTheme()" id="theme-btn" aria-label="Toggle theme" class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 dark:text-zinc-400 text-zinc-500 dark:hover:text-white hover:text-black w-9 h-9 rounded-full flex items-center justify-center transition-colors shadow-sm cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
                 </button>
 

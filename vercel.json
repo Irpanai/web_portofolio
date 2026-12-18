@@ -34,7 +34,7 @@
       "dest": "/public/storage/$1"
     },
     {
-      "src": "/(.*\\.(css|js|ico|png|jpg|jpeg|gif|svg|webp|woff|woff2|ttf|eot|pdf))",
+      "src": "/(.*\\.(css|js|ico|png|jpg|jpeg|gif|svg|webp|woff|woff2|ttf|eot|pdf|webmanifest|txt))",
       "dest": "/public/$1"
     },
     {

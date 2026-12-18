@@ -25,7 +25,7 @@ class CmsController extends Controller
 
     public function index()
     {
-        $this->trackPageView('analytics_home_views');
+        $this->schedulePageView('analytics_home_views');
         $data = $this->getPortfolioData();
         $github = $this->getGithubStats($data['contact_github'] ?? 'https://github.com/Irpanai');
 
@@ -34,7 +34,7 @@ class CmsController extends Controller
 
     public function journey()
     {
-        $this->trackPageView('analytics_journey_views');
+        $this->schedulePageView('analytics_journey_views');
         $data = $this->getPortfolioData();
 
         return view('journey', compact('data'));
@@ -42,7 +42,7 @@ class CmsController extends Controller
 
     public function showProject(string|int $id)
     {
-        $this->trackPageView('analytics_project_views');
+        $this->schedulePageView('analytics_project_views');
         $data = $this->getPortfolioData();
         $projects = $data['projects'] ?? [];
 
@@ -114,6 +114,19 @@ class CmsController extends Controller
         return view('dashboard', compact('data', 'inquiries', 'analytics'));
     }
 
+    private function schedulePageView(string $key): void
+    {
+        if (app()->runningUnitTests()) {
+            $this->trackPageView($key);
+
+            return;
+        }
+
+        app()->terminating(function () use ($key) {
+            $this->trackPageView($key);
+        });
+    }
+
     private function trackPageView(string $key): void
     {
         try {
@@ -143,11 +156,11 @@ class CmsController extends Controller
 
         return Cache::remember("github_stats_{$username}", 21600, function () use ($username) {
             try {
-                $userRes = Http::timeout(3)
+                $userRes = Http::timeout(2)
                     ->withHeaders(['User-Agent' => 'Portfolio-App'])
                     ->get("https://api.github.com/users/{$username}");
 
-                $reposRes = Http::timeout(3)
+                $reposRes = Http::timeout(2)
                     ->withHeaders(['User-Agent' => 'Portfolio-App'])
                     ->get("https://api.github.com/users/{$username}/repos?sort=updated&per_page=3");
 

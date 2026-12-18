@@ -8,8 +8,12 @@
     @include('partials.seo-meta', ['data' => $data])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+        <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    </noscript>
     @vite(['resources/css/app.css'])
     <style>
         body { font-family: 'Inter', sans-serif; }
@@ -232,7 +236,7 @@
                     </div>
                     
                     <!-- The Portrait Image -->
-                    <img src="{{ $data['hero_image'] ?? '/portfolio/profile.jpg' }}" alt="Portrait" class="absolute inset-0 w-full h-full object-cover z-10 transition-transform duration-700 group-hover:scale-105" style="filter: grayscale(100%) contrast(115%) brightness(0.88); object-position: center {{ $data['hero_image_align'] ?? '50' }}%;">
+                    <img src="{{ $data['hero_image'] ?? '/portfolio/profile.jpg' }}" alt="Muhammad Irfan Akbar Portrait" fetchpriority="high" decoding="async" class="absolute inset-0 w-full h-full object-cover z-10 transition-transform duration-700 group-hover:scale-105" style="filter: grayscale(100%) contrast(115%) brightness(0.88); object-position: center {{ $data['hero_image_align'] ?? '50' }}%;">
                     
                     <!-- Vignette overlay -->
                     <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent z-10"></div>
@@ -688,19 +692,19 @@
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <!-- Name -->
                                     <div class="flex flex-col gap-2">
-                                        <label class="font-mono text-[10px] dark:text-zinc-400 text-zinc-500 tracking-widest uppercase">FULL NAME *</label>
+                                        <label for="contact-name" class="font-mono text-[10px] dark:text-zinc-400 text-zinc-500 tracking-widest uppercase">FULL NAME *</label>
                                         <input type="text" id="contact-name" placeholder="e.g. John Doe" class="dark:bg-[#0a0a0a] bg-zinc-50 dark:text-white text-black border dark:border-[#222] border-zinc-200 px-4 py-3 rounded-md text-sm focus:outline-none focus:border-emerald-500/60 transition-all placeholder:text-zinc-600" required>
                                     </div>
                                     <!-- Email -->
                                     <div class="flex flex-col gap-2">
-                                        <label class="font-mono text-[10px] dark:text-zinc-400 text-zinc-500 tracking-widest uppercase">EMAIL ADDRESS *</label>
+                                        <label for="contact-email" class="font-mono text-[10px] dark:text-zinc-400 text-zinc-500 tracking-widest uppercase">EMAIL ADDRESS *</label>
                                         <input type="email" id="contact-email" placeholder="e.g. name@domain.com" class="dark:bg-[#0a0a0a] bg-zinc-50 dark:text-white text-black border dark:border-[#222] border-zinc-200 px-4 py-3 rounded-md text-sm focus:outline-none focus:border-emerald-500/60 transition-all placeholder:text-zinc-600" required>
                                     </div>
                                 </div>
                                 
                                 <!-- Category -->
                                 <div class="flex flex-col gap-2">
-                                    <label class="font-mono text-[10px] dark:text-zinc-400 text-zinc-500 tracking-widest uppercase">PROJECT SCOPE / CATEGORY</label>
+                                    <label for="contact-category" class="font-mono text-[10px] dark:text-zinc-400 text-zinc-500 tracking-widest uppercase">PROJECT SCOPE / CATEGORY</label>
                                     <select id="contact-category" class="dark:bg-[#0a0a0a] bg-zinc-50 dark:text-white text-black border dark:border-[#222] border-zinc-200 px-4 py-3 rounded-md text-sm focus:outline-none focus:border-emerald-500/60 transition-colors">
                                         <option>Full Web Development (Design & Code)</option>
                                         <option>UI/UX Design Only</option>
@@ -711,7 +715,7 @@
                                 
                                 <!-- Message -->
                                 <div class="flex flex-col gap-2">
-                                    <label class="font-mono text-[10px] dark:text-zinc-400 text-zinc-500 tracking-widest uppercase">MESSAGE & REQUIREMENTS *</label>
+                                    <label for="contact-message" class="font-mono text-[10px] dark:text-zinc-400 text-zinc-500 tracking-widest uppercase">MESSAGE & REQUIREMENTS *</label>
                                     <textarea id="contact-message" placeholder="Briefly describe your objectives, timeframe, and deliverables..." rows="4" class="dark:bg-[#0a0a0a] bg-zinc-50 dark:text-white text-black border dark:border-[#222] border-zinc-200 px-4 py-3 rounded-md text-sm focus:outline-none focus:border-emerald-500/60 transition-all placeholder:text-zinc-600 resize-y" required></textarea>
                                 </div>
                                 
@@ -1166,15 +1170,19 @@
         });
     </script>
     @include('partials.theme-lang-init')
-    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js" defer></script>
     <script>
-        AOS.init({
-            duration: 650,
-            easing: 'ease-out-cubic',
-            once: false,
-            mirror: true,
-            offset: 50,
-            anchorPlacement: 'top-bottom',
+        window.addEventListener('DOMContentLoaded', () => {
+            if (typeof AOS !== 'undefined') {
+                AOS.init({
+                    duration: 650,
+                    easing: 'ease-out-cubic',
+                    once: false,
+                    mirror: true,
+                    offset: 50,
+                    anchorPlacement: 'top-bottom',
+                });
+            }
         });
 
         // Typewriter Effect for Hero Role
