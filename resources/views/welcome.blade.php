@@ -6,6 +6,10 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR' }} | {{ $data['hero_role'] ?? 'Full-Stack Web Developer & Software Engineer' }}</title>
     @include('partials.seo-meta', ['data' => $data])
+    @php $heroImgSrc = $data['hero_image'] ?? '/portfolio/profile.jpg'; @endphp
+    @if (!str_starts_with($heroImgSrc, 'data:'))
+    <link rel="preload" as="image" href="{{ $heroImgSrc }}" fetchpriority="high">
+    @endif
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
