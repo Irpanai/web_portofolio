@@ -27,8 +27,8 @@ class PortfolioSeeder extends Seeder
             }
         }
         if (! $existingHeroImage) {
-            $existingHeroImage = file_exists(public_path('portfolio/profile.jpg'))
-                ? '/portfolio/profile.jpg'
+            $existingHeroImage = file_exists(public_path('portfolio/fix.jpg'))
+                ? '/portfolio/fix.jpg'
                 : 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=150';
         }
 

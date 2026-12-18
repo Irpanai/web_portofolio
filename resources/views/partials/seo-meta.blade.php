@@ -2,9 +2,9 @@
     $seoTitle = $seoTitle ?? (($data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR, S.TR.KOM.') . ' — ' . ($data['hero_subtitle_en'] ?? 'Full-Stack Web Developer & Software Engineer'));
     $seoDescription = $seoDescription ?? ($data['hero_desc_en'] ?? 'Smart City Information Systems graduate specializing in Laravel, React, Flutter, Python, and IoT systems.');
     $seoUrl = $seoUrl ?? url()->current();
-    $seoImage = $seoImage ?? asset('portfolio/profile.jpg');
+    $seoImage = $seoImage ?? asset('portfolio/fix.jpg');
     if (str_starts_with($seoImage, 'data:')) {
-        $seoImage = asset('portfolio/profile.jpg');
+        $seoImage = asset('portfolio/fix.jpg');
     }
     $githubUrl = $data['contact_github'] ?? 'https://github.com/Irpanai';
     $emailAddr = $data['contact_email'] ?? 'muhammad.irfnak@gmail.com';

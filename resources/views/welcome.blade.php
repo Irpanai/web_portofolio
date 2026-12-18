@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR' }} | {{ $data['hero_role'] ?? 'Full-Stack Web Developer & Software Engineer' }}</title>
     @include('partials.seo-meta', ['data' => $data])
-    @php $heroImgSrc = $data['hero_image'] ?? '/portfolio/profile.jpg'; @endphp
+    @php $heroImgSrc = $data['hero_image'] ?? '/portfolio/fix.jpg'; @endphp
     @if (!str_starts_with($heroImgSrc, 'data:'))
     <link rel="preload" as="image" href="{{ $heroImgSrc }}" fetchpriority="high">
     @endif
@@ -241,7 +241,7 @@
                     </div>
                     
                     <!-- The Portrait Image -->
-                    <img src="{{ $data['hero_image'] ?? '/portfolio/profile.jpg' }}" alt="Muhammad Irfan Akbar Portrait" fetchpriority="high" decoding="async" class="absolute inset-0 w-full h-full object-cover z-10 transition-transform duration-700 group-hover:scale-105" style="filter: grayscale(100%) contrast(115%) brightness(0.88); object-position: center {{ $data['hero_image_align'] ?? '50' }}%;">
+                    <img src="{{ $data['hero_image'] ?? '/portfolio/fix.jpg' }}" alt="Muhammad Irfan Akbar Portrait" fetchpriority="high" decoding="async" class="absolute inset-0 w-full h-full object-cover z-10 transition-transform duration-700 group-hover:scale-105" style="filter: grayscale(100%) contrast(115%) brightness(0.88); object-position: center {{ $data['hero_image_align'] ?? '50' }}%;">
                     
                     <!-- Vignette overlay -->
                     <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent z-10"></div>

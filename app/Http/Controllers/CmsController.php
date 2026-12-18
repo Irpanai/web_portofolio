@@ -393,7 +393,7 @@ class CmsController extends Controller
             $settings = PortfolioSetting::pluck('value', 'key')->toArray();
 
             if (! empty($settings['hero_image']) && str_starts_with($settings['hero_image'], 'data:') && strlen($settings['hero_image']) > 200000) {
-                $settings['hero_image'] = '/portfolio/profile.jpg';
+                $settings['hero_image'] = '/portfolio/fix.jpg';
             }
 
             return array_merge($settings, [
