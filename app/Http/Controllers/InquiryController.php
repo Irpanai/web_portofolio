@@ -15,6 +15,10 @@ class InquiryController extends Controller
 {
     public function store(Request $request)
     {
+        if (! empty($request->input('website'))) {
+            return response()->json(['success' => true, 'message' => 'Message sent successfully.']);
+        }
+
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
@@ -26,7 +30,9 @@ class InquiryController extends Controller
             return response()->json(['success' => false, 'errors' => $validator->errors()], 422);
         }
 
-        $inquiry = PortfolioInquiry::create($validator->validated());
+        $data = $validator->validated();
+        $data['status'] = 'new';
+        $inquiry = PortfolioInquiry::create($data);
 
         $this->notifyViaTelegram($inquiry);
         $this->notifyViaEmail($inquiry);
@@ -78,9 +84,31 @@ class InquiryController extends Controller
     public function markAsRead(Request $request, $id)
     {
         $inquiry = PortfolioInquiry::findOrFail($id);
-        $inquiry->update(['is_read' => true]);
+        $inquiry->update([
+            'is_read' => true,
+            'status' => $inquiry->status === 'new' ? 'contacted' : $inquiry->status,
+        ]);
 
-        return response()->json(['success' => true]);
+        return response()->json(['success' => true, 'status' => $inquiry->status]);
+    }
+
+    public function updateStatus(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'status' => 'required|in:new,contacted,in_progress,archived',
+        ]);
+
+        $inquiry = PortfolioInquiry::findOrFail($id);
+        $inquiry->update([
+            'status' => $validated['status'],
+            'is_read' => $validated['status'] !== 'new' ? true : $inquiry->is_read,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'status' => $inquiry->status,
+            'is_read' => $inquiry->is_read,
+        ]);
     }
 
     public function destroy($id)

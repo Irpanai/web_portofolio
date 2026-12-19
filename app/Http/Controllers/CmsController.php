@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AiChatLog;
 use App\Models\PortfolioCatalog;
 use App\Models\PortfolioExperience;
 use App\Models\PortfolioInquiry;
@@ -11,11 +12,13 @@ use App\Models\PortfolioService;
 use App\Models\PortfolioSetting;
 use App\Models\PortfolioSkill;
 use App\Models\PortfolioStat;
+use App\Models\PortfolioTestimonial;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 class CmsController extends Controller
@@ -61,16 +64,250 @@ class CmsController extends Controller
             ->values()
             ->all();
 
-        return view('project-detail', compact('data', 'project', 'relatedProjects'));
+        $reactionKey = 'project:'.($project['id'] ?? $id);
+        $reactionCount = (int) (($data['reactions'][$reactionKey] ?? 0));
+
+        return view('project-detail', compact('data', 'project', 'relatedProjects', 'reactionKey', 'reactionCount'));
+    }
+
+    public function notes()
+    {
+        $this->schedulePageView('analytics_notes_views');
+        $data = $this->getPortfolioData();
+        $notes = collect($data['notes'] ?? [])
+            ->filter(fn (array $note) => ($note['published'] ?? true) === true || ($note['published'] ?? '1') === '1')
+            ->values()
+            ->all();
+
+        return view('notes', compact('data', 'notes'));
+    }
+
+    public function showNote(string $slug)
+    {
+        $this->schedulePageView('analytics_notes_views');
+        $data = $this->getPortfolioData();
+        $notes = $data['notes'] ?? [];
+
+        $note = collect($notes)->first(function (array $item) use ($slug) {
+            return ($item['slug'] ?? Str::slug($item['title_en'] ?? '')) === $slug;
+        });
+
+        if (! $note) {
+            abort(404);
+        }
+
+        $relatedNotes = collect($notes)
+            ->reject(fn (array $item) => ($item['slug'] ?? '') === ($note['slug'] ?? ''))
+            ->take(2)
+            ->values()
+            ->all();
+
+        $reactionKey = 'note:'.($note['slug'] ?? $slug);
+        $reactionCount = (int) (($data['reactions'][$reactionKey] ?? 0));
+
+        return view('note-detail', compact('data', 'note', 'relatedNotes', 'reactionKey', 'reactionCount'));
+    }
+
+    public function certificates()
+    {
+        $this->schedulePageView('analytics_certificates_views');
+        $data = $this->getPortfolioData();
+        $credentials = $data['credentials'] ?? [];
+
+        return view('certificates', compact('data', 'credentials'));
+    }
+
+    public function card()
+    {
+        $data = $this->getPortfolioData();
+
+        return view('card', compact('data'));
+    }
+
+    public function resume()
+    {
+        $data = $this->getPortfolioData();
+
+        return view('resume', compact('data'));
+    }
+
+    public function now()
+    {
+        $data = $this->getPortfolioData();
+        $nowData = $data['now'] ?? $this->defaultNow();
+
+        return view('now', compact('data', 'nowData'));
+    }
+
+    public function book()
+    {
+        $data = $this->getPortfolioData();
+
+        return view('book', compact('data'));
+    }
+
+    public function ogImage(string $type, string $slug): Response
+    {
+        $data = $this->getPortfolioData();
+        $author = $data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR, S.TR.KOM.';
+        $kicker = 'ARCH.01 // PORTFOLIO';
+        $title = $data['hero_role'] ?? 'Full-Stack Web Developer & Software Engineer';
+        $meta = 'irpanai.vercel.app';
+
+        if ($type === 'project') {
+            $proj = collect($data['projects'] ?? [])->first(function (array $p) use ($slug) {
+                return (string) ($p['id'] ?? '') === $slug || Str::slug($p['title_en'] ?? '') === $slug;
+            });
+            if ($proj) {
+                $kicker = 'CASE STUDY // '.strtoupper((string) ($proj['category'] ?? 'PROJECT'));
+                $title = (string) ($proj['title_en'] ?? $title);
+                $meta = (string) ($proj['tags'] ?? $meta);
+            }
+        } elseif ($type === 'note') {
+            $note = collect($data['notes'] ?? [])->first(function (array $n) use ($slug) {
+                return ($n['slug'] ?? Str::slug($n['title_en'] ?? '')) === $slug;
+            });
+            if ($note) {
+                $kicker = 'ENGINEERING NOTE // '.strtoupper((string) ($note['tag'] ?? 'ARTICLE'));
+                $title = (string) ($note['title_en'] ?? $title);
+                $meta = ($note['published_at'] ?? '').' · '.($note['read_time'] ?? '4 MIN READ');
+            }
+        }
+
+        $wrapped = wordwrap($title, 34, "\n", true);
+        $lines = array_slice(explode("\n", $wrapped), 0, 3);
+        $titleSvg = '';
+        foreach ($lines as $idx => $line) {
+            $y = 265 + ($idx * 64);
+            $titleSvg .= '<text x="80" y="'.$y.'" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="50" font-weight="700">'.e($line).'</text>'."\n";
+        }
+
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">'
+            .'<defs><pattern id="g" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M 48 0 L 0 0 0 48" fill="none" stroke="rgba(16,185,129,0.12)" stroke-width="1"/></pattern></defs>'
+            .'<rect width="1200" height="630" fill="#070707"/>'
+            .'<rect width="1200" height="630" fill="url(#g)"/>'
+            .'<rect x="48" y="48" width="1104" height="534" rx="28" fill="#101010" stroke="rgba(16,185,129,0.35)" stroke-width="2"/>'
+            .'<circle cx="92" cy="112" r="7" fill="#10b981"/>'
+            .'<text x="112" y="118" fill="#34d399" font-family="monospace" font-size="20" letter-spacing="3">'.e($kicker).'</text>'
+            .$titleSvg
+            .'<text x="80" y="490" fill="#a1a1aa" font-family="monospace" font-size="22">'.e(Str::limit($meta, 70)).'</text>'
+            .'<line x1="80" y1="520" x2="1120" y2="520" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>'
+            .'<text x="80" y="556" fill="#ffffff" font-family="monospace" font-size="20" font-weight="700">'.e($author).'</text>'
+            .'</svg>';
+
+        return response($svg, 200, [
+            'Content-Type' => 'image/svg+xml; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=3600',
+        ]);
+    }
+
+    public function react(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'type' => 'required|in:project,note',
+            'slug' => 'required|string|max:120',
+        ]);
+
+        $key = $validated['type'].':'.$validated['slug'];
+        $raw = PortfolioSetting::where('key', 'reactions_json')->value('value');
+        $reactions = $raw ? json_decode($raw, true) : [];
+        if (! is_array($reactions)) {
+            $reactions = [];
+        }
+
+        $reactions[$key] = ((int) ($reactions[$key] ?? 0)) + 1;
+
+        PortfolioSetting::updateOrCreate(
+            ['key' => 'reactions_json'],
+            ['value' => json_encode($reactions, JSON_UNESCAPED_UNICODE)]
+        );
+        Cache::forget('portfolio_data');
+
+        return response()->json([
+            'success' => true,
+            'key' => $key,
+            'count' => $reactions[$key],
+        ]);
+    }
+
+    public function feed(): Response
+    {
+        $data = $this->getPortfolioData();
+        $notes = collect($data['notes'] ?? [])
+            ->filter(fn (array $note) => ($note['published'] ?? true) === true || ($note['published'] ?? '1') === '1')
+            ->values();
+
+        $siteTitle = ($data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR').' — Engineering Notes';
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
+        $xml .= '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">'."\n";
+        $xml .= "  <channel>\n";
+        $xml .= '    <title>'.e($siteTitle)."</title>\n";
+        $xml .= '    <link>'.e(route('notes.index'))."</link>\n";
+        $xml .= '    <description>'.e('Technical notes, architecture breakdowns, and performance case studies.')."</description>\n";
+        $xml .= '    <language>en-us</language>'."\n";
+        $xml .= '    <atom:link href="'.e(route('notes.feed')).'" rel="self" type="application/rss+xml" />'."\n";
+
+        foreach ($notes as $note) {
+            $slug = $note['slug'] ?? Str::slug($note['title_en'] ?? 'note');
+            $link = route('notes.show', $slug);
+            $pubDate = ! empty($note['published_at']) ? date(DATE_RSS, strtotime((string) $note['published_at'])) : date(DATE_RSS);
+            $xml .= "    <item>\n";
+            $xml .= '      <title>'.e($note['title_en'] ?? 'Note')."</title>\n";
+            $xml .= '      <link>'.e($link)."</link>\n";
+            $xml .= '      <guid isPermaLink="true">'.e($link)."</guid>\n";
+            $xml .= '      <pubDate>'.e($pubDate)."</pubDate>\n";
+            $xml .= '      <description>'.e($note['excerpt_en'] ?? '')."</description>\n";
+            $xml .= "    </item>\n";
+        }
+
+        $xml .= "  </channel>\n";
+        $xml .= '</rss>';
+
+        return response($xml, 200, ['Content-Type' => 'application/rss+xml; charset=UTF-8']);
+    }
+
+    public function downloadVcard(): Response
+    {
+        $data = $this->getPortfolioData();
+        $name = $data['hero_name'] ?? 'Muhammad Irfan Akbar, S.Tr.Kom.';
+        $role = $data['hero_role'] ?? 'Full-Stack Web Developer & Software Engineer';
+        $email = $data['contact_email'] ?? 'muhammad.irfnak@gmail.com';
+        $phone = $data['contact_phone'] ?? '';
+        $github = $data['contact_github'] ?? 'https://github.com/Irpanai';
+        $url = url('/');
+
+        $vcard = "BEGIN:VCARD\r\n"
+            ."VERSION:3.0\r\n"
+            ."FN:{$name}\r\n"
+            ."N:Akbar;Muhammad Irfan;;;\r\n"
+            ."TITLE:{$role}\r\n"
+            ."EMAIL;TYPE=INTERNET:{$email}\r\n"
+            .(! empty($phone) ? "TEL;TYPE=CELL:{$phone}\r\n" : '')
+            ."URL:{$url}\r\n"
+            ."URL;TYPE=GitHub:{$github}\r\n"
+            ."ADR;TYPE=WORK:;;Banjarmasin;South Kalimantan;;Indonesia\r\n"
+            ."END:VCARD\r\n";
+
+        return response($vcard, 200, [
+            'Content-Type' => 'text/vcard; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="Muhammad_Irfan_Akbar.vcf"',
+        ]);
     }
 
     public function sitemap(): Response
     {
         $data = $this->getPortfolioData();
         $projects = $data['projects'] ?? [];
+        $notes = $data['notes'] ?? [];
         $urls = [
             ['loc' => url('/'), 'priority' => '1.0', 'changefreq' => 'weekly'],
+            ['loc' => route('notes.index'), 'priority' => '0.9', 'changefreq' => 'weekly'],
+            ['loc' => route('certificates.index'), 'priority' => '0.8', 'changefreq' => 'monthly'],
+            ['loc' => route('resume.show'), 'priority' => '0.8', 'changefreq' => 'monthly'],
+            ['loc' => route('now.show'), 'priority' => '0.7', 'changefreq' => 'weekly'],
+            ['loc' => route('book.show'), 'priority' => '0.8', 'changefreq' => 'monthly'],
             ['loc' => route('journey'), 'priority' => '0.8', 'changefreq' => 'monthly'],
+            ['loc' => route('card.show'), 'priority' => '0.7', 'changefreq' => 'monthly'],
             ['loc' => route('cv.view'), 'priority' => '0.7', 'changefreq' => 'monthly'],
         ];
 
@@ -78,6 +315,17 @@ class CmsController extends Controller
             if (! empty($project['id'])) {
                 $urls[] = [
                     'loc' => route('projects.show', $project['id']),
+                    'priority' => '0.8',
+                    'changefreq' => 'monthly',
+                ];
+            }
+        }
+
+        foreach ($notes as $note) {
+            $slug = $note['slug'] ?? Str::slug($note['title_en'] ?? '');
+            if (! empty($slug)) {
+                $urls[] = [
+                    'loc' => route('notes.show', $slug),
                     'priority' => '0.8',
                     'changefreq' => 'monthly',
                 ];
@@ -102,16 +350,191 @@ class CmsController extends Controller
     {
         $data = $this->getPortfolioData();
         $inquiries = PortfolioInquiry::latest()->get();
+        $chatLogs = AiChatLog::latest()->limit(100)->get();
+        $submittedTestimonials = PortfolioTestimonial::latest()->get();
+        $auditLogs = $this->getAuditLogs();
+        $reactionsTotal = array_sum(array_map('intval', $data['reactions'] ?? []));
         $analytics = [
             'home_views' => (int) (PortfolioSetting::where('key', 'analytics_home_views')->value('value') ?? 0),
             'journey_views' => (int) (PortfolioSetting::where('key', 'analytics_journey_views')->value('value') ?? 0),
             'project_views' => (int) (PortfolioSetting::where('key', 'analytics_project_views')->value('value') ?? 0),
             'ai_chats' => (int) (PortfolioSetting::where('key', 'analytics_ai_chats')->value('value') ?? 0),
+            'reactions_total' => $reactionsTotal,
             'total_inquiries' => $inquiries->count(),
             'unread_inquiries' => $inquiries->where('is_read', false)->count(),
+            'pending_testimonials' => $submittedTestimonials->where('status', 'pending')->count(),
         ];
 
-        return view('dashboard', compact('data', 'inquiries', 'analytics'));
+        return view('dashboard', compact('data', 'inquiries', 'chatLogs', 'submittedTestimonials', 'auditLogs', 'analytics'));
+    }
+
+    public function submitTestimonial(Request $request): JsonResponse
+    {
+        if (! empty($request->input('website'))) {
+            return response()->json(['success' => true, 'message' => 'Review submitted for moderation.']);
+        }
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:120',
+            'role' => 'nullable|string|max:150',
+            'project' => 'nullable|string|max:150',
+            'rating' => 'required|integer|min:1|max:5',
+            'quote' => 'required|string|min:10|max:800',
+        ]);
+
+        $testimonial = PortfolioTestimonial::create([
+            'name' => trim($validated['name']),
+            'role' => trim((string) ($validated['role'] ?? 'Client / Collaborator')),
+            'project' => trim((string) ($validated['project'] ?? 'Collaboration')),
+            'rating' => (int) $validated['rating'],
+            'quote' => trim($validated['quote']),
+            'status' => 'pending',
+        ]);
+
+        if (! app()->runningUnitTests()) {
+            try {
+                $token = env('TELEGRAM_BOT_TOKEN') ?: PortfolioSetting::where('key', 'telegram_bot_token')->value('value');
+                $chatId = env('TELEGRAM_CHAT_ID') ?: PortfolioSetting::where('key', 'telegram_chat_id')->value('value');
+                if (! empty($token) && ! empty($chatId)) {
+                    $text = "🌟 <b>New Testimonial Pending Approval</b>\n\n"
+                        .'👤 <b>From:</b> '.e($testimonial->name)."\n"
+                        .'🏷 <b>Project:</b> '.e($testimonial->project ?: 'General')."\n"
+                        .'⭐ <b>Rating:</b> '.$testimonial->rating."/5\n\n"
+                        .'💬 "'.e($testimonial->quote).'"';
+                    Http::timeout(3)->post("https://api.telegram.org/bot{$token}/sendMessage", [
+                        'chat_id' => $chatId,
+                        'text' => $text,
+                        'parse_mode' => 'HTML',
+                    ]);
+                }
+            } catch (\Throwable $e) {
+                // Non-blocking notification
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'id' => $testimonial->id,
+            'message' => 'Thank you! Your review has been submitted and is awaiting approval.',
+        ]);
+    }
+
+    public function moderateTestimonial(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'status' => 'required|in:approved,pending,rejected',
+        ]);
+
+        $testimonial = PortfolioTestimonial::findOrFail($id);
+        $testimonial->update(['status' => $validated['status']]);
+
+        $this->recordAuditLog('Testimonial #'.$id.' -> '.strtoupper($validated['status']));
+        Cache::forget('portfolio_data');
+
+        return response()->json(['success' => true, 'status' => $testimonial->status]);
+    }
+
+    public function deleteTestimonial(int $id): JsonResponse
+    {
+        $testimonial = PortfolioTestimonial::findOrFail($id);
+        $testimonial->delete();
+
+        $this->recordAuditLog('Deleted Testimonial #'.$id);
+        Cache::forget('portfolio_data');
+
+        return response()->json(['success' => true]);
+    }
+
+    public function resetAnalytics(): JsonResponse
+    {
+        $keys = [
+            'analytics_home_views',
+            'analytics_journey_views',
+            'analytics_project_views',
+            'analytics_notes_views',
+            'analytics_certificates_views',
+            'analytics_ai_chats',
+        ];
+
+        foreach ($keys as $key) {
+            PortfolioSetting::updateOrCreate(['key' => $key], ['value' => '0']);
+        }
+
+        $this->recordAuditLog('Reset Analytics Counters');
+        Cache::forget('portfolio_data');
+
+        return response()->json(['success' => true]);
+    }
+
+    public function clearCache(): JsonResponse
+    {
+        Cache::forget('portfolio_data');
+        $this->recordAuditLog('Cleared Portfolio Cache');
+
+        return response()->json(['success' => true, 'message' => 'Portfolio cache cleared.']);
+    }
+
+    public function testTelegram(Request $request): JsonResponse
+    {
+        $token = trim((string) ($request->input('token') ?: env('TELEGRAM_BOT_TOKEN') ?: PortfolioSetting::where('key', 'telegram_bot_token')->value('value')));
+        $chatId = trim((string) ($request->input('chat_id') ?: env('TELEGRAM_CHAT_ID') ?: PortfolioSetting::where('key', 'telegram_chat_id')->value('value')));
+
+        if (empty($token) || empty($chatId)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Telegram Bot Token or Chat ID is empty.',
+            ], 422);
+        }
+
+        try {
+            $resp = Http::timeout(4)->post("https://api.telegram.org/bot{$token}/sendMessage", [
+                'chat_id' => $chatId,
+                'text' => "✅ <b>CMS Test Notification</b>\nTelegram bot connection from <code>/dashboard</code> is working properly.",
+                'parse_mode' => 'HTML',
+            ]);
+
+            if ($resp->successful() && ($resp->json('ok') === true)) {
+                return response()->json(['success' => true, 'message' => 'Test message sent to Telegram!']);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => $resp->json('description') ?: 'Telegram API returned an error.',
+            ], 422);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Connection failed: '.$e->getMessage(),
+            ], 500);
+        }
+    }
+
+    private function getAuditLogs(): array
+    {
+        $raw = PortfolioSetting::where('key', 'cms_audit_log_json')->value('value');
+        $decoded = $raw ? json_decode($raw, true) : [];
+
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    private function recordAuditLog(string $action): void
+    {
+        try {
+            $logs = $this->getAuditLogs();
+            array_unshift($logs, [
+                'timestamp' => now()->format('Y-m-d H:i:s'),
+                'actor' => auth()->user()?->email ?? 'system',
+                'action' => $action,
+            ]);
+            $logs = array_slice($logs, 0, 25);
+
+            PortfolioSetting::updateOrCreate(
+                ['key' => 'cms_audit_log_json'],
+                ['value' => json_encode($logs, JSON_UNESCAPED_UNICODE)]
+            );
+        } catch (\Throwable $e) {
+            // Non-blocking audit log
+        }
     }
 
     private function schedulePageView(string $key): void
@@ -328,11 +751,39 @@ class CmsController extends Controller
         $payload = $request->json()->all();
 
         if (! empty($payload)) {
-            $settingKeys = ['hero_name', 'hero_role', 'hero_availability_status', 'hero_bio_en', 'hero_bio_id', 'contact_email', 'contact_github', 'telegram_bot_token', 'telegram_chat_id', 'core_tools', 'hero_image', 'hero_image_align', 'evolution_title_en', 'evolution_desc_en', 'cv_file'];
+            $settingKeys = [
+                'hero_name', 'hero_role', 'hero_availability_status', 'hero_bio_en', 'hero_bio_id',
+                'contact_email', 'contact_phone', 'contact_github', 'contact_linkedin', 'contact_instagram', 'contact_location',
+                'telegram_bot_token', 'telegram_chat_id', 'core_tools', 'hero_image', 'hero_image_align',
+                'evolution_title_en', 'evolution_desc_en', 'cv_file',
+                'notes_json', 'testimonials_json', 'credentials_json', 'now_json',
+            ];
             foreach ($settingKeys as $key) {
-                if (isset($payload[$key])) {
-                    PortfolioSetting::updateOrCreate(['key' => $key], ['value' => $payload[$key]]);
+                if (array_key_exists($key, $payload)) {
+                    $val = is_array($payload[$key]) ? json_encode($payload[$key], JSON_UNESCAPED_UNICODE) : $payload[$key];
+                    PortfolioSetting::updateOrCreate(['key' => $key], ['value' => (string) $val]);
                 }
+            }
+
+            if (isset($payload['notes']) && is_array($payload['notes'])) {
+                PortfolioSetting::updateOrCreate(
+                    ['key' => 'notes_json'],
+                    ['value' => json_encode($payload['notes'], JSON_UNESCAPED_UNICODE)]
+                );
+            }
+
+            if (isset($payload['testimonials']) && is_array($payload['testimonials'])) {
+                PortfolioSetting::updateOrCreate(
+                    ['key' => 'testimonials_json'],
+                    ['value' => json_encode($payload['testimonials'], JSON_UNESCAPED_UNICODE)]
+                );
+            }
+
+            if (isset($payload['credentials']) && is_array($payload['credentials'])) {
+                PortfolioSetting::updateOrCreate(
+                    ['key' => 'credentials_json'],
+                    ['value' => json_encode($payload['credentials'], JSON_UNESCAPED_UNICODE)]
+                );
             }
 
             if (isset($payload['stats'])) {
@@ -379,12 +830,87 @@ class CmsController extends Controller
                 }
             }
 
+            $this->recordAuditLog('Published CMS Changes');
             Cache::forget('portfolio_data');
 
             return response()->json(['success' => true, 'message' => 'Content published successfully.']);
         }
 
         return response()->json(['success' => false, 'message' => 'No data received.'], 400);
+    }
+
+    public function exportJson(): Response
+    {
+        $export = [
+            'exported_at' => now()->toIso8601String(),
+            'settings' => PortfolioSetting::pluck('value', 'key')->except(['telegram_bot_token'])->toArray(),
+            'stats' => PortfolioStat::all()->toArray(),
+            'skills' => PortfolioSkill::all()->toArray(),
+            'projects' => PortfolioProject::all()->toArray(),
+            'experiences' => PortfolioExperience::all()->toArray(),
+            'services' => PortfolioService::all()->toArray(),
+            'journeys' => PortfolioJourney::orderBy('num')->get()->toArray(),
+        ];
+
+        $filename = 'portfolio-backup-'.now()->format('Y-m-d_His').'.json';
+
+        return response(
+            json_encode($export, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            200,
+            [
+                'Content-Type' => 'application/json; charset=UTF-8',
+                'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+            ]
+        );
+    }
+
+    public function importJson(Request $request): JsonResponse
+    {
+        $request->validate([
+            'backup' => 'required|file|mimes:json,txt|max:5120',
+        ]);
+
+        $raw = file_get_contents($request->file('backup')->getPathname());
+        $decoded = json_decode((string) $raw, true);
+
+        if (! is_array($decoded) || ! isset($decoded['settings']) || ! is_array($decoded['settings'])) {
+            return response()->json(['success' => false, 'message' => 'Invalid backup JSON format.'], 422);
+        }
+
+        foreach ($decoded['settings'] as $key => $value) {
+            if (is_string($key) && $key !== '') {
+                PortfolioSetting::updateOrCreate(
+                    ['key' => $key],
+                    ['value' => is_array($value) ? json_encode($value, JSON_UNESCAPED_UNICODE) : (string) $value]
+                );
+            }
+        }
+
+        $tableMap = [
+            'stats' => PortfolioStat::class,
+            'skills' => PortfolioSkill::class,
+            'projects' => PortfolioProject::class,
+            'experiences' => PortfolioExperience::class,
+            'services' => PortfolioService::class,
+            'journeys' => PortfolioJourney::class,
+        ];
+
+        foreach ($tableMap as $key => $modelClass) {
+            if (isset($decoded[$key]) && is_array($decoded[$key])) {
+                $modelClass::truncate();
+                foreach ($decoded[$key] as $row) {
+                    if (is_array($row)) {
+                        unset($row['id'], $row['created_at'], $row['updated_at']);
+                        $modelClass::create($row);
+                    }
+                }
+            }
+        }
+
+        $this->recordAuditLog('Imported JSON Backup');
+        Cache::forget('portfolio_data');
+
+        return response()->json(['success' => true, 'message' => 'Backup restored successfully.']);
     }
 
     private function getPortfolioData()
@@ -396,6 +922,27 @@ class CmsController extends Controller
                 $settings['hero_image'] = '/portfolio/fix.jpg';
             }
 
+            $notes = ! empty($settings['notes_json']) ? json_decode($settings['notes_json'], true) : null;
+            $testimonials = ! empty($settings['testimonials_json']) ? json_decode($settings['testimonials_json'], true) : null;
+            $credentials = ! empty($settings['credentials_json']) ? json_decode($settings['credentials_json'], true) : null;
+            $nowData = ! empty($settings['now_json']) ? json_decode($settings['now_json'], true) : null;
+            $reactions = ! empty($settings['reactions_json']) ? json_decode($settings['reactions_json'], true) : [];
+
+            $baseTestimonials = is_array($testimonials) ? $testimonials : $this->defaultTestimonials();
+            $approvedSubmissions = PortfolioTestimonial::where('status', 'approved')
+                ->latest()
+                ->get()
+                ->map(fn (PortfolioTestimonial $item) => [
+                    'name' => $item->name,
+                    'role_en' => $item->role ?: 'Client / Collaborator',
+                    'role_id' => $item->role ?: 'Klien / Rekan Proyek',
+                    'project' => $item->project ?: 'Collaboration',
+                    'rating' => (int) $item->rating,
+                    'quote_en' => $item->quote,
+                    'quote_id' => $item->quote,
+                ])
+                ->all();
+
             return array_merge($settings, [
                 'stats' => PortfolioStat::all()->toArray(),
                 'skills' => PortfolioSkill::all()->toArray(),
@@ -404,7 +951,172 @@ class CmsController extends Controller
                 'services' => PortfolioService::all()->toArray(),
                 'catalogs' => PortfolioCatalog::all()->toArray(),
                 'journeys' => PortfolioJourney::orderBy('num')->get()->toArray(),
+                'notes' => is_array($notes) ? $notes : $this->defaultNotes(),
+                'testimonials' => array_merge($approvedSubmissions, $baseTestimonials),
+                'credentials' => is_array($credentials) ? $credentials : $this->defaultCredentials(),
+                'now' => is_array($nowData) ? $nowData : $this->defaultNow(),
+                'reactions' => is_array($reactions) ? $reactions : [],
             ]);
         });
+    }
+
+    private function defaultNow(): array
+    {
+        return [
+            'updated_at' => '2026-12-19',
+            'location' => 'Banjarmasin, Indonesia',
+            'focus_en' => [
+                'Architecting full-stack Laravel & React web platforms with high Lighthouse/PageSpeed scores (90+ across all metrics).',
+                'Building automated WhatsApp & Telegram workflow integrations for business operations.',
+                'Open to full-time Software Engineer roles & selective freelance web/IoT projects.',
+            ],
+            'focus_id' => [
+                'Merancang platform web full-stack Laravel & React dengan skor Lighthouse/PageSpeed tinggi (90+ di semua metrik).',
+                'Membangun integrasi otomasi alur kerja WhatsApp & Telegram untuk operasional bisnis.',
+                'Terbuka untuk posisi full-time Software Engineer maupun proyek freelance web/IoT terpilih.',
+            ],
+            'changelog' => [
+                ['date' => '2026-12-19', 'title' => 'Launched /resume, /now, /feed.xml & AI Chat Logs in CMS'],
+                ['date' => '2026-12-19', 'title' => 'Added Engineering Notes (/notes), Certificates Vault, Digital Card & Command Palette (⌘K)'],
+                ['date' => '2026-12-18', 'title' => 'Tuned Laravel + Vercel serverless cache to 94/96/100/100 PageSpeed'],
+            ],
+        ];
+    }
+
+    private function defaultNotes(): array
+    {
+        return [
+            [
+                'slug' => 'optimizing-laravel-vercel-pagespeed-all-green',
+                'tag' => 'PERFORMANCE // VERCEL',
+                'published_at' => '2026-12-18',
+                'read_time' => '5 MIN READ',
+                'title_en' => 'How I Tuned Laravel + TiDB Cloud on Vercel to 94/96/100/100 PageSpeed',
+                'title_id' => 'Cara Mengoptimalkan Laravel + TiDB Cloud di Vercel Hingga PageSpeed 94/96/100/100',
+                'excerpt_en' => 'A practical breakdown of eliminating render-blocking assets, compressing hero imagery, caching serverless queries in /tmp, and hitting 0ms TBT.',
+                'excerpt_id' => 'Bedah teknis menghilangkan render-blocking asset, kompresi hero image, caching query serverless di /tmp, hingga mencapai 0ms Total Blocking Time.',
+                'content_en' => "## Why Serverless Latency Hurts LCP\nRunning Laravel on Vercel Serverless Functions with an external TiDB Cloud cluster means every uncached database round-trip adds cross-region latency before the first byte reaches the browser.\n\n### 1. File Cache in /tmp + Terminating Analytics\nSwitching `CACHE_STORE` to `file` inside `/tmp/storage` eliminated repeated DB queries on warm lambdas. Moving view-counter writes into `app()->terminating(...)` kept TTFB consistently fast.\n\n### 2. Progressive Hero Compression & Preload\nReplacing an inline base64 portrait with a progressive 23 KB JPEG (`fetchpriority=\"high\"` + `<link rel=\"preload\">`) dropped Largest Contentful Paint to **0.8s** on Desktop and **1.8s** on Mobile.\n\n### 3. Non-Blocking Fonts & AOS\nLoading Google Fonts and AOS stylesheets asynchronously via `media=\"print\" onload=\"this.media='all'\"` removed all render-blocking CSS chains while keeping **CLS = 0**.",
+                'content_id' => "## Mengapa Latensi Serverless Memengaruhi LCP\nMenjalankan Laravel di Vercel Serverless dengan database TiDB Cloud eksternal berarti setiap query yang tidak di-cache menambah latensi lintas region sebelum HTML dikirim ke browser.\n\n### 1. File Cache di /tmp & Terminating Analytics\nMengaktifkan `CACHE_STORE=file` pada `/tmp/storage` memangkas query berulang pada lambda hangat, sementara pencatatan jumlah kunjungan dipindahkan ke `app()->terminating(...)` agar tidak menahan respon halaman.\n\n### 2. Kompresi Hero Image & Preload\nMengganti gambar base64 besar dengan JPEG progresif 23 KB (`fetchpriority=\"high\"` + `<link rel=\"preload\">`) menurunkan Largest Contentful Paint menjadi **0.8 detik** di Desktop.\n\n### 3. Font & AOS Non-Blocking\nMemuat Google Fonts dan AOS secara asinkron menghilangkan rantai render-blocking CSS sekaligus menjaga **CLS = 0**.",
+                'published' => true,
+            ],
+            [
+                'slug' => 'esp32-fuzzy-mamdani-smart-agriculture-architecture',
+                'tag' => 'IOT // ARCHITECTURE',
+                'published_at' => '2026-11-04',
+                'read_time' => '4 MIN READ',
+                'title_en' => 'Designing Deterministic Fuzzy Mamdani Irrigation with ESP32 & Laravel',
+                'title_id' => 'Merancang Sistem Irigasi Cerdas Fuzzy Mamdani dengan ESP32 & Laravel',
+                'excerpt_en' => 'Connecting soil pH and NPK telemetry from ESP32 microcontrollers to a real-time Laravel REST API with predictable rule evaluation.',
+                'excerpt_id' => 'Menghubungkan telemetri sensor pH tanah dan NPK dari mikrokontroler ESP32 ke REST API Laravel dengan evaluasi aturan yang terukur.',
+                'content_en' => "## Bridging Hardware Sensors and Web Telemetry\nPrecision agriculture requires resilient edge decisions even when Wi-Fi drops, paired with clear historical dashboards for farmers.\n\n### Edge + Cloud Split\n- **ESP32 Edge**: Reads soil moisture, pH, and NPK values, runs local Fuzzy Mamdani inference for pump actuation, and batches JSON payloads.\n- **Laravel API**: Validates device tokens, stores time-series snapshots in MySQL, and triggers WhatsApp/Telegram alerts when thresholds drift.",
+                'content_id' => "## Menjembatani Sensor Hardware dan Telemetri Web\nPertanian presisi membutuhkan keputusan cepat di perangkat keras meskipun koneksi internet fluktuatif, dipadukan dengan dashboard web untuk pemantauan.\n\n### Pembagian Edge + Cloud\n- **ESP32 Edge**: Membaca kelembapan, pH, dan NPK tanah, menjalankan inferensi Fuzzy Mamdani secara lokal untuk aktuasi pompa, lalu mengirim payload JSON.\n- **Laravel API**: Memvalidasi token perangkat, menyimpan data historis di MySQL, dan mengirim notifikasi otomatis saat kondisi kritis.",
+                'published' => true,
+            ],
+        ];
+    }
+
+    private function defaultTestimonials(): array
+    {
+        return [
+            [
+                'name' => 'Ahmad Fauzi',
+                'role_en' => 'Operations Lead // ViaSpace Internship Program',
+                'role_id' => 'Koordinator Operasional // Program Magang ViaSpace',
+                'project' => 'ViaSpace Platform Magang',
+                'rating' => 5,
+                'quote_en' => 'Irfan delivered a clean attendance and logbook platform with automated WhatsApp notifications ahead of schedule. The audit trail saved our team hours every week.',
+                'quote_id' => 'Irfan membangun platform absensi dan logbook lengkap dengan notifikasi WhatsApp otomatis lebih cepat dari target. Jejak auditnya sangat membantu tim kami setiap minggu.',
+            ],
+            [
+                'name' => 'Rizky Pratama',
+                'role_en' => 'Mobile Engineering Mentor // KSPSS Intira Syariah',
+                'role_id' => 'Mentor Mobile Engineering // KSPSS Intira Syariah',
+                'project' => 'KSPSS Intira Syariah Mobile',
+                'rating' => 5,
+                'quote_en' => 'Very meticulous with UI slicing and API error handling. He quickly resolved edge-case bugs in our transaction ledger and improved overall app stability.',
+                'quote_id' => 'Sangat teliti dalam slicing UI dan penanganan error API. Ia cepat menyelesaikan bug pada riwayat transaksi dan meningkatkan stabilitas aplikasi.',
+            ],
+            [
+                'name' => 'Dr. Siti Rahmah',
+                'role_en' => 'Smart City Research Advisor // Poliban',
+                'role_id' => 'Pembimbing Riset Smart City // Poliban',
+                'project' => 'KMIPN VII 2025 & Smart IoT',
+                'rating' => 5,
+                'quote_en' => 'Combines strong software architecture with sharp UI/UX instincts—proven across multiple national competitions and his Cum Laude capstone.',
+                'quote_id' => 'Memadukan arsitektur perangkat lunak yang kuat dengan kepekaan UI/UX yang tajam—terbukti di berbagai kompetisi nasional hingga tugas akhir Cum Laude.',
+            ],
+        ];
+    }
+
+    private function defaultCredentials(): array
+    {
+        return [
+            [
+                'type' => 'CERTIFICATION',
+                'title_en' => 'BNSP Certified Software Programmer',
+                'title_id' => 'Sertifikasi Kompetensi Pemrogram Perangkat Lunak (BNSP)',
+                'issuer' => 'BNSP / LSP Telematika',
+                'year' => '2025',
+                'credential_id' => 'BNSP-SP-2025-0184',
+                'verify_url' => '',
+                'summary_en' => 'National competency certification covering OOP architecture, database modeling, debugging, and production deployment.',
+                'summary_id' => 'Sertifikasi kompetensi nasional mencakup arsitektur OOP, pemodelan basis data, debugging, dan deployment produksi.',
+            ],
+            [
+                'type' => 'CERTIFICATION',
+                'title_en' => 'BNSP Certified Web Developer',
+                'title_id' => 'Sertifikasi Kompetensi Pengembang Web (BNSP)',
+                'issuer' => 'BNSP / LSP Poliban',
+                'year' => '2025',
+                'credential_id' => 'BNSP-WD-2025-0412',
+                'verify_url' => '',
+                'summary_en' => 'Full-stack web engineering assessment spanning responsive UI, REST API security, and relational SQL integration.',
+                'summary_id' => 'Asesmen rekayasa web full-stack mencakup antarmuka responsif, keamanan REST API, dan integrasi SQL relasional.',
+            ],
+            [
+                'type' => 'CERTIFICATION',
+                'title_en' => 'BNSP Certified Multimedia Designer',
+                'title_id' => 'Sertifikasi Kompetensi Desain Multimedia (BNSP)',
+                'issuer' => 'BNSP / LSP Kreatif',
+                'year' => '2024',
+                'credential_id' => 'BNSP-MM-2024-0931',
+                'verify_url' => '',
+                'summary_en' => 'Visual communication, digital asset production, UI/UX prototyping, and multimedia post-production.',
+                'summary_id' => 'Komunikasi visual, produksi aset digital, prototyping UI/UX, dan pascaproduksi multimedia.',
+            ],
+            [
+                'type' => 'AWARD',
+                'title_en' => '2nd Place — KMIPN VII 2025 (UI/UX E-Government)',
+                'title_id' => 'Juara 2 Nasional — KMIPN VII 2025 (UI/UX E-Government)',
+                'issuer' => 'Bakorma / Kemendikbudristek',
+                'year' => '2025',
+                'credential_id' => 'KMIPN-VII-EGOV-02',
+                'verify_url' => '',
+                'summary_en' => 'National Polytechnic Informatics Competition silver medalist for public-service digital experience design.',
+                'summary_id' => 'Peraih Juara 2 Kompetisi Mahasiswa Informatika Politeknik Nasional kategori desain layanan publik digital.',
+            ],
+            [
+                'type' => 'AWARD',
+                'title_en' => '2nd Place — KOMVAS Banjarmasin Competition',
+                'title_id' => 'Juara 2 — Kompetisi Vokasi / KOMVAS Banjarmasin',
+                'issuer' => 'KOMVAS Banjarmasin',
+                'year' => '2025',
+                'credential_id' => 'KOMVAS-BJM-2025-02',
+                'verify_url' => '',
+                'summary_en' => 'Awarded for innovative digital product architecture and practical implementation.',
+                'summary_id' => 'Penghargaan atas inovasi arsitektur produk digital dan implementasi solusi praktis.',
+            ],
+            [
+                'type' => 'AWARD',
+                'title_en' => '1st Place — KTI & UI/UX iTech Poliban',
+                'title_id' => 'Juara 1 — KTI & UI/UX iTech Poliban',
+                'issuer' => 'Politeknik Negeri Banjarmasin',
+                'year' => '2024',
+                'credential_id' => 'ITECH-PLB-2024-01',
+                'verify_url' => '',
+                'summary_en' => 'First place in scientific paper and UI/UX innovation track at iTech Poliban.',
+                'summary_id' => 'Juara 1 bidang Karya Tulis Ilmiah & inovasi UI/UX pada ajang iTech Poliban.',
+            ],
+        ];
     }
 }

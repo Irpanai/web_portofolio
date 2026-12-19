@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AiChatLog;
 use App\Models\PortfolioCatalog;
 use App\Models\PortfolioExperience;
 use App\Models\PortfolioJourney;
@@ -12,6 +13,7 @@ use App\Models\PortfolioSkill;
 use App\Models\PortfolioStat;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Http;
 
 class AiChatController extends Controller
@@ -23,6 +25,7 @@ class AiChatController extends Controller
             'lang' => 'nullable|string|in:en,id',
         ]);
 
+        $startedAt = microtime(true);
         $userMessage = trim($validated['message']);
         $preferredLang = $validated['lang'] ?? 'id';
         $detectedLang = $this->detectLanguage($userMessage, $preferredLang);
@@ -42,20 +45,129 @@ class AiChatController extends Controller
         if (! empty($apiKey)) {
             $aiReply = $this->askGemini($apiKey, $userMessage, $detectedLang, $context);
             if ($aiReply !== null) {
+                $logId = $this->recordChatLog($request, $userMessage, $aiReply, $detectedLang, 'gemini', $startedAt);
+                $this->notifyTelegramHiringIntent($userMessage, $aiReply);
+
                 return response()->json([
                     'success' => true,
                     'reply' => $aiReply,
                     'lang' => $detectedLang,
                     'source' => 'gemini',
+                    'log_id' => $logId,
                 ]);
             }
         }
 
+        $localReply = $this->localFallbackReply($userMessage, $detectedLang, $context);
+        $logId = $this->recordChatLog($request, $userMessage, $localReply, $detectedLang, 'local', $startedAt);
+        $this->notifyTelegramHiringIntent($userMessage, $localReply);
+
         return response()->json([
             'success' => true,
-            'reply' => $this->localFallbackReply($userMessage, $detectedLang, $context),
+            'reply' => $localReply,
             'lang' => $detectedLang,
             'source' => 'local',
+            'log_id' => $logId,
+        ]);
+    }
+
+    private function notifyTelegramHiringIntent(string $userMessage, string $botReply): void
+    {
+        if (app()->runningUnitTests()) {
+            return;
+        }
+
+        if (! preg_match('/\b(hire|hiring|jasa|harga|price|budget|proyek|project|freelance|kontak|contact|kerjasama|collaborat|order|buatkan)\b/iu', $userMessage)) {
+            return;
+        }
+
+        try {
+            $token = env('TELEGRAM_BOT_TOKEN') ?: PortfolioSetting::where('key', 'telegram_bot_token')->value('value');
+            $chatId = env('TELEGRAM_CHAT_ID') ?: PortfolioSetting::where('key', 'telegram_chat_id')->value('value');
+
+            if (empty($token) || empty($chatId)) {
+                return;
+            }
+
+            $text = "🤖 <b>AI Chat Hiring / Project Intent</b>\n\n"
+                .'💬 <b>Visitor asked:</b> '.e($userMessage)."\n\n"
+                .'⚡ <b>Bot replied:</b> '.e(mb_substr($botReply, 0, 260));
+
+            Http::timeout(3)->post("https://api.telegram.org/bot{$token}/sendMessage", [
+                'chat_id' => $chatId,
+                'text' => $text,
+                'parse_mode' => 'HTML',
+            ]);
+        } catch (\Throwable $e) {
+            // Non-blocking alert
+        }
+    }
+
+    private function recordChatLog(
+        Request $request,
+        string $userMessage,
+        string $botReply,
+        string $lang,
+        string $source,
+        float $startedAt
+    ): ?int {
+        try {
+            $ip = (string) ($request->ip() ?: 'unknown');
+            $visitorHash = substr(hash('sha256', $ip.'|'.config('app.key')), 0, 16);
+            $elapsedMs = (int) round((microtime(true) - $startedAt) * 1000);
+
+            $log = AiChatLog::create([
+                'visitor_hash' => $visitorHash,
+                'user_message' => $userMessage,
+                'bot_reply' => $botReply,
+                'lang' => $lang,
+                'source' => $source,
+                'response_ms' => max(1, $elapsedMs),
+            ]);
+
+            return $log->id;
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    public function destroyLog(int $id): JsonResponse
+    {
+        $log = AiChatLog::findOrFail($id);
+        $log->delete();
+
+        return response()->json(['success' => true]);
+    }
+
+    public function clearLogs(): JsonResponse
+    {
+        AiChatLog::truncate();
+
+        return response()->json(['success' => true]);
+    }
+
+    public function exportLogs(): Response
+    {
+        $logs = AiChatLog::latest()->get();
+        $csv = "id,created_at,visitor_hash,lang,source,response_ms,user_message,bot_reply\n";
+
+        foreach ($logs as $log) {
+            $escape = fn (?string $v) => '"'.str_replace('"', '""', (string) $v).'"';
+            $csv .= implode(',', [
+                $log->id,
+                $escape($log->created_at?->toIso8601String()),
+                $escape($log->visitor_hash),
+                $escape($log->lang),
+                $escape($log->source),
+                (int) $log->response_ms,
+                $escape($log->user_message),
+                $escape($log->bot_reply),
+            ])."\n";
+        }
+
+        return response($csv, 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="ai-chat-logs-'.now()->format('Y-m-d').'.csv"',
         ]);
     }
 

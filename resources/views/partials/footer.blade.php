@@ -40,6 +40,27 @@
                 <a href="{{ route('journey') }}" class="dark:text-zinc-400 text-zinc-600 hover:text-black dark:hover:text-white transition-colors">
                     <span class="lang-en">Journey</span><span class="lang-id">Perjalanan</span>
                 </a>
+                <a href="{{ route('notes.index') }}" class="dark:text-zinc-400 text-zinc-600 hover:text-black dark:hover:text-white transition-colors">
+                    <span class="lang-en">Notes</span><span class="lang-id">Catatan</span>
+                </a>
+                <a href="{{ route('certificates.index') }}" class="dark:text-zinc-400 text-zinc-600 hover:text-black dark:hover:text-white transition-colors">
+                    <span class="lang-en">Certificates</span><span class="lang-id">Sertifikat</span>
+                </a>
+                <a href="{{ route('card.show') }}" class="dark:text-zinc-400 text-zinc-600 hover:text-black dark:hover:text-white transition-colors">
+                    <span class="lang-en">Digital Card</span><span class="lang-id">Kartu Digital</span>
+                </a>
+                <a href="{{ route('resume.show') }}" class="dark:text-zinc-400 text-zinc-600 hover:text-black dark:hover:text-white transition-colors">
+                    <span class="lang-en">Web Resume</span><span class="lang-id">Resume Web</span>
+                </a>
+                <a href="{{ route('now.show') }}" class="dark:text-zinc-400 text-zinc-600 hover:text-black dark:hover:text-white transition-colors">
+                    <span class="lang-en">Now</span><span class="lang-id">Sekarang</span>
+                </a>
+                <a href="{{ route('book.show') }}" class="dark:text-zinc-400 text-zinc-600 hover:text-black dark:hover:text-white transition-colors">
+                    <span class="lang-en">Book a Call</span><span class="lang-id">Jadwal Call</span>
+                </a>
+                <a href="{{ route('notes.feed') }}" class="dark:text-zinc-400 text-zinc-600 hover:text-black dark:hover:text-white transition-colors">
+                    <span>RSS Feed</span>
+                </a>
                 <a href="{{ route('cv.view') }}" target="_blank" rel="noopener noreferrer" class="dark:text-emerald-400 text-emerald-600 hover:underline transition-colors">
                     <span class="lang-en">Resume (PDF) &nearr;</span><span class="lang-id">CV (PDF) &nearr;</span>
                 </a>

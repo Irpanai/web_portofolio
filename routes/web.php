@@ -9,13 +9,25 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [CmsController::class, 'index']);
 Route::get('/journey', [CmsController::class, 'journey'])->name('journey');
 Route::get('/projects/{id}', [CmsController::class, 'showProject'])->name('projects.show');
+Route::get('/notes', [CmsController::class, 'notes'])->name('notes.index');
+Route::get('/notes/{slug}', [CmsController::class, 'showNote'])->name('notes.show');
+Route::get('/feed.xml', [CmsController::class, 'feed'])->name('notes.feed');
+Route::get('/certificates', [CmsController::class, 'certificates'])->name('certificates.index');
+Route::get('/resume', [CmsController::class, 'resume'])->name('resume.show');
+Route::get('/now', [CmsController::class, 'now'])->name('now.show');
+Route::get('/book', [CmsController::class, 'book'])->name('book.show');
+Route::get('/og/{type}/{slug}', [CmsController::class, 'ogImage'])->name('og.image');
+Route::post('/react', [CmsController::class, 'react'])->middleware('throttle:30,1')->name('react.store');
+Route::get('/card', [CmsController::class, 'card'])->name('card.show');
+Route::get('/card/vcard', [CmsController::class, 'downloadVcard'])->name('card.vcard');
 Route::get('/cv', [CmsController::class, 'viewCv'])->name('cv.view');
 Route::get('/download-cv', [CmsController::class, 'downloadCv'])->name('cv.download');
 Route::get('/sitemap.xml', [CmsController::class, 'sitemap'])->name('sitemap');
 Route::view('/offline', 'offline')->name('offline');
 
-// Inquiry & AI Chat Routes
+// Inquiry, Testimonials & AI Chat Routes
 Route::post('/inquiry', [InquiryController::class, 'store'])->name('inquiry.store');
+Route::post('/testimonials', [CmsController::class, 'submitTestimonial'])->middleware('throttle:10,1')->name('testimonials.store');
 Route::post('/chat', [AiChatController::class, 'chat'])->middleware('throttle:25,1')->name('ai.chat');
 
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login')->middleware('guest');
@@ -25,6 +37,11 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [CmsController::class, 'dashboard'])->name('dashboard');
     Route::post('/dashboard/save', [CmsController::class, 'save'])->name('dashboard.save');
+    Route::post('/dashboard/analytics/reset', [CmsController::class, 'resetAnalytics'])->name('dashboard.analytics.reset');
+    Route::post('/dashboard/cache/clear', [CmsController::class, 'clearCache'])->name('dashboard.cache.clear');
+    Route::post('/dashboard/test-telegram', [CmsController::class, 'testTelegram'])->name('dashboard.test.telegram');
+    Route::get('/dashboard/export-json', [CmsController::class, 'exportJson'])->name('dashboard.export');
+    Route::post('/dashboard/import-json', [CmsController::class, 'importJson'])->name('dashboard.import');
     Route::post('/dashboard/upload-image', [CmsController::class, 'uploadImage'])->name('dashboard.upload.image');
     Route::post('/dashboard/upload-hero', [CmsController::class, 'uploadHeroImage'])->name('dashboard.upload.hero');
     Route::post('/dashboard/remove-hero', [CmsController::class, 'removeHeroImage'])->name('dashboard.remove.hero');
@@ -32,5 +49,15 @@ Route::middleware('auth')->group(function () {
 
     // Manage inquiries
     Route::post('/dashboard/inquiries/{id}/read', [InquiryController::class, 'markAsRead'])->name('inquiry.read');
+    Route::post('/dashboard/inquiries/{id}/status', [InquiryController::class, 'updateStatus'])->name('inquiry.status');
     Route::delete('/dashboard/inquiries/{id}', [InquiryController::class, 'destroy'])->name('inquiry.destroy');
+
+    // Manage AI chat logs
+    Route::get('/dashboard/chat-logs/export', [AiChatController::class, 'exportLogs'])->name('chatlogs.export');
+    Route::delete('/dashboard/chat-logs', [AiChatController::class, 'clearLogs'])->name('chatlogs.clear');
+    Route::delete('/dashboard/chat-logs/{id}', [AiChatController::class, 'destroyLog'])->name('chatlogs.destroy');
+
+    // Manage submitted testimonials
+    Route::post('/dashboard/testimonials/{id}/status', [CmsController::class, 'moderateTestimonial'])->name('testimonials.status');
+    Route::delete('/dashboard/testimonials/{id}', [CmsController::class, 'deleteTestimonial'])->name('testimonials.destroy');
 });

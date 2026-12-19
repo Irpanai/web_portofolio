@@ -121,6 +121,7 @@
     <div class="fixed inset-0 z-0 pointer-events-none dark:bg-[#080808]/80 bg-zinc-50/75"></div>
     @include('partials.ambient-light')
     @include('partials.navbar', ['activePage' => 'home', 'data' => $data])
+    @include('partials.command-palette', ['data' => $data])
     
     <main>
     <div class="relative z-10 w-full max-w-[1800px] px-5 md:px-8 xl:px-12 mx-auto pt-4 pb-8">
@@ -607,6 +608,163 @@
             </div>
         </div>
         
+        <!-- Testimonials & Endorsements Section -->
+        @if(!empty($data['testimonials']))
+        <div class="mb-20" id="testimonials">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                <div>
+                    <div class="font-mono text-[10px] text-emerald-500 tracking-widest uppercase mb-2">SOCIAL PROOF // ENDORSEMENTS</div>
+                    <h2 class="text-3xl md:text-4xl font-bold dark:text-white text-black tracking-tight uppercase">
+                        <span class="lang-en">CLIENT &amp; MENTOR TESTIMONIALS</span>
+                        <span class="lang-id">TESTIMONI KLIEN &amp; MENTOR</span>
+                    </h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                    <div class="flex items-center gap-1.5 mr-1">
+                        <button type="button" onclick="document.getElementById('testimonials-track')?.scrollBy({left: -380, behavior: 'smooth'})" aria-label="Scroll testimonials left" class="w-8 h-8 rounded-full dark:bg-white/[0.05] bg-black/[0.04] border dark:border-white/10 border-black/10 dark:text-zinc-400 text-zinc-600 hover:text-emerald-500 flex items-center justify-center transition-colors cursor-pointer">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                        </button>
+                        <button type="button" onclick="document.getElementById('testimonials-track')?.scrollBy({left: 380, behavior: 'smooth'})" aria-label="Scroll testimonials right" class="w-8 h-8 rounded-full dark:bg-white/[0.05] bg-black/[0.04] border dark:border-white/10 border-black/10 dark:text-zinc-400 text-zinc-600 hover:text-emerald-500 flex items-center justify-center transition-colors cursor-pointer">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                        </button>
+                    </div>
+                    <button type="button" onclick="toggleReviewForm()" class="font-mono text-[11px] px-4 py-2 rounded-full dark:bg-emerald-500/15 bg-emerald-500/10 border border-emerald-500/35 dark:text-emerald-300 text-emerald-700 hover:bg-emerald-500/25 uppercase tracking-wider transition-colors cursor-pointer">
+                        <span class="lang-en">+ Leave a Review</span>
+                        <span class="lang-id">+ Beri Testimoni</span>
+                    </button>
+                    <a href="{{ route('certificates.index') }}" class="font-mono text-[11px] dark:text-emerald-400 text-emerald-600 hover:underline uppercase tracking-widest">
+                        <span class="lang-en">View Verified Credentials &rarr;</span>
+                        <span class="lang-id">Lihat Sertifikat &amp; Penghargaan &rarr;</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Public Testimonial Submission 3D Flip Card -->
+            <div id="testimonial-submit-panel" class="hidden mb-8 contact-flip-scene w-full">
+                <div id="review-flip-card" class="contact-flip-inner">
+                    <!-- Front Face: Review Form -->
+                    <form id="review-submit-form" class="contact-face contact-face-front dark:bg-[#121212] bg-white border dark:border-emerald-500/30 border-emerald-500/25 rounded-2xl p-6 md:p-8 space-y-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] w-full">
+                        <input type="text" id="rev-website" name="website" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true">
+                        <div class="flex items-center justify-between gap-3 border-b dark:border-white/10 border-black/10 pb-3">
+                            <div>
+                                <div class="font-mono text-[10px] text-emerald-500 uppercase tracking-widest flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    SUBMIT REVIEW // MODERATED
+                                </div>
+                                <h3 class="text-lg font-bold dark:text-white text-black mt-0.5">
+                                    <span class="lang-en">Share Your Experience Working Together</span>
+                                    <span class="lang-id">Bagikan Pengalaman Kerja Sama Anda</span>
+                                </h3>
+                            </div>
+                            <button type="button" onclick="toggleReviewForm()" class="font-mono text-xs text-zinc-500 hover:text-white cursor-pointer">ESC / CLOSE</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div>
+                                <label for="rev-name" class="block font-mono text-[10px] text-zinc-500 uppercase mb-1.5">Name *</label>
+                                <input id="rev-name" type="text" required placeholder="Your Name" class="w-full dark:bg-[#0a0a0a] bg-zinc-50 border dark:border-[#222] border-zinc-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500/60">
+                            </div>
+                            <div>
+                                <label for="rev-role" class="block font-mono text-[10px] text-zinc-500 uppercase mb-1.5">Role / Company</label>
+                                <input id="rev-role" type="text" placeholder="e.g. Product Lead @ Studio" class="w-full dark:bg-[#0a0a0a] bg-zinc-50 border dark:border-[#222] border-zinc-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500/60">
+                            </div>
+                            <div>
+                                <label for="rev-project" class="block font-mono text-[10px] text-zinc-500 uppercase mb-1.5">Project Name</label>
+                                <input id="rev-project" type="text" placeholder="e.g. Company Website" class="w-full dark:bg-[#0a0a0a] bg-zinc-50 border dark:border-[#222] border-zinc-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500/60">
+                            </div>
+                            <div>
+                                <label for="rev-rating" class="block font-mono text-[10px] text-zinc-500 uppercase mb-1.5">Rating</label>
+                                <select id="rev-rating" class="w-full dark:bg-[#0a0a0a] bg-zinc-50 border dark:border-[#222] border-zinc-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500/60">
+                                    <option value="5">★★★★★ (5/5)</option>
+                                    <option value="4">★★★★☆ (4/5)</option>
+                                    <option value="3">★★★☆☆ (3/5)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="rev-quote" class="block font-mono text-[10px] text-zinc-500 uppercase mb-1.5">Your Review *</label>
+                            <textarea id="rev-quote" rows="3" required minlength="10" placeholder="Write a short review about our collaboration, communication, or delivery..." class="w-full dark:bg-[#0a0a0a] bg-zinc-50 border dark:border-[#222] border-zinc-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500/60"></textarea>
+                        </div>
+                        <div id="rev-status" class="hidden font-mono text-xs p-3 rounded-xl"></div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <span class="font-mono text-[10px] text-zinc-500 uppercase">Reviews appear publicly after admin approval.</span>
+                            <button type="submit" id="rev-submit-btn" class="overflow-hidden backdrop-blur-md dark:bg-emerald-500/20 bg-emerald-500/15 border border-emerald-500/40 dark:text-emerald-300 text-emerald-700 hover:bg-emerald-500/30 font-bold text-xs font-mono uppercase tracking-wider px-6 py-3 rounded-xl flex items-center justify-center gap-2.5 transition-all shadow-lg shadow-emerald-500/10 cursor-pointer">
+                                <span id="rev-btn-label">Submit Review</span>
+                                <svg id="rev-plane-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Back Face: Review Confirmation -->
+                    <div class="contact-face contact-face-back dark:bg-[#121212] bg-white border dark:border-emerald-500/35 border-emerald-500/30 rounded-2xl p-6 md:p-8 flex flex-col justify-between shadow-[0_0_40px_rgba(16,185,129,0.08),inset_0_1px_0_rgba(255,255,255,0.08)]">
+                        <div class="flex justify-between items-center">
+                            <div class="font-mono text-[10px] dark:text-emerald-400 text-emerald-600 tracking-widest uppercase flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                REVIEW // RECEIVED
+                            </div>
+                            <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 dark:text-emerald-300 text-emerald-700 uppercase">
+                                200 OK
+                            </span>
+                        </div>
+
+                        <div class="flex flex-col items-center text-center my-auto py-4 px-2">
+                            <div class="w-16 h-16 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center dark:text-emerald-400 text-emerald-600 mb-4 shadow-lg shadow-emerald-500/10">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-plane-hover">
+                                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                </svg>
+                            </div>
+                            <h3 class="text-2xl font-bold dark:text-white text-black tracking-tight mb-2">
+                                <span class="lang-en">Thank You! Review Submitted</span>
+                                <span class="lang-id">Terima Kasih! Testimoni Terkirim</span>
+                            </h3>
+                            <p class="dark:text-zinc-400 text-zinc-600 text-sm leading-relaxed max-w-lg mb-4">
+                                <span class="lang-en">
+                                    Thank you <span id="submitted-reviewer-en" class="font-mono dark:text-emerald-400 text-emerald-600 font-semibold"></span>! Your review is now in the CMS moderation queue and will appear publicly once approved.
+                                </span>
+                                <span class="lang-id">
+                                    Terima kasih <span id="submitted-reviewer-id" class="font-mono dark:text-emerald-400 text-emerald-600 font-semibold"></span>! Testimoni Anda sudah masuk ke antrean moderasi CMS dan akan tampil di web setelah disetujui.
+                                </span>
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row justify-between items-center gap-3 pt-4 border-t dark:border-white/10 border-black/10">
+                            <div class="font-mono text-[9px] dark:text-zinc-500 text-zinc-400 tracking-widest uppercase">
+                                MODERATION // PENDING ACC
+                            </div>
+                            <button type="button" onclick="flipReviewBack()" class="group backdrop-blur-md dark:bg-emerald-500/20 bg-emerald-500/15 border border-emerald-500/40 dark:text-emerald-300 text-emerald-700 font-bold text-xs font-mono uppercase tracking-wider px-5 py-2.5 rounded-xl flex items-center gap-2 hover:bg-emerald-500/30 transition-all shadow-lg shadow-emerald-500/10 cursor-pointer">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                                <span class="lang-en">Submit Another Review</span>
+                                <span class="lang-id">Kirim Testimoni Lagi</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="testimonials-track" class="flex gap-5 md:gap-6 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 scroll-smooth">
+                @foreach($data['testimonials'] as $index => $t)
+                <div class="interactive-card shrink-0 snap-start w-[85%] sm:w-[62%] md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-2xl p-6 flex flex-col justify-between shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" data-aos="fade-up" data-aos-delay="{{ ($index % 3) * 100 }}">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="font-mono text-[10px] text-emerald-500 tracking-widest uppercase truncate">{{ $t['project'] ?? 'PROJECT' }}</span>
+                            <span class="font-mono text-[10px] text-amber-400 shrink-0">{{ str_repeat('★', (int) ($t['rating'] ?? 5)) }}</span>
+                        </div>
+                        <p class="dark:text-zinc-300 text-zinc-700 text-sm leading-relaxed mb-6">
+                            "<span class="lang-en">{{ $t['quote_en'] ?? '' }}</span><span class="lang-id">{{ $t['quote_id'] ?? ($t['quote_en'] ?? '') }}</span>"
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t dark:border-white/10 border-black/10">
+                        <div class="font-bold text-sm dark:text-white text-black">{{ $t['name'] ?? '' }}</div>
+                        <div class="font-mono text-[10px] text-zinc-500 mt-0.5">
+                            <span class="lang-en">{{ $t['role_en'] ?? '' }}</span>
+                            <span class="lang-id">{{ $t['role_id'] ?? ($t['role_en'] ?? '') }}</span>
+                        </div>
+                    </div>
+                </div>
+                @endforeach
+            </div>
+        </div>
+        @endif
+
         <!-- Services & Contact Section -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12" id="services">
             
@@ -672,6 +830,7 @@
                             </div>
                             
                             <form class="flex flex-col gap-6" id="contact-form">
+                                <input type="text" id="contact-website" name="website" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true">
                                 <div id="contact-status" class="hidden"></div>
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <!-- Name -->
@@ -705,9 +864,9 @@
                                 
                                 <!-- Submit Area -->
                                 <div class="flex flex-col sm:flex-row justify-between items-center mt-2 gap-4">
-                                    <div class="font-mono text-[9px] dark:text-zinc-500 text-zinc-400 tracking-widest uppercase text-center sm:text-left">
-                                        RECORDS PROTECTED UNDER STRICT ENCRYPTION
-                                    </div>
+                                    <a href="{{ route('book.show') }}" class="font-mono text-[10px] dark:text-emerald-400 text-emerald-600 hover:underline tracking-widest uppercase text-center sm:text-left">
+                                        PREFER A CALL? SCHEDULE A SLOT &rarr;
+                                    </a>
                                     <button type="button" onclick="submitInquiry()" id="btn-submit-inquiry" class="overflow-hidden backdrop-blur-md dark:bg-emerald-500/20 bg-emerald-500/15 border border-emerald-500/40 dark:text-emerald-300 text-emerald-700 font-bold text-sm px-6 py-3 rounded-xl flex items-center gap-2.5 hover:bg-emerald-500/30 transition-all shadow-lg shadow-emerald-500/10 w-full sm:w-auto justify-center cursor-pointer">
                                         <span id="send-btn-label">Send Message</span>
                                         <svg id="send-plane-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
@@ -805,6 +964,55 @@
                 </div>
             </div>
         </div>
+
+        <!-- Interactive Project Scope & Timeline Estimator (Full-Width Strip) -->
+        <div class="mt-10 dark:bg-[#121212]/90 bg-white/90 border dark:border-emerald-500/25 border-emerald-500/20 rounded-2xl p-6 md:p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" id="scope-estimator">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-6 border-b dark:border-white/10 border-black/10">
+                <div>
+                    <div class="font-mono text-[10px] text-emerald-500 tracking-widest uppercase">INTERACTIVE // SCOPE ESTIMATOR</div>
+                    <h3 class="text-lg md:text-xl font-bold dark:text-white text-black mt-0.5">
+                        <span class="lang-en">Quick Project Brief &amp; Timeline</span>
+                        <span class="lang-id">Estimasi Scope &amp; Durasi Proyek</span>
+                    </h3>
+                </div>
+                <span id="est-duration-badge" class="font-mono text-xs px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 dark:text-emerald-300 text-emerald-700 w-max shrink-0">2–3 WEEKS</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+                <div class="lg:col-span-5">
+                    <div class="font-mono text-[10px] text-zinc-500 uppercase mb-2">1. Project Type</div>
+                    <div class="grid grid-cols-2 gap-2" id="est-type-group">
+                        <button type="button" data-est-type="Full Web Development (Design & Code)" data-weeks="3" class="est-type-btn px-3 py-2.5 rounded-lg text-xs font-medium text-left border border-emerald-500/50 bg-emerald-500/15 dark:text-emerald-300 text-emerald-700 cursor-pointer">Web Platform / SaaS</button>
+                        <button type="button" data-est-type="UI/UX Design Only" data-weeks="1" class="est-type-btn px-3 py-2.5 rounded-lg text-xs font-medium text-left border dark:border-white/10 border-black/10 dark:text-zinc-300 text-zinc-700 cursor-pointer">Landing Page / UI/UX</button>
+                        <button type="button" data-est-type="Other / Custom Consultation" data-weeks="4" class="est-type-btn px-3 py-2.5 rounded-lg text-xs font-medium text-left border dark:border-white/10 border-black/10 dark:text-zinc-300 text-zinc-700 cursor-pointer">Mobile App (Flutter)</button>
+                        <button type="button" data-est-type="Other / Custom Consultation" data-weeks="3" class="est-type-btn px-3 py-2.5 rounded-lg text-xs font-medium text-left border dark:border-white/10 border-black/10 dark:text-zinc-300 text-zinc-700 cursor-pointer">IoT / Automation</button>
+                    </div>
+                </div>
+                <div class="lg:col-span-4">
+                    <div class="font-mono text-[10px] text-zinc-500 uppercase mb-2">2. Add-On Modules</div>
+                    <div class="flex flex-wrap gap-2">
+                        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg dark:bg-white/5 bg-black/5 border dark:border-white/10 border-black/10 text-xs cursor-pointer">
+                            <input type="checkbox" class="est-addon accent-emerald-500" value="CMS Admin Panel" data-weeks="1"> CMS Panel
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg dark:bg-white/5 bg-black/5 border dark:border-white/10 border-black/10 text-xs cursor-pointer">
+                            <input type="checkbox" class="est-addon accent-emerald-500" value="WhatsApp / Telegram Bot" data-weeks="1"> WA / Telegram Bot
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg dark:bg-white/5 bg-black/5 border dark:border-white/10 border-black/10 text-xs cursor-pointer">
+                            <input type="checkbox" class="est-addon accent-emerald-500" value="AI Chat Assistant" data-weeks="1"> AI Assistant
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg dark:bg-white/5 bg-black/5 border dark:border-white/10 border-black/10 text-xs cursor-pointer">
+                            <input type="checkbox" class="est-addon accent-emerald-500" value="SEO & PageSpeed Tuning" data-weeks="0"> SEO &amp; Speed 90+
+                        </label>
+                    </div>
+                </div>
+                <div class="lg:col-span-3">
+                    <button type="button" onclick="applyScopeBrief()" class="w-full py-3 px-4 rounded-xl dark:bg-emerald-500/20 bg-emerald-500/15 border border-emerald-500/40 dark:text-emerald-300 text-emerald-700 hover:bg-emerald-500/30 font-semibold text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer">
+                        <span class="lang-en">Use Brief in Contact Form &uarr;</span>
+                        <span class="lang-id">Gunakan Brief ke Form Kontak &uarr;</span>
+                    </button>
+                </div>
+            </div>
+        </div>
         
         </div> <!-- End of inner max-w container -->
     </div> <!-- End of full-width unified wrapper -->
@@ -837,6 +1045,10 @@
                 <a href="#services" onclick="toggleMobileMenu()" class="dark:text-zinc-300 text-zinc-700 hover:text-black dark:hover:text-white transition-colors border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Services</span><span class="lang-id">Layanan</span></a>
                 <a href="#contact" onclick="toggleMobileMenu()" class="dark:text-zinc-300 text-zinc-700 hover:text-black dark:hover:text-white transition-colors border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Contact</span><span class="lang-id">Kontak</span></a>
                 <a href="{{ route('journey') }}" onclick="toggleMobileMenu()" class="dark:text-zinc-300 text-zinc-700 hover:text-black dark:hover:text-white transition-colors border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Journey</span><span class="lang-id">Perjalanan</span></a>
+                <a href="{{ route('notes.index') }}" onclick="toggleMobileMenu()" class="dark:text-zinc-300 text-zinc-700 hover:text-black dark:hover:text-white transition-colors border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Notes</span><span class="lang-id">Catatan</span></a>
+                <a href="{{ route('book.show') }}" onclick="toggleMobileMenu()" class="dark:text-emerald-400 text-emerald-600 font-semibold transition-colors border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Schedule</span><span class="lang-id">Jadwal</span></a>
+                <a href="{{ route('certificates.index') }}" onclick="toggleMobileMenu()" class="dark:text-zinc-300 text-zinc-700 hover:text-black dark:hover:text-white transition-colors border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Certificates</span><span class="lang-id">Sertifikat</span></a>
+                <a href="{{ route('card.show') }}" onclick="toggleMobileMenu()" class="dark:text-zinc-300 text-zinc-700 hover:text-black dark:hover:text-white transition-colors border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Digital Card</span><span class="lang-id">Kartu Digital</span></a>
                 <a href="{{ route('cv.view') }}" target="_blank" rel="noopener noreferrer" class="dark:text-emerald-400 text-emerald-600 font-semibold transition-colors pb-3 flex items-center justify-between"><span class="lang-en">View CV (PDF) &nearr;</span><span class="lang-id">Lihat CV (PDF) &nearr;</span></a>
             </div>
             <div class="mt-auto flex flex-col gap-4">
@@ -981,6 +1193,7 @@
             const email = emailEl.value.trim();
             const category = document.getElementById('contact-category').value;
             const message = messageEl.value.trim();
+            const website = document.getElementById('contact-website')?.value || '';
             const statusEl = document.getElementById('contact-status');
             const btn = document.getElementById('btn-submit-inquiry');
 
@@ -1022,7 +1235,7 @@
                     'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
                 },
-                body: JSON.stringify({ name, email, category, message })
+                body: JSON.stringify({ name, email, category, message, website })
             }).then(r => r.json()).then(res => {
                 if (res.success) {
                     const plane = document.getElementById('send-plane-icon');
@@ -1311,6 +1524,130 @@
                 navigator.serviceWorker.register('/sw.js').catch(() => {});
             });
         }
+
+        function toggleReviewForm() {
+            const panel = document.getElementById('testimonial-submit-panel');
+            if (!panel) return;
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                document.getElementById('review-flip-card')?.classList.remove('is-flipped');
+                document.getElementById('rev-name')?.focus();
+            }
+        }
+
+        function flipReviewBack() {
+            document.getElementById('review-flip-card')?.classList.remove('is-flipped');
+            const btn = document.getElementById('rev-submit-btn');
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<span id="rev-btn-label">Submit Review</span> <svg id="rev-plane-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>';
+            }
+        }
+
+        document.getElementById('review-submit-form')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('rev-submit-btn');
+            const status = document.getElementById('rev-status');
+            const flipCard = document.getElementById('review-flip-card');
+            const payload = {
+                name: document.getElementById('rev-name').value.trim(),
+                role: document.getElementById('rev-role').value.trim(),
+                project: document.getElementById('rev-project').value.trim(),
+                rating: Number(document.getElementById('rev-rating').value || 5),
+                quote: document.getElementById('rev-quote').value.trim(),
+                website: document.getElementById('rev-website')?.value || '',
+            };
+            status.className = 'hidden';
+            btn.disabled = true;
+            btn.innerHTML = '<span id="rev-btn-label">Sending...</span> <svg id="rev-plane-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>';
+
+            fetch('/testimonials', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+                },
+                body: JSON.stringify(payload)
+            }).then(r => r.json()).then(res => {
+                if (res.success) {
+                    const plane = document.getElementById('rev-plane-icon');
+                    const label = document.getElementById('rev-btn-label');
+                    if (label) label.textContent = 'Sent';
+                    if (plane) plane.classList.add('animate-plane-fly');
+
+                    const revEn = document.getElementById('submitted-reviewer-en');
+                    const revId = document.getElementById('submitted-reviewer-id');
+                    if (revEn) revEn.textContent = payload.name;
+                    if (revId) revId.textContent = payload.name;
+
+                    setTimeout(() => {
+                        flipCard?.classList.add('is-flipped');
+                        e.target.reset();
+                    }, 520);
+                } else {
+                    status.className = 'font-mono text-xs p-3 rounded-xl bg-red-500/15 border border-red-500/35 text-red-400';
+                    status.textContent = res.message || 'Please complete your name and review (min 10 chars).';
+                    btn.disabled = false;
+                    btn.innerHTML = '<span id="rev-btn-label">Submit Review</span> <svg id="rev-plane-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>';
+                }
+            }).catch(() => {
+                btn.disabled = false;
+                btn.innerHTML = '<span id="rev-btn-label">Submit Review</span> <svg id="rev-plane-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>';
+            });
+        });
+
+        // Interactive Project Scope & Timeline Estimator
+        (function () {
+            let selectedTypeLabel = 'Web Platform / SaaS';
+            let selectedCategory = 'Full Web Development (Design & Code)';
+            let baseWeeks = 3;
+
+            const badge = document.getElementById('est-duration-badge');
+            const typeBtns = document.querySelectorAll('.est-type-btn');
+            const addons = document.querySelectorAll('.est-addon');
+
+            function updateEstimate() {
+                let extra = 0;
+                addons.forEach(cb => {
+                    if (cb.checked) extra += Number(cb.dataset.weeks || 0);
+                });
+                const minW = baseWeeks + extra;
+                const maxW = minW + 1;
+                if (badge) badge.textContent = `${minW}–${maxW} WEEKS`;
+            }
+
+            typeBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    typeBtns.forEach(b => {
+                        b.classList.remove('border-emerald-500/50', 'bg-emerald-500/15', 'dark:text-emerald-300', 'text-emerald-700');
+                        b.classList.add('dark:border-white/10', 'border-black/10', 'dark:text-zinc-300', 'text-zinc-700');
+                    });
+                    btn.classList.add('border-emerald-500/50', 'bg-emerald-500/15', 'dark:text-emerald-300', 'text-emerald-700');
+                    btn.classList.remove('dark:border-white/10', 'border-black/10', 'dark:text-zinc-300', 'text-zinc-700');
+                    selectedTypeLabel = btn.textContent.trim();
+                    selectedCategory = btn.dataset.estType || 'Full Web Development (Design & Code)';
+                    baseWeeks = Number(btn.dataset.weeks || 2);
+                    updateEstimate();
+                });
+            });
+
+            addons.forEach(cb => cb.addEventListener('change', updateEstimate));
+
+            window.applyScopeBrief = function () {
+                const picked = Array.from(addons).filter(c => c.checked).map(c => c.value);
+                const estText = badge ? badge.textContent : '2–3 WEEKS';
+                const catEl = document.getElementById('contact-category');
+                const msgEl = document.getElementById('contact-message');
+                if (typeof flipContactBack === 'function') flipContactBack();
+                if (catEl) catEl.value = selectedCategory;
+                if (msgEl) {
+                    const modules = picked.length ? picked.join(', ') : 'Core Architecture Only';
+                    msgEl.value = `Project Type: ${selectedTypeLabel}\nModules: ${modules}\nEstimated Timeline: ${estText}\n\nProject Details:\n`;
+                    msgEl.focus();
+                }
+                document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            };
+        })();
     </script>
     @include('partials.floating-widgets')
 </body>

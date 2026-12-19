@@ -14,6 +14,7 @@
 <meta name="author" content="{{ $data['hero_name'] ?? 'Muhammad Irfan Akbar, S.Tr.Kom.' }}">
 <meta name="theme-color" content="#080808">
 <link rel="canonical" href="{{ $seoUrl }}">
+<link rel="alternate" type="application/rss+xml" title="Engineering Notes RSS" href="{{ route('notes.feed') }}">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/portfolio/bot-mascot.png">
 

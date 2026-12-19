@@ -9,6 +9,7 @@
         'data' => $data,
         'seoTitle' => ($project['title_en'] ?? 'Case Study') . ' — ' . ($data['hero_name'] ?? 'Muhammad Irfan Akbar'),
         'seoDescription' => $project['description_en'] ?? '',
+        'seoImage' => route('og.image', ['type' => 'project', 'slug' => $project['id'] ?? '1']),
         'seoType' => 'article',
     ])
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,6 +41,7 @@
     <div class="fixed inset-0 z-0 pointer-events-none dark:bg-[#080808]/80 bg-zinc-50/75"></div>
     @include('partials.ambient-light')
     @include('partials.navbar', ['activePage' => 'project', 'data' => $data])
+    @include('partials.command-palette', ['data' => $data])
 
     <div class="relative z-10 w-full max-w-[1800px] px-5 md:px-8 xl:px-12 mx-auto pt-4 pb-8">
         <div class="h-20 lg:h-24"></div>
@@ -163,6 +165,8 @@
                 </p>
             </div>
         </div>
+
+        @include('partials.reaction-bar', ['reactType' => 'project', 'reactSlug' => (string) ($project['id'] ?? '1'), 'reactionCount' => $reactionCount ?? 0])
 
         <!-- Other Projects -->
         @if (count($relatedProjects))

@@ -40,11 +40,20 @@
                 <a href="#" class="sidebar-section-link text-sm text-sec" data-target="sec-services">06 // Services</a>
                 <a href="#" class="sidebar-section-link text-sm text-sec" data-target="sec-contact">07 // Contact</a>
                 <a href="#" class="sidebar-section-link text-sm text-sec" data-target="sec-journey">08 // Life Journey</a>
+                <a href="#" class="sidebar-section-link text-sm text-sec" data-target="sec-notes">09 // Engineering Notes</a>
+                <a href="#" class="sidebar-section-link text-sm text-sec" data-target="sec-testimonials">10 // Testimonials &amp; Acc @if(($analytics['pending_testimonials'] ?? 0) > 0)<span class="badge mono" style="background: #f59e0b; color: #000; font-size: 9px; padding: 1px 5px; margin-left: 4px;">{{ $analytics['pending_testimonials'] }}</span>@endif</a>
+                <a href="#" class="sidebar-section-link text-sm text-sec" data-target="sec-credentials">11 // Certificates &amp; Awards</a>
+                <a href="#" class="sidebar-section-link text-sm text-sec" data-target="sec-now">12 // Now &amp; Changelog</a>
             </div>
 
-            <a href="#" id="nav-inbox" class="nav-item" onclick="event.preventDefault(); document.querySelectorAll('.editor-section').forEach(el => el.style.display = 'none'); document.getElementById('sec-inbox').style.display = 'block'; document.querySelectorAll('.sidebar-section-link').forEach(el => el.classList.remove('active')); document.getElementById('nav-landing-page').classList.remove('active'); this.classList.add('active'); toggleCmsSidebar(false);">
+            <a href="#" id="nav-inbox" class="nav-item" onclick="event.preventDefault(); document.querySelectorAll('.editor-section').forEach(el => el.style.display = 'none'); document.getElementById('sec-inbox').style.display = 'block'; document.querySelectorAll('.sidebar-section-link').forEach(el => el.classList.remove('active')); document.getElementById('nav-landing-page').classList.remove('active'); document.getElementById('nav-chat-logs')?.classList.remove('active'); this.classList.add('active'); toggleCmsSidebar(false);">
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
                 Inbox / Inquiries
+            </a>
+
+            <a href="#" id="nav-chat-logs" class="nav-item" onclick="event.preventDefault(); document.querySelectorAll('.editor-section').forEach(el => el.style.display = 'none'); document.getElementById('sec-chat-logs').style.display = 'block'; document.querySelectorAll('.sidebar-section-link').forEach(el => el.classList.remove('active')); document.getElementById('nav-landing-page').classList.remove('active'); document.getElementById('nav-inbox')?.classList.remove('active'); this.classList.add('active'); toggleCmsSidebar(false);">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                AI Chat Logs
             </a>
         </nav>
         
@@ -132,7 +141,46 @@
                                 <div class="mono text-xs text-muted" style="font-size: 10px; margin-bottom: 4px;">INBOX INQUIRIES</div>
                                 <div style="font-size: 22px; font-weight: 700; color: #fff;">{{ $analytics['total_inquiries'] ?? 0 }} <span class="mono" style="font-size: 11px; color: #34d399;">({{ $analytics['unread_inquiries'] ?? 0 }} new)</span></div>
                             </div>
+                            <div style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 14px;">
+                                <div class="mono text-xs text-muted" style="font-size: 10px; margin-bottom: 4px;">REACTIONS ⚡</div>
+                                <div style="font-size: 22px; font-weight: 700; color: #34d399;">{{ number_format($analytics['reactions_total'] ?? 0) }}</div>
+                            </div>
                         </div>
+                        <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+                            <span class="mono text-xs text-muted">1-CLICK CMS BACKUP &amp; TELEMETRY</span>
+                            <div class="d-flex gap-2" style="flex-wrap: wrap;">
+                                <a href="{{ route('dashboard.export') }}" class="btn btn-outline mono text-xs" style="padding: 6px 12px; text-decoration: none;">EXPORT JSON &darr;</a>
+                                <label class="btn btn-outline mono text-xs" style="padding: 6px 12px; cursor: pointer; margin: 0;">
+                                    IMPORT JSON &uarr;
+                                    <input type="file" accept=".json,application/json" style="display: none;" onchange="importCmsBackup(event)">
+                                </label>
+                                <button type="button" onclick="resetAnalyticsCounters()" class="btn btn-outline mono text-xs" style="padding: 6px 12px; border-color: #f59e0b; color: #f59e0b;">RESET COUNTERS</button>
+                                <button type="button" onclick="clearPortfolioCache()" class="btn btn-outline mono text-xs" style="padding: 6px 12px; border-color: #34d399; color: #34d399;">CLEAR CACHE</button>
+                                <span id="backup-status" class="mono text-xs" style="color: #34d399; align-self: center;"></span>
+                            </div>
+                        </div>
+                        <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+                            <span class="mono text-xs text-muted" style="font-size: 10px;">QUICK PAGES:</span>
+                            <a href="{{ route('notes.index') }}" target="_blank" class="btn btn-outline mono text-xs" style="padding: 3px 8px; text-decoration: none;">/notes &nearr;</a>
+                            <a href="{{ route('certificates.index') }}" target="_blank" class="btn btn-outline mono text-xs" style="padding: 3px 8px; text-decoration: none;">/certificates &nearr;</a>
+                            <a href="{{ route('book.show') }}" target="_blank" class="btn btn-outline mono text-xs" style="padding: 3px 8px; text-decoration: none;">/book &nearr;</a>
+                            <a href="{{ route('card.show') }}" target="_blank" class="btn btn-outline mono text-xs" style="padding: 3px 8px; text-decoration: none;">/card &nearr;</a>
+                            <a href="{{ route('resume.show') }}" target="_blank" class="btn btn-outline mono text-xs" style="padding: 3px 8px; text-decoration: none;">/resume &nearr;</a>
+                            <a href="{{ route('now.show') }}" target="_blank" class="btn btn-outline mono text-xs" style="padding: 3px 8px; text-decoration: none;">/now &nearr;</a>
+                        </div>
+                        @if(!empty($auditLogs))
+                        <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
+                            <div class="mono text-xs text-muted" style="font-size: 10px; margin-bottom: 8px;">RECENT CMS AUDIT LOG</div>
+                            <div style="display: flex; flex-direction: column; gap: 4px; max-height: 110px; overflow-y: auto;">
+                                @foreach(array_slice($auditLogs, 0, 5) as $audit)
+                                <div class="mono text-xs" style="display: flex; justify-content: space-between; gap: 10px; color: #a1a1aa; font-size: 11px;">
+                                    <span>• {{ $audit['action'] ?? '' }} <span style="color: #71717a;">({{ $audit['actor'] ?? 'admin' }})</span></span>
+                                    <span style="color: #71717a; white-space: nowrap;">{{ $audit['timestamp'] ?? '' }}</span>
+                                </div>
+                                @endforeach
+                            </div>
+                        </div>
+                        @endif
                     </div>
                 </div>
                 
@@ -410,6 +458,24 @@
                         </div>
                         <div class="grid-2" style="margin-top: 16px;">
                             <div class="form-group">
+                                <label class="form-label">BASE LOCATION (/card, /resume, /now)</label>
+                                <input type="text" class="form-input" id="input-contact-location" value="{{ $data['contact_location'] ?? 'Banjarmasin, Indonesia' }}" placeholder="Banjarmasin, Indonesia">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">PHONE / WHATSAPP (VCARD .VCF)</label>
+                                <input type="text" class="form-input" id="input-contact-phone" value="{{ $data['contact_phone'] ?? '' }}" placeholder="+62 812-xxxx-xxxx">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">LINKEDIN PROFILE URL</label>
+                                <input type="url" class="form-input" id="input-contact-linkedin" value="{{ $data['contact_linkedin'] ?? '' }}" placeholder="https://linkedin.com/in/...">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">INSTAGRAM URL</label>
+                                <input type="url" class="form-input" id="input-contact-instagram" value="{{ $data['contact_instagram'] ?? '' }}" placeholder="https://instagram.com/...">
+                            </div>
+                        </div>
+                        <div class="grid-2" style="margin-top: 16px;">
+                            <div class="form-group">
                                 <label class="form-label">TELEGRAM BOT TOKEN (OPTIONAL REAL-TIME NOTIF)</label>
                                 <input type="text" class="form-input" id="input-telegram-token" value="{{ $data['telegram_bot_token'] ?? '' }}" placeholder="123456789:AAH...">
                             </div>
@@ -417,6 +483,10 @@
                                 <label class="form-label">TELEGRAM CHAT ID</label>
                                 <input type="text" class="form-input" id="input-telegram-chat-id" value="{{ $data['telegram_chat_id'] ?? '' }}" placeholder="e.g. 987654321">
                             </div>
+                        </div>
+                        <div style="margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+                            <button type="button" onclick="testTelegramNotif()" class="btn btn-outline mono text-xs" style="padding: 6px 12px; border-color: #34d399; color: #34d399;">TEST TELEGRAM NOTIF</button>
+                            <span id="telegram-test-status" class="mono text-xs text-muted"></span>
                         </div>
                         <p class="mono text-xs text-muted" style="margin-top: 10px;">
                             Setiap pesan baru dari form Start a Collaboration akan otomatis dikirim ke Gmail (via SMTP .env) dan Telegram Bot jika token &amp; chat ID diisi.
@@ -457,35 +527,195 @@
                     </div>
                 </div>
 
-                <!-- INBOX SECTION -->
-                <div class="card editor-section" id="sec-inbox" style="display: none;">
+                <!-- SEC 9: ENGINEERING NOTES -->
+                <div class="card editor-section" id="sec-notes" style="display: none;">
                     <div class="card-header">
                         <div class="d-flex align-center">
-                            <span class="badge mono text-xs" style="background: #3b82f6; color: white; border: none;">NEW</span>
-                            <h2 style="font-size: 13px; font-weight: 600;">Inbox & Inquiries</h2>
+                            <span class="badge mono text-xs">SEC 9</span>
+                            <h2 style="font-size: 13px; font-weight: 600;">Engineering Notes (/notes)</h2>
                         </div>
-                        <span class="mono text-xs text-muted">{{ count($inquiries ?? []) }} MESSAGES</span>
+                        <button type="button" class="btn btn-outline mono text-xs" style="padding: 4px 10px;" onclick="addNoteRow()">+ ADD NOTE</button>
+                    </div>
+                    <div class="card-body">
+                        <div id="notes-editor-container">
+                            @foreach(($data['notes'] ?? []) as $note)
+                            <div class="note-item grid-2" style="background: var(--bg-input); padding: 16px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 10px;">
+                                <div class="form-group"><label class="form-label">Slug (URL)</label><input type="text" class="form-input n-slug" value="{{ $note['slug'] ?? '' }}"></div>
+                                <div class="form-group"><label class="form-label">Tag</label><input type="text" class="form-input n-tag" value="{{ $note['tag'] ?? 'ENGINEERING' }}"></div>
+                                <div class="form-group"><label class="form-label">Published Date</label><input type="text" class="form-input n-date" value="{{ $note['published_at'] ?? date('Y-m-d') }}"></div>
+                                <div class="form-group"><label class="form-label">Read Time</label><input type="text" class="form-input n-read" value="{{ $note['read_time'] ?? '4 MIN READ' }}"></div>
+                                <div class="form-group"><label class="form-label">Title EN</label><input type="text" class="form-input n-title-en" value="{{ $note['title_en'] ?? '' }}"></div>
+                                <div class="form-group"><label class="form-label">Title ID</label><input type="text" class="form-input n-title-id" value="{{ $note['title_id'] ?? '' }}"></div>
+                                <div class="form-group" style="grid-column: span 2;"><label class="form-label">Excerpt EN</label><textarea class="form-input n-excerpt-en" rows="2">{{ $note['excerpt_en'] ?? '' }}</textarea></div>
+                                <div class="form-group" style="grid-column: span 2;"><label class="form-label">Excerpt ID</label><textarea class="form-input n-excerpt-id" rows="2">{{ $note['excerpt_id'] ?? '' }}</textarea></div>
+                                <div class="form-group" style="grid-column: span 2;"><label class="form-label">Content EN (Markdown ## / ### / -)</label><textarea class="form-input n-content-en mono" rows="4" style="font-size: 12px;">{{ $note['content_en'] ?? '' }}</textarea></div>
+                                <div class="form-group" style="grid-column: span 2;"><label class="form-label">Content ID (Markdown ## / ### / -)</label><textarea class="form-input n-content-id mono" rows="4" style="font-size: 12px;">{{ $note['content_id'] ?? '' }}</textarea></div>
+                                <div class="d-flex justify-between align-center" style="grid-column: span 2;">
+                                    <label class="mono text-xs" style="display: flex; align-items: center; gap: 6px; cursor: pointer;"><input type="checkbox" class="n-published" {{ ($note['published'] ?? true) ? 'checked' : '' }}> Published</label>
+                                    <button type="button" class="btn btn-outline text-xs" style="border-color: #ef4444; color: #ef4444;" onclick="this.closest('.note-item').remove()">Remove Note</button>
+                                </div>
+                            </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEC 10: TESTIMONIALS & PUBLIC MODERATION -->
+                <div class="card editor-section" id="sec-testimonials" style="display: none;">
+                    <div class="card-header">
+                        <div class="d-flex align-center">
+                            <span class="badge mono text-xs">SEC 10</span>
+                            <h2 style="font-size: 13px; font-weight: 600;">Testimonials &amp; Moderation Queue (#testimonials)</h2>
+                        </div>
+                        <button type="button" class="btn btn-outline mono text-xs" style="padding: 4px 10px;" onclick="addTestimonialRow()">+ ADD TESTIMONIAL</button>
+                    </div>
+                    <div class="card-body">
+                        @if(isset($submittedTestimonials) && count($submittedTestimonials) > 0)
+                        <div style="margin-bottom: 20px; background: #0d0d0d; border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 10px; padding: 14px;">
+                            <div class="mono text-xs" style="color: #f59e0b; margin-bottom: 10px;">PUBLIC SUBMISSIONS ({{ count($submittedTestimonials) }}) — ACC / TOLAK AGAR TAMPIL DI WEB</div>
+                            @foreach($submittedTestimonials as $sub)
+                            <div id="sub-testi-{{ $sub->id }}" style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 8px;">
+                                <div class="d-flex justify-between align-center" style="flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
+                                    <div>
+                                        <strong style="color: #fff; font-size: 13px;">{{ $sub->name }}</strong>
+                                        <span class="mono text-xs text-muted"> • {{ $sub->role ?: 'Client' }} ({{ $sub->project ?: 'Project' }}) • {{ str_repeat('★', (int) $sub->rating) }}</span>
+                                    </div>
+                                    <span id="sub-testi-badge-{{ $sub->id }}" class="badge mono text-xs" style="background: {{ $sub->status === 'approved' ? 'rgba(16,185,129,0.2)' : ($sub->status === 'rejected' ? 'rgba(239,68,68,0.2)' : 'rgba(245,158,11,0.2)') }}; color: {{ $sub->status === 'approved' ? '#34d399' : ($sub->status === 'rejected' ? '#ef4444' : '#f59e0b') }};">{{ strtoupper($sub->status) }}</span>
+                                </div>
+                                <p style="font-size: 13px; color: #d4d4d8; margin: 0 0 10px 0;">"{{ $sub->quote }}"</p>
+                                <div class="d-flex gap-2" style="flex-wrap: wrap;">
+                                    <button type="button" onclick="moderateTestimonial({{ $sub->id }}, 'approved')" class="btn btn-outline mono text-xs" style="padding: 4px 10px; border-color: #34d399; color: #34d399;">ACC / APPROVE</button>
+                                    <button type="button" onclick="moderateTestimonial({{ $sub->id }}, 'rejected')" class="btn btn-outline mono text-xs" style="padding: 4px 10px; border-color: #f59e0b; color: #f59e0b;">REJECT</button>
+                                    <button type="button" onclick="deleteSubmittedTestimonial({{ $sub->id }})" class="btn btn-outline mono text-xs" style="padding: 4px 10px; border-color: #ef4444; color: #ef4444;">DELETE</button>
+                                </div>
+                            </div>
+                            @endforeach
+                        </div>
+                        @endif
+                        <div id="testimonials-editor-container">
+                            @foreach(($data['testimonials'] ?? []) as $t)
+                            <div class="testimonial-item grid-2" style="background: var(--bg-input); padding: 16px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 10px;">
+                                <div class="form-group"><label class="form-label">Name</label><input type="text" class="form-input t-name" value="{{ $t['name'] ?? '' }}"></div>
+                                <div class="form-group"><label class="form-label">Project</label><input type="text" class="form-input t-project" value="{{ $t['project'] ?? '' }}"></div>
+                                <div class="form-group"><label class="form-label">Role EN</label><input type="text" class="form-input t-role-en" value="{{ $t['role_en'] ?? '' }}"></div>
+                                <div class="form-group"><label class="form-label">Role ID</label><input type="text" class="form-input t-role-id" value="{{ $t['role_id'] ?? '' }}"></div>
+                                <div class="form-group"><label class="form-label">Rating (1–5)</label><input type="number" min="1" max="5" class="form-input t-rating" value="{{ $t['rating'] ?? 5 }}"></div>
+                                <div class="form-group" style="display: flex; align-items: flex-end;"><button type="button" class="btn btn-outline text-xs" style="border-color: #ef4444; color: #ef4444; width: 100%;" onclick="this.closest('.testimonial-item').remove()">Remove</button></div>
+                                <div class="form-group" style="grid-column: span 2;"><label class="form-label">Quote EN</label><textarea class="form-input t-quote-en" rows="2">{{ $t['quote_en'] ?? '' }}</textarea></div>
+                                <div class="form-group" style="grid-column: span 2;"><label class="form-label">Quote ID</label><textarea class="form-input t-quote-id" rows="2">{{ $t['quote_id'] ?? '' }}</textarea></div>
+                            </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEC 11: CERTIFICATES & AWARDS -->
+                <div class="card editor-section" id="sec-credentials" style="display: none;">
+                    <div class="card-header">
+                        <div class="d-flex align-center">
+                            <span class="badge mono text-xs">SEC 11</span>
+                            <h2 style="font-size: 13px; font-weight: 600;">Certificates &amp; Awards Vault (/certificates)</h2>
+                        </div>
+                        <button type="button" class="btn btn-outline mono text-xs" style="padding: 4px 10px;" onclick="addCredentialRow()">+ ADD CREDENTIAL</button>
+                    </div>
+                    <div class="card-body">
+                        <div id="credentials-editor-container">
+                            @foreach(($data['credentials'] ?? []) as $c)
+                            <div class="credential-item grid-2" style="background: var(--bg-input); padding: 16px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 10px;">
+                                <div class="form-group">
+                                    <label class="form-label">Type</label>
+                                    <select class="form-input c-type">
+                                        <option value="CERTIFICATION" {{ strtoupper($c['type'] ?? '') === 'CERTIFICATION' ? 'selected' : '' }}>CERTIFICATION</option>
+                                        <option value="AWARD" {{ strtoupper($c['type'] ?? '') === 'AWARD' ? 'selected' : '' }}>AWARD</option>
+                                    </select>
+                                </div>
+                                <div class="form-group"><label class="form-label">Year</label><input type="text" class="form-input c-year" value="{{ $c['year'] ?? '' }}"></div>
+                                <div class="form-group"><label class="form-label">Issuer</label><input type="text" class="form-input c-issuer" value="{{ $c['issuer'] ?? '' }}"></div>
+                                <div class="form-group"><label class="form-label">Credential ID</label><input type="text" class="form-input c-id" value="{{ $c['credential_id'] ?? '' }}"></div>
+                                <div class="form-group"><label class="form-label">Title EN</label><input type="text" class="form-input c-title-en" value="{{ $c['title_en'] ?? '' }}"></div>
+                                <div class="form-group"><label class="form-label">Title ID</label><input type="text" class="form-input c-title-id" value="{{ $c['title_id'] ?? '' }}"></div>
+                                <div class="form-group" style="grid-column: span 2;"><label class="form-label">Verify URL (Optional)</label><input type="url" class="form-input c-verify" value="{{ $c['verify_url'] ?? '' }}"></div>
+                                <div class="form-group" style="grid-column: span 2;"><label class="form-label">Summary EN</label><textarea class="form-input c-summary-en" rows="2">{{ $c['summary_en'] ?? '' }}</textarea></div>
+                                <div class="form-group" style="grid-column: span 2;"><label class="form-label">Summary ID</label><textarea class="form-input c-summary-id" rows="2">{{ $c['summary_id'] ?? '' }}</textarea></div>
+                                <button type="button" class="btn btn-outline text-xs" style="grid-column: span 2; border-color: #ef4444; color: #ef4444;" onclick="this.closest('.credential-item').remove()">Remove Credential</button>
+                            </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEC 12: NOW & CHANGELOG -->
+                @php $nowData = $data['now'] ?? []; @endphp
+                <div class="card editor-section" id="sec-now" style="display: none;">
+                    <div class="card-header">
+                        <div class="d-flex align-center">
+                            <span class="badge mono text-xs">SEC 12</span>
+                            <h2 style="font-size: 13px; font-weight: 600;">Now &amp; Changelog (/now)</h2>
+                        </div>
+                        <button type="button" class="btn btn-outline mono text-xs" style="padding: 4px 10px;" onclick="addChangelogRow()">+ ADD CHANGELOG</button>
+                    </div>
+                    <div class="card-body" id="now-editor">
+                        <div class="grid-2" style="margin-bottom: 12px;">
+                            <div class="form-group"><label class="form-label">Updated Date</label><input type="text" id="now-updated-at" class="form-input" value="{{ $nowData['updated_at'] ?? date('Y-m-d') }}"></div>
+                            <div class="form-group"><label class="form-label">Location</label><input type="text" id="now-location" class="form-input" value="{{ $nowData['location'] ?? 'Banjarmasin, Indonesia' }}"></div>
+                            <div class="form-group" style="grid-column: span 2;"><label class="form-label">Current Focus EN (1 item per line)</label><textarea id="now-focus-en" class="form-input" rows="3">{{ implode("\n", $nowData['focus_en'] ?? []) }}</textarea></div>
+                            <div class="form-group" style="grid-column: span 2;"><label class="form-label">Current Focus ID (1 item per line)</label><textarea id="now-focus-id" class="form-input" rows="3">{{ implode("\n", $nowData['focus_id'] ?? []) }}</textarea></div>
+                        </div>
+                        <div id="now-changelog-container">
+                            @foreach(($nowData['changelog'] ?? []) as $chg)
+                            <div class="changelog-item grid-2" style="background: var(--bg-input); padding: 12px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 8px;">
+                                <div class="form-group"><label class="form-label">Date</label><input type="text" class="form-input chg-date" value="{{ $chg['date'] ?? '' }}"></div>
+                                <div class="form-group"><label class="form-label">Title</label><input type="text" class="form-input chg-title" value="{{ $chg['title'] ?? '' }}"></div>
+                                <button type="button" class="btn btn-outline text-xs" style="grid-column: span 2; border-color: #ef4444; color: #ef4444;" onclick="this.parentElement.remove()">Remove Entry</button>
+                            </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+
+                <!-- INBOX SECTION -->
+                <div class="card editor-section" id="sec-inbox" style="display: none;">
+                    <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
+                        <div class="d-flex align-center">
+                            <span class="badge mono text-xs" style="background: #3b82f6; color: white; border: none;">PIPELINE</span>
+                            <h2 style="font-size: 13px; font-weight: 600;">Inbox &amp; Inquiries</h2>
+                        </div>
+                        <div class="d-flex gap-2" style="flex-wrap: wrap; align-items: center;">
+                            <button type="button" class="btn btn-white mono text-xs inq-filter-btn" data-status="all" onclick="filterInquiries('all', this)" style="padding: 4px 10px;">ALL ({{ count($inquiries ?? []) }})</button>
+                            <button type="button" class="btn btn-outline mono text-xs inq-filter-btn" data-status="new" onclick="filterInquiries('new', this)" style="padding: 4px 10px;">NEW</button>
+                            <button type="button" class="btn btn-outline mono text-xs inq-filter-btn" data-status="contacted" onclick="filterInquiries('contacted', this)" style="padding: 4px 10px;">CONTACTED</button>
+                            <button type="button" class="btn btn-outline mono text-xs inq-filter-btn" data-status="in_progress" onclick="filterInquiries('in_progress', this)" style="padding: 4px 10px;">IN PROGRESS</button>
+                            <button type="button" class="btn btn-outline mono text-xs inq-filter-btn" data-status="archived" onclick="filterInquiries('archived', this)" style="padding: 4px 10px;">ARCHIVED</button>
+                        </div>
                     </div>
                     <div class="card-body" style="padding: 0;">
                         @if(isset($inquiries) && count($inquiries) > 0)
                             <div style="display: flex; flex-direction: column;">
                                 @foreach($inquiries as $msg)
-                                <div id="msg-{{ $msg->id }}" style="padding: 24px; border-bottom: 1px solid var(--border); background: {{ $msg->is_read ? 'transparent' : 'rgba(59, 130, 246, 0.05)' }}; transition: background 0.3s;">
-                                    <div class="d-flex justify-between" style="margin-bottom: 16px;">
+                                @php $msgStatus = $msg->status ?? ($msg->is_read ? 'contacted' : 'new'); @endphp
+                                <div id="msg-{{ $msg->id }}" class="inquiry-row" data-status="{{ $msgStatus }}" style="padding: 24px; border-bottom: 1px solid var(--border); background: {{ $msg->is_read ? 'transparent' : 'rgba(59, 130, 246, 0.05)' }}; transition: background 0.3s;">
+                                    <div class="d-flex justify-between" style="margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
                                         <div>
                                             <div style="font-size: 16px; font-weight: 700; color: white;">{{ $msg->name }}</div>
                                             <div class="mono text-xs" style="color: #a1a1aa; margin-top: 4px;">
                                                 <a href="mailto:{{ $msg->email }}" style="color: #3b82f6; text-decoration: none;">{{ $msg->email }}</a> • {{ $msg->created_at->diffForHumans() }}
                                             </div>
                                         </div>
-                                        <div>
+                                        <div class="d-flex gap-2" style="align-items: center;">
+                                            <span id="status-badge-{{ $msg->id }}" class="badge mono text-xs" style="background: rgba(16,185,129,0.15); color: #34d399; border-color: rgba(16,185,129,0.35);">{{ strtoupper(str_replace('_', ' ', $msgStatus)) }}</span>
                                             <span class="badge mono text-xs" style="background: #222; border-color: #333;">{{ $msg->category ?? 'General' }}</span>
                                         </div>
                                     </div>
                                     <div style="font-size: 14px; line-height: 1.6; color: #d4d4d8; background: #111; padding: 16px; border-radius: 8px; border: 1px solid #222; margin-bottom: 16px;">
                                         {!! nl2br(e($msg->message)) !!}
                                     </div>
-                                    <div class="d-flex gap-2">
+                                    <div class="d-flex gap-2" style="flex-wrap: wrap; align-items: center;">
+                                        <select onchange="updateInquiryStatus({{ $msg->id }}, this.value)" class="form-input mono text-xs" style="width: auto; padding: 6px 10px;">
+                                            <option value="new" {{ $msgStatus === 'new' ? 'selected' : '' }}>Status: NEW</option>
+                                            <option value="contacted" {{ $msgStatus === 'contacted' ? 'selected' : '' }}>Status: CONTACTED</option>
+                                            <option value="in_progress" {{ $msgStatus === 'in_progress' ? 'selected' : '' }}>Status: IN PROGRESS</option>
+                                            <option value="archived" {{ $msgStatus === 'archived' ? 'selected' : '' }}>Status: ARCHIVED</option>
+                                        </select>
                                         @if(!$msg->is_read)
                                         <button class="btn btn-white text-xs mono" onclick="markAsRead({{ $msg->id }})" id="btn-read-{{ $msg->id }}" style="padding: 6px 12px;">MARK AS READ</button>
                                         @endif
@@ -499,6 +729,58 @@
                                 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" style="margin: 0 auto 16px auto; opacity: 0.5;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
                                 <div style="font-weight: 500;">No inquiries found.</div>
                                 <div class="text-xs mt-1">Incoming messages from the landing page will appear here.</div>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- AI CHAT LOGS SECTION -->
+                <div class="card editor-section" id="sec-chat-logs" style="display: none;">
+                    <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
+                        <div class="d-flex align-center">
+                            <span class="badge mono text-xs" style="background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35);">AI BOT</span>
+                            <h2 style="font-size: 13px; font-weight: 600;">AI Chat Logs ({{ count($chatLogs ?? []) }})</h2>
+                        </div>
+                        <div class="d-flex gap-2" style="flex-wrap: wrap; align-items: center;">
+                            <input type="search" id="chat-log-search" placeholder="Search chat..." oninput="filterChatLogs()" class="form-input mono text-xs" style="width: 150px; padding: 5px 10px;">
+                            <button type="button" class="btn btn-white mono text-xs chat-src-btn" data-src="all" onclick="setChatLogSource('all', this)" style="padding: 4px 10px;">ALL</button>
+                            <button type="button" class="btn btn-outline mono text-xs chat-src-btn" data-src="gemini" onclick="setChatLogSource('gemini', this)" style="padding: 4px 10px;">GEMINI</button>
+                            <button type="button" class="btn btn-outline mono text-xs chat-src-btn" data-src="local" onclick="setChatLogSource('local', this)" style="padding: 4px 10px;">LOCAL</button>
+                            <a href="{{ route('chatlogs.export') }}" class="btn btn-outline mono text-xs" style="padding: 4px 10px; text-decoration: none;">EXPORT CSV</a>
+                            <button type="button" onclick="clearChatLogs()" class="btn btn-outline mono text-xs" style="padding: 4px 10px; border-color: #ef4444; color: #ef4444;">CLEAR ALL</button>
+                        </div>
+                    </div>
+                    <div class="card-body" style="padding: 0;" id="chat-logs-container">
+                        @if(isset($chatLogs) && count($chatLogs) > 0)
+                            <div style="display: flex; flex-direction: column;">
+                                @foreach($chatLogs as $log)
+                                <div id="chatlog-{{ $log->id }}" class="chat-log-row" data-source="{{ $log->source }}" data-search="{{ strtolower($log->user_message.' '.$log->bot_reply.' '.$log->lang) }}" style="padding: 20px 24px; border-bottom: 1px solid var(--border);">
+                                    <div class="d-flex justify-between" style="margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+                                        <div class="mono text-xs text-muted">
+                                            VISITOR #{{ $log->visitor_hash ?? 'anon' }} • {{ $log->created_at?->diffForHumans() }}
+                                        </div>
+                                        <div class="d-flex gap-2" style="align-items: center;">
+                                            <span class="badge mono text-xs" style="background: {{ $log->source === 'gemini' ? 'rgba(16,185,129,0.16)' : '#222' }}; color: {{ $log->source === 'gemini' ? '#34d399' : '#a1a1aa' }};">{{ strtoupper($log->source) }}</span>
+                                            <span class="badge mono text-xs" style="background: #222; border-color: #333;">{{ strtoupper($log->lang) }}</span>
+                                            @if($log->response_ms)
+                                            <span class="mono text-xs text-muted">{{ $log->response_ms }}ms</span>
+                                            @endif
+                                            <button type="button" onclick="deleteChatLog({{ $log->id }})" class="btn btn-outline mono text-xs" style="padding: 2px 8px; border-color: #ef4444; color: #ef4444;">DELETE</button>
+                                        </div>
+                                    </div>
+                                    <div style="font-size: 13px; color: #fff; background: #161616; padding: 10px 14px; border-radius: 8px; border: 1px solid #262626; margin-bottom: 8px;">
+                                        <span class="mono text-xs" style="color: #34d399;">USER:</span> {{ $log->user_message }}
+                                    </div>
+                                    <div style="font-size: 13px; line-height: 1.55; color: #d4d4d8; background: #101010; padding: 10px 14px; border-radius: 8px; border: 1px solid #202020;">
+                                        <span class="mono text-xs text-muted">BOT:</span> {!! nl2br(e($log->bot_reply)) !!}
+                                    </div>
+                                </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <div style="padding: 48px; text-align: center; color: #71717a;">
+                                <div style="font-weight: 500;">No AI chat logs recorded yet.</div>
+                                <div class="text-xs mt-1">Visitor conversations with the portfolio AI assistant will appear here.</div>
                             </div>
                         @endif
                     </div>
@@ -716,6 +998,18 @@
         if (document.getElementById('input-github')) {
             payload.contact_github = document.getElementById('input-github').value;
         }
+        if (document.getElementById('input-contact-location')) {
+            payload.contact_location = document.getElementById('input-contact-location').value;
+        }
+        if (document.getElementById('input-contact-phone')) {
+            payload.contact_phone = document.getElementById('input-contact-phone').value;
+        }
+        if (document.getElementById('input-contact-linkedin')) {
+            payload.contact_linkedin = document.getElementById('input-contact-linkedin').value;
+        }
+        if (document.getElementById('input-contact-instagram')) {
+            payload.contact_instagram = document.getElementById('input-contact-instagram').value;
+        }
         if (document.getElementById('input-telegram-token')) {
             payload.telegram_bot_token = document.getElementById('input-telegram-token').value;
         }
@@ -732,6 +1026,53 @@
             payload.evolution_title_en = document.getElementById('input-evolution-title').value;
             payload.evolution_desc_en = document.getElementById('input-evolution-desc').value;
         }
+
+        payload.notes_json = JSON.stringify(Array.from(document.querySelectorAll('.note-item')).map(el => ({
+            slug: el.querySelector('.n-slug').value.trim(),
+            tag: el.querySelector('.n-tag').value.trim(),
+            published_at: el.querySelector('.n-date').value.trim(),
+            read_time: el.querySelector('.n-read').value.trim(),
+            title_en: el.querySelector('.n-title-en').value,
+            title_id: el.querySelector('.n-title-id').value,
+            excerpt_en: el.querySelector('.n-excerpt-en').value,
+            excerpt_id: el.querySelector('.n-excerpt-id').value,
+            content_en: el.querySelector('.n-content-en').value,
+            content_id: el.querySelector('.n-content-id').value,
+            published: el.querySelector('.n-published').checked,
+        })));
+
+        payload.testimonials_json = JSON.stringify(Array.from(document.querySelectorAll('.testimonial-item')).map(el => ({
+            name: el.querySelector('.t-name').value,
+            project: el.querySelector('.t-project').value,
+            role_en: el.querySelector('.t-role-en').value,
+            role_id: el.querySelector('.t-role-id').value,
+            rating: Number(el.querySelector('.t-rating').value || 5),
+            quote_en: el.querySelector('.t-quote-en').value,
+            quote_id: el.querySelector('.t-quote-id').value,
+        })));
+
+        payload.credentials_json = JSON.stringify(Array.from(document.querySelectorAll('.credential-item')).map(el => ({
+            type: el.querySelector('.c-type').value,
+            year: el.querySelector('.c-year').value,
+            issuer: el.querySelector('.c-issuer').value,
+            credential_id: el.querySelector('.c-id').value,
+            title_en: el.querySelector('.c-title-en').value,
+            title_id: el.querySelector('.c-title-id').value,
+            verify_url: el.querySelector('.c-verify').value,
+            summary_en: el.querySelector('.c-summary-en').value,
+            summary_id: el.querySelector('.c-summary-id').value,
+        })));
+
+        payload.now_json = JSON.stringify({
+            updated_at: document.getElementById('now-updated-at')?.value || '',
+            location: document.getElementById('now-location')?.value || '',
+            focus_en: (document.getElementById('now-focus-en')?.value || '').split('\n').map(s => s.trim()).filter(Boolean),
+            focus_id: (document.getElementById('now-focus-id')?.value || '').split('\n').map(s => s.trim()).filter(Boolean),
+            changelog: Array.from(document.querySelectorAll('.changelog-item')).map(el => ({
+                date: el.querySelector('.chg-date').value,
+                title: el.querySelector('.chg-title').value,
+            })),
+        });
         
         // Stats
         @foreach(($data['stats'] ?? []) as $i => $stat)
@@ -1026,6 +1367,274 @@
         })
         .finally(() => {
             event.target.value = '';
+        });
+    }
+
+    // Inquiry Status Pipeline & Filter
+    function updateInquiryStatus(id, status) {
+        fetch(`/dashboard/inquiries/${id}/status`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify({ status })
+        }).then(r => r.json()).then(res => {
+            if (res.success) {
+                const row = document.getElementById('msg-' + id);
+                const badge = document.getElementById('status-badge-' + id);
+                if (row) {
+                    row.dataset.status = res.status;
+                    if (res.is_read) row.style.background = 'transparent';
+                }
+                if (badge) badge.textContent = res.status.replace('_', ' ').toUpperCase();
+                const btn = document.getElementById('btn-read-' + id);
+                if (btn && res.is_read) btn.remove();
+            }
+        });
+    }
+
+    function filterInquiries(status, btn) {
+        document.querySelectorAll('.inq-filter-btn').forEach(b => {
+            b.classList.remove('btn-white');
+            b.classList.add('btn-outline');
+        });
+        if (btn) {
+            btn.classList.remove('btn-outline');
+            btn.classList.add('btn-white');
+        }
+        document.querySelectorAll('.inquiry-row').forEach(row => {
+            row.style.display = (status === 'all' || row.dataset.status === status) ? 'block' : 'none';
+        });
+    }
+
+    function moderateTestimonial(id, status) {
+        fetch(`/dashboard/testimonials/${id}/status`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify({ status })
+        }).then(r => r.json()).then(res => {
+            if (res.success) {
+                const badge = document.getElementById('sub-testi-badge-' + id);
+                if (badge) {
+                    badge.textContent = res.status.toUpperCase();
+                    badge.style.color = res.status === 'approved' ? '#34d399' : '#ef4444';
+                }
+            }
+        });
+    }
+
+    function deleteSubmittedTestimonial(id) {
+        if (!confirm('Delete this submitted review permanently?')) return;
+        fetch(`/dashboard/testimonials/${id}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        }).then(r => r.json()).then(res => {
+            if (res.success) document.getElementById('sub-testi-' + id)?.remove();
+        });
+    }
+
+    function clearPortfolioCache() {
+        const statusEl = document.getElementById('backup-status');
+        if (statusEl) statusEl.textContent = 'CLEARING...';
+        fetch('/dashboard/cache/clear', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        }).then(r => r.json()).then(res => {
+            if (statusEl) statusEl.textContent = res.success ? 'CACHE CLEARED!' : 'FAILED';
+            setTimeout(() => { if (statusEl) statusEl.textContent = ''; }, 2500);
+        });
+    }
+
+    function testTelegramNotif() {
+        const statusEl = document.getElementById('telegram-test-status');
+        const token = document.getElementById('input-telegram-token')?.value || '';
+        const chatId = document.getElementById('input-telegram-chat-id')?.value || '';
+        if (statusEl) statusEl.textContent = 'SENDING TEST...';
+        fetch('/dashboard/test-telegram', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify({ token, chat_id: chatId })
+        }).then(r => r.json()).then(res => {
+            if (statusEl) {
+                statusEl.style.color = res.success ? '#34d399' : '#ef4444';
+                statusEl.textContent = res.message || (res.success ? 'Sent!' : 'Failed');
+            }
+        }).catch(() => {
+            if (statusEl) statusEl.textContent = 'Network error';
+        });
+    }
+
+    function addNoteRow() {
+        const c = document.getElementById('notes-editor-container');
+        if (!c) return;
+        const div = document.createElement('div');
+        div.className = 'note-item grid-2';
+        div.style = 'background: var(--bg-input); padding: 16px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 10px;';
+        div.innerHTML = `<div class="form-group"><label class="form-label">Slug (URL)</label><input type="text" class="form-input n-slug" value="new-engineering-note"></div>
+            <div class="form-group"><label class="form-label">Tag</label><input type="text" class="form-input n-tag" value="ENGINEERING"></div>
+            <div class="form-group"><label class="form-label">Published Date</label><input type="text" class="form-input n-date" value="${new Date().toISOString().slice(0,10)}"></div>
+            <div class="form-group"><label class="form-label">Read Time</label><input type="text" class="form-input n-read" value="4 MIN READ"></div>
+            <div class="form-group"><label class="form-label">Title EN</label><input type="text" class="form-input n-title-en" value="New Note Title"></div>
+            <div class="form-group"><label class="form-label">Title ID</label><input type="text" class="form-input n-title-id" value="Judul Catatan Baru"></div>
+            <div class="form-group" style="grid-column: span 2;"><label class="form-label">Excerpt EN</label><textarea class="form-input n-excerpt-en" rows="2"></textarea></div>
+            <div class="form-group" style="grid-column: span 2;"><label class="form-label">Excerpt ID</label><textarea class="form-input n-excerpt-id" rows="2"></textarea></div>
+            <div class="form-group" style="grid-column: span 2;"><label class="form-label">Content EN</label><textarea class="form-input n-content-en mono" rows="4" style="font-size: 12px;"></textarea></div>
+            <div class="form-group" style="grid-column: span 2;"><label class="form-label">Content ID</label><textarea class="form-input n-content-id mono" rows="4" style="font-size: 12px;"></textarea></div>
+            <div class="d-flex justify-between align-center" style="grid-column: span 2;">
+                <label class="mono text-xs" style="display: flex; align-items: center; gap: 6px; cursor: pointer;"><input type="checkbox" class="n-published" checked> Published</label>
+                <button type="button" class="btn btn-outline text-xs" style="border-color: #ef4444; color: #ef4444;" onclick="this.closest('.note-item').remove()">Remove Note</button>
+            </div>`;
+        c.appendChild(div);
+    }
+
+    function addTestimonialRow() {
+        const c = document.getElementById('testimonials-editor-container');
+        if (!c) return;
+        const div = document.createElement('div');
+        div.className = 'testimonial-item grid-2';
+        div.style = 'background: var(--bg-input); padding: 16px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 10px;';
+        div.innerHTML = `<div class="form-group"><label class="form-label">Name</label><input type="text" class="form-input t-name" value="Client Name"></div>
+            <div class="form-group"><label class="form-label">Project</label><input type="text" class="form-input t-project" value="Project Name"></div>
+            <div class="form-group"><label class="form-label">Role EN</label><input type="text" class="form-input t-role-en" value="Role // Company"></div>
+            <div class="form-group"><label class="form-label">Role ID</label><input type="text" class="form-input t-role-id" value="Peran // Perusahaan"></div>
+            <div class="form-group"><label class="form-label">Rating (1–5)</label><input type="number" min="1" max="5" class="form-input t-rating" value="5"></div>
+            <div class="form-group" style="display: flex; align-items: flex-end;"><button type="button" class="btn btn-outline text-xs" style="border-color: #ef4444; color: #ef4444; width: 100%;" onclick="this.closest('.testimonial-item').remove()">Remove</button></div>
+            <div class="form-group" style="grid-column: span 2;"><label class="form-label">Quote EN</label><textarea class="form-input t-quote-en" rows="2"></textarea></div>
+            <div class="form-group" style="grid-column: span 2;"><label class="form-label">Quote ID</label><textarea class="form-input t-quote-id" rows="2"></textarea></div>`;
+        c.appendChild(div);
+    }
+
+    function addCredentialRow() {
+        const c = document.getElementById('credentials-editor-container');
+        if (!c) return;
+        const div = document.createElement('div');
+        div.className = 'credential-item grid-2';
+        div.style = 'background: var(--bg-input); padding: 16px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 10px;';
+        div.innerHTML = `<div class="form-group"><label class="form-label">Type</label><select class="form-input c-type"><option value="CERTIFICATION">CERTIFICATION</option><option value="AWARD">AWARD</option></select></div>
+            <div class="form-group"><label class="form-label">Year</label><input type="text" class="form-input c-year" value="2026"></div>
+            <div class="form-group"><label class="form-label">Issuer</label><input type="text" class="form-input c-issuer" value="BNSP / Organizer"></div>
+            <div class="form-group"><label class="form-label">Credential ID</label><input type="text" class="form-input c-id" value=""></div>
+            <div class="form-group"><label class="form-label">Title EN</label><input type="text" class="form-input c-title-en" value="New Credential"></div>
+            <div class="form-group"><label class="form-label">Title ID</label><input type="text" class="form-input c-title-id" value="Sertifikat Baru"></div>
+            <div class="form-group" style="grid-column: span 2;"><label class="form-label">Verify URL (Optional)</label><input type="url" class="form-input c-verify" value=""></div>
+            <div class="form-group" style="grid-column: span 2;"><label class="form-label">Summary EN</label><textarea class="form-input c-summary-en" rows="2"></textarea></div>
+            <div class="form-group" style="grid-column: span 2;"><label class="form-label">Summary ID</label><textarea class="form-input c-summary-id" rows="2"></textarea></div>
+            <button type="button" class="btn btn-outline text-xs" style="grid-column: span 2; border-color: #ef4444; color: #ef4444;" onclick="this.closest('.credential-item').remove()">Remove Credential</button>`;
+        c.appendChild(div);
+    }
+
+    function addChangelogRow() {
+        const c = document.getElementById('now-changelog-container');
+        if (!c) return;
+        const div = document.createElement('div');
+        div.className = 'changelog-item grid-2';
+        div.style = 'background: var(--bg-input); padding: 12px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 8px;';
+        div.innerHTML = `<div class="form-group"><label class="form-label">Date</label><input type="text" class="form-input chg-date" value="${new Date().toISOString().slice(0,10)}"></div>
+            <div class="form-group"><label class="form-label">Title</label><input type="text" class="form-input chg-title" value="New update"></div>
+            <button type="button" class="btn btn-outline text-xs" style="grid-column: span 2; border-color: #ef4444; color: #ef4444;" onclick="this.parentElement.remove()">Remove Entry</button>`;
+        c.appendChild(div);
+    }
+
+    function resetAnalyticsCounters() {
+        if (!confirm('Reset all view and AI chat analytics counters to 0?')) return;
+        fetch('/dashboard/analytics/reset', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        }).then(r => r.json()).then(res => {
+            if (res.success) window.location.reload();
+        });
+    }
+
+    function importCmsBackup(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        const formData = new FormData();
+        formData.append('backup', file);
+        const statusEl = document.getElementById('backup-status');
+        if (statusEl) statusEl.textContent = 'IMPORTING...';
+        fetch('/dashboard/import-json', {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content') },
+            body: formData
+        }).then(r => r.json()).then(res => {
+            if (res.success) {
+                if (statusEl) statusEl.textContent = 'RESTORED! RELOADING...';
+                setTimeout(() => window.location.reload(), 900);
+            } else if (statusEl) {
+                statusEl.textContent = res.message || 'FAILED';
+            }
+        }).catch(() => {
+            if (statusEl) statusEl.textContent = 'ERROR';
+        }).finally(() => {
+            event.target.value = '';
+        });
+    }
+
+    // AI Chat Logs Management
+    let activeChatSource = 'all';
+    function setChatLogSource(src, btn) {
+        activeChatSource = src;
+        document.querySelectorAll('.chat-src-btn').forEach(b => {
+            b.classList.remove('btn-white');
+            b.classList.add('btn-outline');
+        });
+        if (btn) {
+            btn.classList.remove('btn-outline');
+            btn.classList.add('btn-white');
+        }
+        filterChatLogs();
+    }
+
+    function filterChatLogs() {
+        const q = (document.getElementById('chat-log-search')?.value || '').trim().toLowerCase();
+        document.querySelectorAll('.chat-log-row').forEach(row => {
+            const matchSource = activeChatSource === 'all' || row.dataset.source === activeChatSource;
+            const matchQuery = q === '' || (row.dataset.search || '').includes(q);
+            row.style.display = (matchSource && matchQuery) ? 'block' : 'none';
+        });
+    }
+
+    function deleteChatLog(id) {
+        fetch(`/dashboard/chat-logs/${id}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        }).then(r => r.json()).then(res => {
+            if (res.success) document.getElementById('chatlog-' + id)?.remove();
+        });
+    }
+
+    function clearChatLogs() {
+        if (!confirm('Clear all AI chat logs permanently?')) return;
+        fetch('/dashboard/chat-logs', {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        }).then(r => r.json()).then(res => {
+            if (res.success) {
+                const container = document.getElementById('chat-logs-container');
+                if (container) container.innerHTML = '<div style="padding: 48px; text-align: center; color: #71717a;">All chat logs cleared.</div>';
+            }
         });
     }
 

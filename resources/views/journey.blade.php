@@ -66,6 +66,7 @@
     <div class="fixed inset-0 z-0 pointer-events-none dark:bg-[#080808]/80 bg-zinc-50/75"></div>
     @include('partials.ambient-light')
     @include('partials.navbar', ['activePage' => 'journey', 'data' => $data])
+    @include('partials.command-palette', ['data' => $data])
 
     <div class="relative z-10 w-full max-w-[1800px] px-5 md:px-8 xl:px-12 mx-auto pt-4 pb-8">
 

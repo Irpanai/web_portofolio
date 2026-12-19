@@ -3,6 +3,10 @@
     $isHome = $page === 'home';
     $isJourney = $page === 'journey';
     $isProject = $page === 'project';
+    $isNotes = $page === 'notes';
+    $isCertificates = $page === 'certificates';
+    $isBook = $page === 'book';
+    $isNow = $page === 'now';
     $prefix = $isHome ? '' : '/';
     $activeClass = 'dark:text-white text-black font-medium dark:bg-[#2a2a2a] bg-zinc-100 px-4 xl:px-5 py-2 rounded-full whitespace-nowrap';
     $inactiveClass = 'dark:text-zinc-400 text-zinc-500 hover:text-black dark:hover:text-white dark:hover:bg-[#1a1a1a] hover:bg-zinc-50 transition-colors px-4 xl:px-5 py-2 rounded-full whitespace-nowrap';
@@ -21,6 +25,7 @@
                 </a>
 
                 <div class="flex items-center gap-2 lg:hidden">
+                    <button type="button" onclick="openCommandPalette()" aria-label="Open command palette" class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 dark:text-zinc-400 text-zinc-500 dark:hover:text-white hover:text-black px-2.5 h-8 rounded-full flex items-center justify-center font-mono text-[10px] transition-colors shadow-sm cursor-pointer">⌘K</button>
                     <button onclick="toggleTheme()" aria-label="Toggle theme" class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 dark:text-zinc-400 text-zinc-500 dark:hover:text-white hover:text-black w-8 h-8 rounded-full flex items-center justify-center transition-colors shadow-sm cursor-pointer">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
                     </button>
@@ -57,6 +62,9 @@
 
             <!-- Right: Actions (Desktop) -->
             <div class="hidden lg:flex items-center gap-3">
+                <button type="button" onclick="openCommandPalette()" aria-label="Open command palette" class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 dark:hover:bg-[#1a1a1a] hover:bg-zinc-50 dark:text-zinc-400 text-zinc-600 px-3 py-1.5 rounded-full text-[11px] font-mono flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer">
+                    <span>⌘K</span>
+                </button>
                 <div class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 rounded-full p-1 flex text-xs font-mono cursor-pointer shadow-sm" onclick="toggleLang()">
                     <span id="lang-en-btn" class="dark:bg-white bg-black dark:text-black text-white px-3 py-1.5 rounded-full font-bold transition-colors">EN</span>
                     <span id="lang-id-btn" class="dark:text-zinc-400 text-zinc-500 px-3 py-1.5 rounded-full transition-colors">ID</span>
