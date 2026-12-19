@@ -7,16 +7,18 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         .bg-grid-dark { background-image: linear-gradient(to right, #1f1f1f 1px, transparent 1px), linear-gradient(to bottom, #1f1f1f 1px, transparent 1px); background-size: 40px 40px; }
-        @keyframes float-avatar {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-10px) rotate(2deg); }
+        @keyframes mascot-sprite {
+            0%, 24.9% { background-position: 0% 0%; }
+            25%, 49.9% { background-position: 100% 0%; }
+            50%, 74.9% { background-position: 0% 100%; }
+            75%, 100% { background-position: 100% 100%; }
         }
-        @keyframes spin-slow {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
+        .mascot-animated {
+            background-image: url('/portfolio/bot-mascot-404-sprite.jpg');
+            background-size: 200% 200%;
+            background-repeat: no-repeat;
+            animation: mascot-sprite 2.2s steps(1, end) infinite;
         }
-        .animate-float-avatar { animation: float-avatar 3.4s ease-in-out infinite; }
-        .animate-spin-slow { animation: spin-slow 14s linear infinite; }
     </style>
 </head>
 <body class="min-h-screen bg-[#080808] text-white flex items-center justify-center p-5 relative overflow-hidden">
@@ -29,13 +31,12 @@
             ARCH.01 // 404 ROUTE NOT FOUND
         </div>
 
-        <!-- Animated Floating Portrait / Mascot with Radar Orbit -->
-        <div class="relative w-32 h-32 sm:w-36 sm:h-36 mx-auto mb-6 flex items-center justify-center">
-            <div class="absolute inset-0 rounded-full border border-dashed border-emerald-500/40 animate-spin-slow"></div>
-            <div class="absolute inset-2 rounded-full bg-emerald-500/15 blur-xl animate-pulse"></div>
-            <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-tr from-emerald-500 via-emerald-300 to-zinc-400 shadow-2xl shadow-emerald-500/20 animate-float-avatar">
-                <img src="/portfolio/bot-mascot.png" onerror="this.onerror=null;this.src='/portfolio/fix.jpg';" alt="Muhammad Irfan Akbar" class="w-full h-full rounded-full object-cover bg-[#0a0a0a]">
-                <span class="absolute -bottom-1 -right-1 px-2 py-0.5 rounded-full bg-[#0a0a0a] border border-emerald-500/50 font-mono text-[10px] font-bold text-emerald-400 shadow-md">404?</span>
+        <!-- Animated 4-Expression Mascot (Waving, Talking, Blinking, Pointing) -->
+        <div class="relative w-40 h-40 sm:w-44 sm:h-44 mx-auto mb-6">
+            <div class="absolute inset-0 rounded-3xl bg-emerald-500/20 blur-xl animate-pulse"></div>
+            <div class="relative w-full h-full rounded-3xl p-1 bg-gradient-to-tr from-emerald-500/70 via-emerald-300/50 to-white/20 shadow-2xl">
+                <div class="w-full h-full rounded-[20px] overflow-hidden bg-[#0d0d0d] mascot-animated" role="img" aria-label="Animated Irfan Mascot waving on 404 page"></div>
+                <span class="absolute -bottom-2 -right-2 px-2.5 py-0.5 rounded-full bg-[#0a0a0a] border border-emerald-500/50 font-mono text-[11px] font-bold text-emerald-400 shadow-lg">404?</span>
             </div>
         </div>
 
