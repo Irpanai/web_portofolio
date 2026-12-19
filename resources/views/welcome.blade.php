@@ -8,7 +8,7 @@
     @include('partials.seo-meta', ['data' => $data])
     @php $heroImgSrc = $data['hero_image'] ?? '/portfolio/fix.jpg'; @endphp
     @if (!str_starts_with($heroImgSrc, 'data:'))
-    <link rel="preload" as="image" href="{{ $heroImgSrc }}" fetchpriority="high">
+    <link rel="preload" as="image" href="{{ $heroImgSrc }}" media="(min-width: 1024px)" fetchpriority="high">
     @endif
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1368,18 +1368,29 @@
         });
     </script>
     @include('partials.theme-lang-init')
-    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js" defer></script>
     <script>
-        window.addEventListener('DOMContentLoaded', () => {
-            if (typeof AOS !== 'undefined') {
-                AOS.init({
-                    duration: 650,
-                    easing: 'ease-out-cubic',
-                    once: false,
-                    mirror: true,
-                    offset: 50,
-                    anchorPlacement: 'top-bottom',
-                });
+        window.addEventListener('load', () => {
+            const initAos = () => {
+                const s = document.createElement('script');
+                s.src = 'https://unpkg.com/aos@2.3.4/dist/aos.js';
+                s.onload = () => {
+                    if (typeof AOS !== 'undefined') {
+                        AOS.init({
+                            duration: 650,
+                            easing: 'ease-out-cubic',
+                            once: false,
+                            mirror: true,
+                            offset: 50,
+                            anchorPlacement: 'top-bottom',
+                        });
+                    }
+                };
+                document.body.appendChild(s);
+            };
+            if ('requestIdleCallback' in window) {
+                requestIdleCallback(initAos, { timeout: 1200 });
+            } else {
+                setTimeout(initAos, 300);
             }
         });
 
