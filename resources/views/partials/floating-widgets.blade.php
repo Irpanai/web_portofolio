@@ -29,7 +29,7 @@
         <div class="px-4 py-3.5 border-b dark:border-[#222] border-zinc-200 dark:bg-[#0c0c0c] bg-zinc-50 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <div class="relative w-10 h-10 rounded-full overflow-hidden border-2 border-emerald-500/70 shrink-0 dark:bg-[#181818] bg-zinc-100">
-                    <img src="/portfolio/bot-mascot.png" onerror="this.onerror=null;this.src='/portfolio/profile.jpg';" alt="Irfan AI Bot" class="w-full h-full object-cover">
+                    <img src="/portfolio/bot-mascot.png" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/portfolio/profile.jpg';" alt="Irfan AI Bot" class="w-full h-full object-cover">
                     <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 dark:ring-[#0c0c0c] ring-white"></span>
                 </div>
                 <div>
@@ -116,7 +116,7 @@
         <!-- Floating AI Mascot Button -->
         <button type="button" id="ai-bot-toggle" onclick="toggleAiChat()" aria-label="Buka AI Assistant" class="bot-mascot-float group relative w-14 h-14 rounded-full p-0.5 bg-gradient-to-tr from-emerald-500 via-emerald-400 to-zinc-300 shadow-xl shadow-emerald-500/20 hover:scale-105 transition-transform cursor-pointer">
             <div class="w-full h-full rounded-full overflow-hidden dark:bg-[#121212] bg-white">
-                <img src="/portfolio/bot-mascot.png" onerror="this.onerror=null;this.src='/portfolio/profile.jpg';" alt="Chat with Irfan AI" class="w-full h-full object-cover">
+                <img src="/portfolio/bot-mascot.png" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/portfolio/profile.jpg';" alt="Chat with Irfan AI" class="w-full h-full object-cover">
             </div>
             <span class="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5">
                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>

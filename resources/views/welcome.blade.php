@@ -1494,29 +1494,43 @@
                 }
             } catch (e) {}
 
-            Promise.all([
-                fetch(`https://api.github.com/users/${encodeURIComponent(username)}`).then(r => r.ok ? r.json() : null),
-                fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=3`).then(r => r.ok ? r.json() : [])
-            ]).then(([user, repos]) => {
-                if (!user) return;
-                const payload = {
-                    public_repos: user.public_repos ?? 0,
-                    followers: user.followers ?? 0,
-                    repos: Array.isArray(repos) ? repos.slice(0, 3).map(r => ({
-                        name: r.name || '',
-                        description: r.description || '',
-                        language: r.language || 'Code',
-                        stars: r.stargazers_count || 0,
-                        url: r.html_url || `https://github.com/${username}`
-                    })) : []
-                };
-                try {
-                    localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: payload }));
-                } catch (e) {}
-                renderGithub(payload);
-            }).catch(() => {
-                if (metaEl) metaEl.textContent = '• Open Source & Repositories';
-            });
+            function loadGithubTelemetry() {
+                Promise.all([
+                    fetch(`https://api.github.com/users/${encodeURIComponent(username)}`).then(r => r.ok ? r.json() : null),
+                    fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=3`).then(r => r.ok ? r.json() : [])
+                ]).then(([user, repos]) => {
+                    if (!user) return;
+                    const payload = {
+                        public_repos: user.public_repos ?? 0,
+                        followers: user.followers ?? 0,
+                        repos: Array.isArray(repos) ? repos.slice(0, 3).map(r => ({
+                            name: r.name || '',
+                            description: r.description || '',
+                            language: r.language || 'Code',
+                            stars: r.stargazers_count || 0,
+                            url: r.html_url || `https://github.com/${username}`
+                        })) : []
+                    };
+                    try {
+                        localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: payload }));
+                    } catch (e) {}
+                    renderGithub(payload);
+                }).catch(() => {
+                    if (metaEl) metaEl.textContent = '• Open Source & Repositories';
+                });
+            }
+
+            if ('IntersectionObserver' in window) {
+                const ghObserver = new IntersectionObserver((entries) => {
+                    if (entries.some(e => e.isIntersecting)) {
+                        ghObserver.disconnect();
+                        loadGithubTelemetry();
+                    }
+                }, { rootMargin: '250px' });
+                ghObserver.observe(card);
+            } else {
+                window.addEventListener('load', () => setTimeout(loadGithubTelemetry, 2000));
+            }
         })();
 
         if ('serviceWorker' in navigator) {
