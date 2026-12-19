@@ -8,16 +8,16 @@
     <style>
         .bg-grid-dark { background-image: linear-gradient(to right, #1f1f1f 1px, transparent 1px), linear-gradient(to bottom, #1f1f1f 1px, transparent 1px); background-size: 40px 40px; }
         @keyframes mascot-sprite {
-            0%, 24.9% { background-position: 0% 0%; }
-            25%, 49.9% { background-position: 100% 0%; }
-            50%, 74.9% { background-position: 0% 100%; }
-            75%, 100% { background-position: 100% 100%; }
+            0%, 24.9% { background-position: 0% 100%; }         /* Confused head-scratch */
+            25%, 49.9% { background-position: 33.333% 100%; }   /* Playful shrug */
+            50%, 74.9% { background-position: 100% 33.333%; }   /* Curious Aha! */
+            75%, 100% { background-position: 66.666% 0%; }      /* Friendly wave */
         }
         .mascot-animated {
-            background-image: url('/portfolio/bot-mascot-404-sprite.jpg');
-            background-size: 200% 200%;
+            background-image: url('/portfolio/bot-mascot-16-sprite.jpg');
+            background-size: 400% 400%;
             background-repeat: no-repeat;
-            animation: mascot-sprite 2.2s steps(1, end) infinite;
+            animation: mascot-sprite 3.2s steps(1, end) infinite;
         }
     </style>
 </head>

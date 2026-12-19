@@ -10,24 +10,61 @@
         animation-play-state: paused;
     }
     @keyframes bot-sprite-idle {
-        0%, 42% { background-position: 0% 0%; }
-        42.1%, 54% { background-position: 0% 100%; }
-        54.1%, 78% { background-position: 100% 0%; }
-        78.1%, 100% { background-position: 100% 100%; }
+        0%, 24% { background-position: 0% 0%; }          /* Calm smile */
+        24.1%, 31% { background-position: 33.333% 0%; }  /* Blink */
+        31.1%, 48% { background-position: 66.666% 0%; }  /* Wave */
+        48.1%, 62% { background-position: 100% 0%; }     /* Thumbs up */
+        62.1%, 78% { background-position: 0% 66.666%; }  /* Cool wink */
+        78.1%, 100% { background-position: 100% 66.666%; } /* Proud nod */
     }
     @keyframes bot-sprite-talk {
-        0%, 33% { background-position: 100% 0%; }
-        33.1%, 66% { background-position: 100% 100%; }
-        66.1%, 100% { background-position: 0% 0%; }
+        0%, 24% { background-position: 33.333% 33.333%; }   /* Talking */
+        24.1%, 49% { background-position: 66.666% 33.333%; } /* Explaining palm */
+        49.1%, 74% { background-position: 100% 33.333%; }   /* Excited Aha! */
+        74.1%, 100% { background-position: 33.333% 66.666%; } /* Pointing forward */
+    }
+    @keyframes bot-sprite-think {
+        0%, 45% { background-position: 0% 33.333%; }     /* Chin tap thinking */
+        45.1%, 75% { background-position: 100% 33.333%; } /* Aha! */
+        75.1%, 100% { background-position: 33.333% 0%; }  /* Blink */
+    }
+    @keyframes bot-sprite-celebrate {
+        0%, 35% { background-position: 100% 100%; }      /* Big laugh */
+        35.1%, 70% { background-position: 100% 0%; }     /* Thumbs up */
+        70.1%, 100% { background-position: 66.666% 66.666%; } /* Wow! */
+    }
+    @keyframes bot-sprite-contact {
+        0%, 50% { background-position: 66.666% 100%; }   /* Heart grateful */
+        50.1%, 100% { background-position: 33.333% 66.666%; } /* Pointing */
+    }
+    @keyframes bot-sprite-error {
+        0%, 50% { background-position: 0% 100%; }        /* Confused scratch */
+        50.1%, 100% { background-position: 33.333% 100%; } /* Shrug */
     }
     .bot-sprite-live.sprite-ready {
-        background-image: url('/portfolio/bot-mascot-404-sprite.jpg');
-        background-size: 200% 200%;
+        background-image: url('/portfolio/bot-mascot-16-sprite.jpg');
+        background-size: 400% 400%;
         background-repeat: no-repeat;
-        animation: bot-sprite-idle 3.6s steps(1, end) infinite;
+        animation: bot-sprite-idle 6s steps(1, end) infinite;
+    }
+    #ai-bot-toggle:hover .bot-sprite-live.sprite-ready {
+        background-position: 66.666% 0%;
+        animation: none;
+    }
+    .bot-sprite-live.sprite-ready.is-thinking {
+        animation: bot-sprite-think 1.3s steps(1, end) infinite;
     }
     .bot-sprite-live.sprite-ready.is-talking {
-        animation: bot-sprite-talk 0.65s steps(1, end) infinite;
+        animation: bot-sprite-talk 0.8s steps(1, end) infinite;
+    }
+    .bot-sprite-live.sprite-ready.mood-celebrate {
+        animation: bot-sprite-celebrate 1.8s steps(1, end) infinite;
+    }
+    .bot-sprite-live.sprite-ready.mood-contact {
+        animation: bot-sprite-contact 1.8s steps(1, end) infinite;
+    }
+    .bot-sprite-live.sprite-ready.mood-error {
+        animation: bot-sprite-error 1.8s steps(1, end) infinite;
     }
     .bot-sprite-live.sprite-ready img {
         opacity: 0;
@@ -51,8 +88,10 @@
         <!-- Header -->
         <div class="px-4 py-3.5 border-b dark:border-[#222] border-zinc-200 dark:bg-[#0c0c0c] bg-zinc-50 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="relative w-10 h-10 rounded-full overflow-hidden border-2 border-emerald-500/70 shrink-0 dark:bg-[#181818] bg-zinc-100 bot-sprite-live" id="ai-header-avatar">
-                    <img src="/portfolio/bot-mascot.png" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/portfolio/profile.jpg';" alt="Irfan AI Bot" class="w-full h-full object-cover">
+                <div class="relative w-10 h-10 shrink-0">
+                    <div class="w-full h-full rounded-full overflow-hidden border-2 border-emerald-500/70 dark:bg-[#181818] bg-zinc-100 bot-sprite-live" id="ai-header-avatar">
+                        <img src="/portfolio/bot-mascot.png" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/portfolio/profile.jpg';" alt="Irfan AI Bot" class="w-full h-full object-cover">
+                    </div>
                     <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 dark:ring-[#0c0c0c] ring-white"></span>
                 </div>
                 <div>
@@ -80,7 +119,9 @@
         <!-- Messages -->
         <div id="ai-chat-messages" class="p-4 flex-1 overflow-y-auto flex flex-col gap-3 text-xs sm:text-[13px] min-h-[240px] max-h-[340px]">
             <div class="flex items-start gap-2.5">
-                <img src="/portfolio/bot-mascot.png" onerror="this.onerror=null;this.src='/portfolio/profile.jpg';" alt="Bot" class="w-7 h-7 rounded-full object-cover border border-emerald-500/40 shrink-0 mt-0.5">
+                <div class="w-7 h-7 rounded-full overflow-hidden border border-emerald-500/40 shrink-0 mt-0.5 bot-sprite-live">
+                    <img src="/portfolio/bot-mascot.png" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/portfolio/profile.jpg';" alt="Bot" class="w-full h-full object-cover">
+                </div>
                 <div class="dark:bg-[#1a1a1a] bg-zinc-100 dark:text-zinc-200 text-zinc-800 px-3.5 py-2.5 rounded-2xl rounded-tl-sm leading-relaxed border dark:border-[#262626] border-zinc-200">
                     <span class="lang-en">Hi! I'm Irfan's AI assistant. Ask me anything about his projects, skills, education, or how to hire him.</span>
                     <span class="lang-id">Halo! Saya asisten AI Irfan. Silakan tanya apa saja tentang profil, proyek, keahlian, pendidikan, atau cara menghubunginya.</span>
@@ -200,7 +241,7 @@
         }
     }
 
-    function appendChatBubble(text, isUser) {
+    function appendChatBubble(text, isUser, moodClass = '') {
         const container = document.getElementById('ai-chat-messages');
         if (!container) return null;
 
@@ -213,17 +254,20 @@
             bubble.textContent = text;
             wrapper.appendChild(bubble);
         } else {
+            const avatar = document.createElement('div');
+            avatar.className = ('w-7 h-7 rounded-full overflow-hidden border border-emerald-500/40 shrink-0 mt-0.5 bot-sprite-live sprite-ready ' + moodClass).trim();
             const img = document.createElement('img');
             img.src = '/portfolio/bot-mascot.png';
             img.onerror = function () { this.onerror = null; this.src = '/portfolio/profile.jpg'; };
             img.alt = 'Bot';
-            img.className = 'w-7 h-7 rounded-full object-cover border border-emerald-500/40 shrink-0 mt-0.5';
+            img.className = 'w-full h-full object-cover';
+            avatar.appendChild(img);
 
             const bubble = document.createElement('div');
             bubble.className = 'dark:bg-[#1a1a1a] bg-zinc-100 dark:text-zinc-200 text-zinc-800 px-3.5 py-2.5 rounded-2xl rounded-tl-sm max-w-[84%] leading-relaxed border dark:border-[#262626] border-zinc-200 whitespace-pre-line';
             bubble.textContent = text;
 
-            wrapper.appendChild(img);
+            wrapper.appendChild(avatar);
             wrapper.appendChild(bubble);
         }
 
@@ -240,7 +284,9 @@
         wrapper.id = 'ai-typing-indicator';
         wrapper.className = 'flex items-start gap-2.5';
         wrapper.innerHTML = `
-            <img src="/portfolio/bot-mascot.png" onerror="this.onerror=null;this.src='/portfolio/profile.jpg';" alt="Bot" class="w-7 h-7 rounded-full object-cover border border-emerald-500/40 shrink-0 mt-0.5">
+            <div class="w-7 h-7 rounded-full overflow-hidden border border-emerald-500/40 shrink-0 mt-0.5 bot-sprite-live sprite-ready is-thinking">
+                <img src="/portfolio/bot-mascot.png" onerror="this.onerror=null;this.src='/portfolio/profile.jpg';" alt="Bot" class="w-full h-full object-cover">
+            </div>
             <div class="dark:bg-[#1a1a1a] bg-zinc-100 px-4 py-3 rounded-2xl rounded-tl-sm border dark:border-[#262626] border-zinc-200 flex items-center gap-1.5">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 ai-dot-1"></span>
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 ai-dot-2"></span>
@@ -280,8 +326,12 @@
         const typingEl = appendTypingIndicator();
         const floatAv = document.getElementById('ai-float-avatar');
         const headAv = document.getElementById('ai-header-avatar');
-        floatAv?.classList.add('is-talking');
-        headAv?.classList.add('is-talking');
+        const moodClasses = ['is-thinking', 'is-talking', 'mood-celebrate', 'mood-contact', 'mood-error'];
+        [floatAv, headAv].forEach(el => {
+            if (!el) return;
+            el.classList.remove(...moodClasses);
+            el.classList.add('is-thinking');
+        });
 
         fetch('{{ route('ai.chat') }}', {
             method: 'POST',
@@ -296,20 +346,44 @@
         .then(data => {
             if (typingEl) typingEl.remove();
             if (data && data.success && data.reply) {
-                appendChatBubble(data.reply, false);
+                const lower = data.reply.toLowerCase();
+                let mood = '';
+                if (/(juara|award|cum laude|3\.90|bnsp|proyek|project|laravel|flutter|iot)/.test(lower)) {
+                    mood = 'mood-celebrate';
+                } else if (/(email|kontak|contact|hire|whatsapp|schedule|call|@)/.test(lower)) {
+                    mood = 'mood-contact';
+                }
+                appendChatBubble(data.reply, false, mood);
+                [floatAv, headAv].forEach(el => {
+                    if (!el) return;
+                    el.classList.remove('is-thinking');
+                    el.classList.add('is-talking');
+                });
+                setTimeout(() => {
+                    [floatAv, headAv].forEach(el => {
+                        if (!el) return;
+                        el.classList.remove('is-talking');
+                        if (mood) el.classList.add(mood);
+                    });
+                    setTimeout(() => {
+                        [floatAv, headAv].forEach(el => el?.classList.remove('mood-celebrate', 'mood-contact', 'mood-error'));
+                    }, 3200);
+                }, 1400);
             } else {
-                appendChatBubble(lang === 'en' ? 'Sorry, something went wrong. Please try again.' : 'Maaf, terjadi kendala. Silakan coba lagi.', false);
+                appendChatBubble(lang === 'en' ? 'Sorry, something went wrong. Please try again.' : 'Maaf, terjadi kendala. Silakan coba lagi.', false, 'mood-error');
+                [floatAv, headAv].forEach(el => {
+                    el?.classList.remove('is-thinking');
+                    el?.classList.add('mood-error');
+                });
             }
-            setTimeout(() => {
-                floatAv?.classList.remove('is-talking');
-                headAv?.classList.remove('is-talking');
-            }, 1400);
         })
         .catch(() => {
             if (typingEl) typingEl.remove();
-            floatAv?.classList.remove('is-talking');
-            headAv?.classList.remove('is-talking');
-            appendChatBubble(lang === 'en' ? 'Connection error. Please try again.' : 'Koneksi terputus. Silakan coba lagi.', false);
+            [floatAv, headAv].forEach(el => {
+                el?.classList.remove('is-thinking', 'is-talking');
+                el?.classList.add('mood-error');
+            });
+            appendChatBubble(lang === 'en' ? 'Connection error. Please try again.' : 'Koneksi terputus. Silakan coba lagi.', false, 'mood-error');
         })
         .finally(() => {
             input.disabled = false;
