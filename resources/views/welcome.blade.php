@@ -195,10 +195,10 @@
                     </div>
                     
                     <!-- CMS Link text -->
-                    <div class="font-mono text-[10px] text-zinc-500 mb-8 sm:mb-12 flex items-center gap-2 tracking-widest cursor-pointer dark:hover:text-zinc-300 hover:text-zinc-700 transition-colors relative z-10 w-max" onclick="window.location.href='/dashboard'">
+                    <a href="/dashboard" class="font-mono text-[10px] dark:text-zinc-400 text-zinc-600 mb-8 sm:mb-12 flex items-center gap-2 tracking-widest dark:hover:text-zinc-200 hover:text-zinc-800 transition-colors relative z-10 w-max">
                         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M9 3v18"/><path d="M15 3v18"/><path d="M3 9h18"/><path d="M3 15h18"/></svg>
                         OPEN CMS CONTROL PANEL
-                    </div>
+                    </a>
                 </div>
                 
                 <!-- Stats Grid -->
@@ -206,7 +206,7 @@
                     @forelse($data['stats'] ?? [] as $stat)
                     <div>
                         <div class="text-2xl sm:text-3xl md:text-5xl font-bold dark:text-white text-black mb-1 tracking-tight stat-counter" data-target="{{ $stat['value'] }}">{{ $stat['value'] }}</div>
-                        <div class="font-mono text-[8.5px] sm:text-[9px] md:text-[10px] text-zinc-500 tracking-wider uppercase leading-snug">
+                        <div class="font-mono text-[8.5px] sm:text-[9px] md:text-[10px] dark:text-zinc-400 text-zinc-600 tracking-wider uppercase leading-snug">
                             <span class="lang-en">{{ $stat['label_en'] }}</span>
                             <span class="lang-id">{{ $stat['label_id'] ?? $stat['label_en'] }}</span>
                         </div>
@@ -418,7 +418,7 @@
                                     CASE STUDY &rarr;
                                 </a>
                                 @if(!empty($project['action_icon']))
-                                <a href="{{ $project['link'] }}" target="_blank" class="dark:bg-[#1a1a1a] bg-zinc-100 border dark:border-white/10 border-black/10 rounded-xl dark:text-zinc-300 text-zinc-700 dark:hover:text-white hover:text-black px-3 py-2.5 flex items-center justify-center transition-colors shrink-0">
+                                <a href="{{ $project['link'] }}" target="_blank" rel="noopener noreferrer" aria-label="Open external project link" class="dark:bg-[#1a1a1a] bg-zinc-100 border dark:border-white/10 border-black/10 rounded-xl dark:text-zinc-300 text-zinc-700 dark:hover:text-white hover:text-black px-3 py-2.5 flex items-center justify-center transition-colors shrink-0">
                                     {!! $project['action_icon'] !!}
                                 </a>
                                 @endif

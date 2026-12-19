@@ -55,6 +55,10 @@ class PortfolioFeaturesExpansionTest extends TestCase
         $this->assertStringContainsString('image/svg+xml', (string) $og->headers->get('Content-Type'));
         $og->assertSee('<svg', false);
 
+        $this->get('/non-existent-route-404')
+            ->assertStatus(404)
+            ->assertSee('404 ROUTE NOT FOUND');
+
         $feed = $this->get('/feed.xml');
         $feed->assertStatus(200);
         $this->assertStringContainsString('application/rss+xml', (string) $feed->headers->get('Content-Type'));

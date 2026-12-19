@@ -84,7 +84,7 @@
     </div>
 
     <!-- Bottom Bar -->
-    <div class="pt-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 font-mono text-[10px] dark:text-zinc-500 text-zinc-400 tracking-widest uppercase">
+    <div class="pt-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 font-mono text-[10px] dark:text-zinc-400 text-zinc-600 tracking-widest uppercase">
         <div>&copy; {{ date('Y') }} {{ rtrim($data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR', '.') }}. ALL RIGHTS RESERVED.</div>
         <div>ARCH.01 // SYSTEM V2.4</div>
     </div>
