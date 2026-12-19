@@ -9,6 +9,29 @@
     .bot-mascot-float:hover {
         animation-play-state: paused;
     }
+    @keyframes bot-sprite-idle {
+        0%, 42% { background-position: 0% 0%; }
+        42.1%, 54% { background-position: 0% 100%; }
+        54.1%, 78% { background-position: 100% 0%; }
+        78.1%, 100% { background-position: 100% 100%; }
+    }
+    @keyframes bot-sprite-talk {
+        0%, 33% { background-position: 100% 0%; }
+        33.1%, 66% { background-position: 100% 100%; }
+        66.1%, 100% { background-position: 0% 0%; }
+    }
+    .bot-sprite-live.sprite-ready {
+        background-image: url('/portfolio/bot-mascot-404-sprite.jpg');
+        background-size: 200% 200%;
+        background-repeat: no-repeat;
+        animation: bot-sprite-idle 3.6s steps(1, end) infinite;
+    }
+    .bot-sprite-live.sprite-ready.is-talking {
+        animation: bot-sprite-talk 0.65s steps(1, end) infinite;
+    }
+    .bot-sprite-live.sprite-ready img {
+        opacity: 0;
+    }
     @keyframes typing-dot {
         0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
         40% { transform: scale(1); opacity: 1; }
@@ -28,7 +51,7 @@
         <!-- Header -->
         <div class="px-4 py-3.5 border-b dark:border-[#222] border-zinc-200 dark:bg-[#0c0c0c] bg-zinc-50 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="relative w-10 h-10 rounded-full overflow-hidden border-2 border-emerald-500/70 shrink-0 dark:bg-[#181818] bg-zinc-100">
+                <div class="relative w-10 h-10 rounded-full overflow-hidden border-2 border-emerald-500/70 shrink-0 dark:bg-[#181818] bg-zinc-100 bot-sprite-live" id="ai-header-avatar">
                     <img src="/portfolio/bot-mascot.png" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/portfolio/profile.jpg';" alt="Irfan AI Bot" class="w-full h-full object-cover">
                     <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 dark:ring-[#0c0c0c] ring-white"></span>
                 </div>
@@ -115,7 +138,7 @@
 
         <!-- Floating AI Mascot Button -->
         <button type="button" id="ai-bot-toggle" onclick="toggleAiChat()" aria-label="Buka AI Assistant" class="bot-mascot-float group relative w-14 h-14 rounded-full p-0.5 bg-gradient-to-tr from-emerald-500 via-emerald-400 to-zinc-300 shadow-xl shadow-emerald-500/20 hover:scale-105 transition-transform cursor-pointer">
-            <div class="w-full h-full rounded-full overflow-hidden dark:bg-[#121212] bg-white">
+            <div class="w-full h-full rounded-full overflow-hidden dark:bg-[#121212] bg-white bot-sprite-live" id="ai-float-avatar">
                 <img src="/portfolio/bot-mascot.png" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/portfolio/profile.jpg';" alt="Chat with Irfan AI" class="w-full h-full object-cover">
             </div>
             <span class="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5">
@@ -255,6 +278,10 @@
         if (sendBtn) sendBtn.disabled = true;
 
         const typingEl = appendTypingIndicator();
+        const floatAv = document.getElementById('ai-float-avatar');
+        const headAv = document.getElementById('ai-header-avatar');
+        floatAv?.classList.add('is-talking');
+        headAv?.classList.add('is-talking');
 
         fetch('{{ route('ai.chat') }}', {
             method: 'POST',
@@ -273,9 +300,15 @@
             } else {
                 appendChatBubble(lang === 'en' ? 'Sorry, something went wrong. Please try again.' : 'Maaf, terjadi kendala. Silakan coba lagi.', false);
             }
+            setTimeout(() => {
+                floatAv?.classList.remove('is-talking');
+                headAv?.classList.remove('is-talking');
+            }, 1400);
         })
         .catch(() => {
             if (typingEl) typingEl.remove();
+            floatAv?.classList.remove('is-talking');
+            headAv?.classList.remove('is-talking');
             appendChatBubble(lang === 'en' ? 'Connection error. Please try again.' : 'Koneksi terputus. Silakan coba lagi.', false);
         })
         .finally(() => {
@@ -284,4 +317,14 @@
             input.focus();
         });
     }
+    window.addEventListener('load', () => {
+        const activateSprite = () => {
+            document.querySelectorAll('.bot-sprite-live').forEach(el => el.classList.add('sprite-ready'));
+        };
+        if ('requestIdleCallback' in window) {
+            requestIdleCallback(activateSprite, { timeout: 1200 });
+        } else {
+            setTimeout(activateSprite, 400);
+        }
+    });
 </script>
