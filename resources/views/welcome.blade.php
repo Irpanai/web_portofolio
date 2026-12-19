@@ -143,7 +143,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             
             <!-- Left Column: Content -->
-            <div class="dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-2xl p-6 md:p-10 relative flex flex-col justify-between overflow-hidden group shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-colors duration-300">
+            <div class="dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-2xl p-5 sm:p-6 md:p-10 relative flex flex-col justify-between overflow-hidden group shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-colors duration-300">
                 
                 <!-- Top Right Arch Canvas -->
                 <span class="absolute top-6 right-8 font-mono text-[10px] text-zinc-400 dark:text-zinc-600 tracking-widest hidden md:block">
@@ -153,10 +153,10 @@
                 <!-- Availability Pill -->
                 <div>
                     @php $isAvailable = ($data['hero_availability_status'] ?? '1') == '1'; @endphp
-                    <div class="inline-flex items-center gap-2 dark:bg-[#1a1a1a] bg-zinc-50 border dark:border-[#333] border-zinc-200 px-3 py-1.5 rounded-full mb-8 font-mono text-[10px] dark:text-zinc-300 text-zinc-600 uppercase tracking-widest transition-all duration-300">
-                        <span class="w-1.5 h-1.5 rounded-full {{ $isAvailable ? 'bg-green-500 animate-pulse' : 'bg-red-500' }}"></span> 
-                        <span class="lang-en">{{ $isAvailable ? 'AVAILABLE FOR FREELANCE & FULL-TIME' : 'CURRENTLY UNAVAILABLE FOR HIRE' }}</span>
-                        <span class="lang-id">{{ $isAvailable ? 'TERSEDIA UNTUK LEPAS & PENUH WAKTU' : 'SAAT INI TIDAK MENERIMA PROYEK BARU' }}</span>
+                    <div class="inline-flex items-center gap-2 dark:bg-[#1a1a1a] bg-zinc-50 border dark:border-[#333] border-zinc-200 px-3 py-1.5 rounded-full mb-6 sm:mb-8 font-mono text-[9px] sm:text-[10px] dark:text-zinc-300 text-zinc-600 uppercase tracking-[0.12em] sm:tracking-widest leading-snug max-w-full transition-all duration-300">
+                        <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $isAvailable ? 'bg-green-500 animate-pulse' : 'bg-red-500' }}"></span> 
+                        <span class="lang-en truncate">{{ $isAvailable ? 'AVAILABLE FOR FREELANCE & FULL-TIME' : 'CURRENTLY UNAVAILABLE FOR HIRE' }}</span>
+                        <span class="lang-id truncate">{{ $isAvailable ? 'TERSEDIA UNTUK LEPAS & PENUH WAKTU' : 'SAAT INI TIDAK MENERIMA PROYEK BARU' }}</span>
                     </div>
                     
                     <!-- Title -->
@@ -165,28 +165,28 @@
                         $nameParts = explode(' ', $name, 2);
                         $formattedName = count($nameParts) > 1 ? $nameParts[0] . '<br>' . $nameParts[1] : $name;
                     @endphp
-                    <h1 class="text-[12vw] sm:text-[8vw] md:text-[6vw] lg:text-[4.5rem] xl:text-[5.5rem] font-bold tracking-tight leading-[1.05] dark:text-white text-black mb-6 uppercase break-words hyphens-auto">
+                    <h1 class="text-[8.2vw] sm:text-[7vw] md:text-[5.5vw] lg:text-[4.5rem] xl:text-[5.5rem] font-bold tracking-tight leading-[1.06] dark:text-white text-black mb-4 sm:mb-6 uppercase">
                         {!! $formattedName !!}
                     </h1>
                     
                     <!-- Subtitle with Typewriter -->
-                    <h2 class="text-lg md:text-2xl font-medium dark:text-zinc-300 text-zinc-700 mb-6 break-words min-h-[1.75em]">
+                    <h2 class="text-base sm:text-lg md:text-2xl font-medium dark:text-zinc-300 text-zinc-700 mb-4 sm:mb-6 break-words min-h-[1.75em]">
                         <span id="typed-role">{{ $data['hero_role'] ?? 'Senior Graphic Designer & Full-Stack Web Developer' }}</span><span class="typing-cursor inline-block w-[2px] h-[1.05em] bg-emerald-500 align-middle ml-1"></span>
                     </h2>
                     
                     <!-- Bio -->
-                    <p class="dark:text-zinc-400 text-zinc-500 leading-relaxed max-w-lg mb-10 text-sm md:text-base break-words">
+                    <p class="dark:text-zinc-400 text-zinc-500 leading-relaxed max-w-lg mb-7 sm:mb-10 text-sm md:text-base break-words">
                         <span class="lang-en">{{ $data['hero_bio_en'] ?? 'Crafting impactful digital experiences, thoughtful visual identities, and clean modern web interfaces through ruthless geometric discipline and architectural minimalism.' }}</span>
                         <span class="lang-id">{{ $data['hero_bio_id'] ?? 'Menciptakan pengalaman digital yang berdampak, identitas visual yang cermat, dan antarmuka web modern yang bersih melalui disiplin geometris yang kuat dan minimalisme arsitektural.' }}</span>
                     </p>
                     
                     <!-- Buttons (Glassmorphic) -->
-                    <div class="flex flex-wrap items-center gap-4 mb-6 relative z-10">
-                        <a href="#portfolio" class="dark:bg-emerald-500/20 bg-emerald-500/15 backdrop-blur-md border border-emerald-500/40 dark:text-emerald-300 text-emerald-700 hover:bg-emerald-500/30 font-semibold px-6 py-3.5 rounded-xl flex items-center gap-2 transition-all shadow-lg shadow-emerald-500/10">
+                    <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 mb-6 relative z-10">
+                        <a href="#portfolio" class="dark:bg-emerald-500/20 bg-emerald-500/15 backdrop-blur-md border border-emerald-500/40 dark:text-emerald-300 text-emerald-700 hover:bg-emerald-500/30 font-semibold px-6 py-3.5 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-500/10">
                             <span class="lang-en">Explore Projects &darr;</span>
                             <span class="lang-id">Jelajahi Proyek &darr;</span>
                         </a>
-                        <a href="{{ route('cv.view') }}" target="_blank" rel="noopener noreferrer" class="dark:bg-white/[0.06] bg-black/[0.04] backdrop-blur-md border dark:border-white/15 border-black/10 dark:text-white text-black dark:hover:bg-white/[0.12] hover:bg-black/[0.08] font-medium px-6 py-3.5 rounded-xl flex items-center gap-2 transition-all group">
+                        <a href="{{ route('cv.view') }}" target="_blank" rel="noopener noreferrer" class="dark:bg-white/[0.06] bg-black/[0.04] backdrop-blur-md border dark:border-white/15 border-black/10 dark:text-white text-black dark:hover:bg-white/[0.12] hover:bg-black/[0.08] font-medium px-6 py-3.5 rounded-xl flex items-center justify-center gap-2 transition-all group">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-zinc-400 group-hover:text-current transition-colors"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
                             <span class="lang-en">View & Download CV &nearr;</span>
                             <span class="lang-id">Lihat & Unduh CV &nearr;</span>
@@ -194,18 +194,18 @@
                     </div>
                     
                     <!-- CMS Link text -->
-                    <div class="font-mono text-[10px] text-zinc-500 mb-12 flex items-center gap-2 tracking-widest cursor-pointer dark:hover:text-zinc-300 hover:text-zinc-700 transition-colors relative z-10 w-max" onclick="window.location.href='/dashboard'">
+                    <div class="font-mono text-[10px] text-zinc-500 mb-8 sm:mb-12 flex items-center gap-2 tracking-widest cursor-pointer dark:hover:text-zinc-300 hover:text-zinc-700 transition-colors relative z-10 w-max" onclick="window.location.href='/dashboard'">
                         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M9 3v18"/><path d="M15 3v18"/><path d="M3 9h18"/><path d="M3 15h18"/></svg>
                         OPEN CMS CONTROL PANEL
                     </div>
                 </div>
                 
                 <!-- Stats Grid -->
-                <div class="dark:bg-[#0a0a0a] bg-zinc-50/50 rounded-xl p-6 grid grid-cols-3 gap-4 border dark:border-[#1a1a1a] border-zinc-100 mt-auto">
+                <div class="dark:bg-[#0a0a0a] bg-zinc-50/50 rounded-xl p-4 sm:p-6 grid grid-cols-3 gap-3 sm:gap-4 border dark:border-[#1a1a1a] border-zinc-100 mt-auto">
                     @forelse($data['stats'] ?? [] as $stat)
                     <div>
-                        <div class="text-3xl md:text-5xl font-bold dark:text-white text-black mb-1 tracking-tight stat-counter" data-target="{{ $stat['value'] }}">{{ $stat['value'] }}</div>
-                        <div class="font-mono text-[9px] md:text-[10px] text-zinc-500 tracking-wider uppercase">
+                        <div class="text-2xl sm:text-3xl md:text-5xl font-bold dark:text-white text-black mb-1 tracking-tight stat-counter" data-target="{{ $stat['value'] }}">{{ $stat['value'] }}</div>
+                        <div class="font-mono text-[8.5px] sm:text-[9px] md:text-[10px] text-zinc-500 tracking-wider uppercase leading-snug">
                             <span class="lang-en">{{ $stat['label_en'] }}</span>
                             <span class="lang-id">{{ $stat['label_id'] ?? $stat['label_en'] }}</span>
                         </div>
@@ -213,16 +213,16 @@
                     @empty
                     <!-- Fallback if empty -->
                     <div>
-                        <div class="text-3xl md:text-5xl font-bold dark:text-white text-black mb-1 tracking-tight">5+</div>
-                        <div class="font-mono text-[9px] md:text-[10px] text-zinc-500 tracking-wider uppercase">YEARS EXPERIENCE</div>
+                        <div class="text-2xl sm:text-3xl md:text-5xl font-bold dark:text-white text-black mb-1 tracking-tight">5+</div>
+                        <div class="font-mono text-[8.5px] sm:text-[9px] md:text-[10px] text-zinc-500 tracking-wider uppercase leading-snug">YEARS EXPERIENCE</div>
                     </div>
                     <div>
-                        <div class="text-3xl md:text-5xl font-bold dark:text-white text-black mb-1 tracking-tight">54+</div>
-                        <div class="font-mono text-[9px] md:text-[10px] text-zinc-500 tracking-wider uppercase">PROJECTS FINISHED</div>
+                        <div class="text-2xl sm:text-3xl md:text-5xl font-bold dark:text-white text-black mb-1 tracking-tight">54+</div>
+                        <div class="font-mono text-[8.5px] sm:text-[9px] md:text-[10px] text-zinc-500 tracking-wider uppercase leading-snug">PROJECTS FINISHED</div>
                     </div>
                     <div>
-                        <div class="text-3xl md:text-5xl font-bold dark:text-white text-black mb-1 tracking-tight">24+</div>
-                        <div class="font-mono text-[9px] md:text-[10px] text-zinc-500 tracking-wider uppercase">HAPPY CLIENTS</div>
+                        <div class="text-2xl sm:text-3xl md:text-5xl font-bold dark:text-white text-black mb-1 tracking-tight">24+</div>
+                        <div class="font-mono text-[8.5px] sm:text-[9px] md:text-[10px] text-zinc-500 tracking-wider uppercase leading-snug">HAPPY CLIENTS</div>
                     </div>
                     @endforelse
                 </div>
@@ -396,28 +396,28 @@
                             <div class="font-mono text-[10px] text-zinc-500 tracking-widest uppercase">{{ $project['category'] ?? 'WEB PLATFORM' }}</div>
                             <div class="font-bold text-sm dark:text-zinc-300 text-zinc-700">{{ $project['year'] ?? '2024' }}</div>
                         </div>
-                        <h3 class="text-3xl font-bold dark:text-white text-black mb-4">
+                        <h3 class="text-2xl sm:text-3xl font-bold dark:text-white text-black mb-3 sm:mb-4">
                             <span class="lang-en">{{ $project['title_en'] }}</span>
                             <span class="lang-id">{{ $project['title_id'] ?? $project['title_en'] }}</span>
                         </h3>
-                        <p class="dark:text-zinc-400 text-zinc-600 text-sm mb-8 leading-relaxed">
+                        <p class="dark:text-zinc-400 text-zinc-600 text-sm mb-6 sm:mb-8 leading-relaxed">
                             <span class="lang-en">{{ $project['description_en'] }}</span>
                             <span class="lang-id">{{ $project['description_id'] ?? $project['description_en'] }}</span>
                         </p>
-                        <div class="mt-auto flex justify-between items-end">
-                            <div class="flex gap-2 flex-wrap max-w-[60%]">
+                        <div class="mt-auto flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 pt-2">
+                            <div class="flex gap-2 flex-wrap sm:max-w-[60%]">
                                 @if(!empty($project['tags']))
                                     @foreach(explode(',', $project['tags']) as $tag)
                                     <span class="dark:bg-[#1a1a1a] bg-zinc-100 dark:text-zinc-300 text-zinc-700 font-mono text-[10px] px-3 py-1.5 rounded-full">{{ trim($tag) }}</span>
                                     @endforeach
                                 @endif
                             </div>
-                            <div class="flex gap-2">
-                                <a href="{{ !empty($project['id']) ? route('projects.show', $project['id']) : '#' }}" class="backdrop-blur-md dark:bg-emerald-500/20 bg-emerald-500/15 border border-emerald-500/40 dark:text-emerald-300 text-emerald-700 hover:bg-emerald-500/30 rounded-xl text-xs font-bold px-4 py-2.5 flex items-center gap-2 transition-all shadow-sm">
+                            <div class="flex gap-2 w-full sm:w-auto">
+                                <a href="{{ !empty($project['id']) ? route('projects.show', $project['id']) : '#' }}" class="flex-1 sm:flex-initial justify-center whitespace-nowrap backdrop-blur-md dark:bg-emerald-500/20 bg-emerald-500/15 border border-emerald-500/40 dark:text-emerald-300 text-emerald-700 hover:bg-emerald-500/30 rounded-xl text-xs font-bold px-4 py-2.5 flex items-center gap-2 transition-all shadow-sm">
                                     CASE STUDY &rarr;
                                 </a>
                                 @if(!empty($project['action_icon']))
-                                <a href="{{ $project['link'] }}" target="_blank" class="dark:bg-[#1a1a1a] bg-zinc-100 border dark:border-white/10 border-black/10 rounded-xl dark:text-zinc-300 text-zinc-700 dark:hover:text-white hover:text-black px-3 py-2.5 flex items-center justify-center transition-colors">
+                                <a href="{{ $project['link'] }}" target="_blank" class="dark:bg-[#1a1a1a] bg-zinc-100 border dark:border-white/10 border-black/10 rounded-xl dark:text-zinc-300 text-zinc-700 dark:hover:text-white hover:text-black px-3 py-2.5 flex items-center justify-center transition-colors shrink-0">
                                     {!! $project['action_icon'] !!}
                                 </a>
                                 @endif

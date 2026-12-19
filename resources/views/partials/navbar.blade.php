@@ -14,10 +14,10 @@
         <nav id="site-navbar" class="pointer-events-auto flex flex-col lg:flex-row items-center justify-between gap-4 transition-all duration-300 rounded-2xl lg:rounded-full border border-transparent px-0 py-1">
             <!-- Left: Brand & Mobile Actions -->
             <div class="flex items-center justify-between w-full lg:w-auto">
-                <a href="/" class="flex items-center gap-3">
-                    <div class="w-3 h-3 dark:bg-white bg-black hidden sm:block"></div>
-                    <span class="font-bold dark:text-white text-black tracking-widest text-[12px] sm:text-sm md:text-base lg:text-lg uppercase">{{ $data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR' }}</span>
-                    <span class="dark:text-zinc-600 text-zinc-400 font-mono text-[10px] tracking-widest ml-2 hidden xl:inline-block">/ ARCH.01 // SYSTEM</span>
+                <a href="/" class="flex items-center gap-3 min-w-0">
+                    <div class="w-3 h-3 dark:bg-white bg-black hidden sm:block shrink-0"></div>
+                    <span class="font-bold dark:text-white text-black tracking-wider sm:tracking-widest text-[11px] sm:text-sm md:text-base lg:text-lg uppercase truncate">{{ $data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR' }}</span>
+                    <span class="dark:text-zinc-600 text-zinc-400 font-mono text-[10px] tracking-widest ml-2 hidden xl:inline-block shrink-0">/ ARCH.01 // SYSTEM</span>
                 </a>
 
                 <div class="flex items-center gap-2 lg:hidden">
