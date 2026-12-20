@@ -8,21 +8,21 @@
         </div>
         <div id="cmd-palette-list" class="max-h-[55vh] overflow-y-auto p-2 space-y-1"></div>
         <div class="px-4 py-2.5 border-t dark:border-white/10 border-black/10 flex items-center justify-between text-[10px] font-mono text-zinc-500">
-            <span>↑↓ Navigate · ↵ Open</span>
-            <span>ARCH.01 // COMMAND PALETTE</span>
+            <span>↑↓ Navigate · ↵ Open · Esc Close</span>
+            <span id="cmd-footer-hint">Ctrl+K / Alt+K / /</span>
         </div>
     </div>
 </div>
 
 @php
     $cmdItems = [
-        ['group' => 'NAV', 'label' => 'Home / About', 'hint' => '/#about', 'url' => '/#about'],
-        ['group' => 'NAV', 'label' => 'Technical Skills', 'hint' => '/#skills', 'url' => '/#skills'],
-        ['group' => 'NAV', 'label' => 'Experience & Education', 'hint' => '/#experience', 'url' => '/#experience'],
-        ['group' => 'NAV', 'label' => 'Featured Portfolio', 'hint' => '/#portfolio', 'url' => '/#portfolio'],
-        ['group' => 'NAV', 'label' => 'Services & Scope Estimator', 'hint' => '/#services', 'url' => '/#services'],
-        ['group' => 'NAV', 'label' => 'Client Testimonials', 'hint' => '/#testimonials', 'url' => '/#testimonials'],
-        ['group' => 'NAV', 'label' => 'Start a Collaboration / Contact', 'hint' => '/#contact', 'url' => '/#contact'],
+        ['group' => 'NAV', 'label' => 'Home / About', 'hint' => 'Section · Top', 'section' => 'about'],
+        ['group' => 'NAV', 'label' => 'Technical Skills', 'hint' => 'Section · Skills', 'section' => 'skills'],
+        ['group' => 'NAV', 'label' => 'Experience & Education', 'hint' => 'Section · Experience', 'section' => 'experience'],
+        ['group' => 'NAV', 'label' => 'Featured Portfolio', 'hint' => 'Section · Portfolio', 'section' => 'portfolio'],
+        ['group' => 'NAV', 'label' => 'Services & Scope Estimator', 'hint' => 'Section · Services', 'section' => 'services'],
+        ['group' => 'NAV', 'label' => 'Client Testimonials', 'hint' => 'Section · Reviews', 'section' => 'testimonials'],
+        ['group' => 'NAV', 'label' => 'Start a Collaboration / Contact', 'hint' => 'Section · Contact', 'section' => 'contact'],
         ['group' => 'PAGE', 'label' => 'Engineering Notes & Blog', 'hint' => '/notes', 'url' => route('notes.index')],
         ['group' => 'PAGE', 'label' => 'Certificates & Awards Vault', 'hint' => '/certificates', 'url' => route('certificates.index')],
         ['group' => 'PAGE', 'label' => 'Developer Journey Timeline', 'hint' => '/journey', 'url' => route('journey')],
@@ -98,6 +98,31 @@
         });
     }
 
+    function navigateToHomeSection(sectionId) {
+        if (!sectionId) return;
+        const isHome = window.location.pathname === '/' || window.location.pathname === '';
+        if (isHome) {
+            if (sectionId === 'about') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                const targetEl = document.getElementById(sectionId);
+                if (targetEl) {
+                    const headerWrap = document.getElementById('site-navbar-wrap');
+                    const navOffset = (headerWrap ? headerWrap.offsetHeight : 88) + 18;
+                    const top = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - navOffset);
+                    window.scrollTo({ top, behavior: 'smooth' });
+                }
+            }
+            if (window.location.hash) {
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+        } else {
+            sessionStorage.setItem('scrollToSection', sectionId);
+            window.location.href = '/';
+        }
+    }
+    window.navigateToHomeSection = navigateToHomeSection;
+
     function executeItem(item) {
         if (!item) return;
         closePalette();
@@ -107,6 +132,8 @@
             toggleLang();
         } else if (item.action === 'copy_email') {
             navigator.clipboard?.writeText(contactEmail);
+        } else if (item.section) {
+            navigateToHomeSection(item.section);
         } else if (item.url) {
             window.location.href = item.url;
         }
@@ -133,9 +160,15 @@
         overlay.classList.remove('flex');
     }
 
-    document.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    window.addEventListener('keydown', (e) => {
+        const tag = (e.target?.tagName || '').toLowerCase();
+        const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable;
+        const isPaletteShortcut = ((e.ctrlKey || e.metaKey || e.altKey) && e.key.toLowerCase() === 'k')
+            || (!isTyping && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === '/');
+
+        if (isPaletteShortcut) {
             e.preventDefault();
+            e.stopPropagation();
             const { overlay } = getEls();
             if (overlay && overlay.classList.contains('hidden')) {
                 window.openCommandPalette();
@@ -162,7 +195,7 @@
             e.preventDefault();
             executeItem(filtered[activeIdx]);
         }
-    });
+    }, true);
 
     document.addEventListener('DOMContentLoaded', () => {
         const { overlay, input } = getEls();
@@ -170,6 +203,14 @@
             overlay.addEventListener('click', (e) => {
                 if (e.target === overlay) closePalette();
             });
+        }
+        const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+        document.querySelectorAll('.cmd-shortcut-label').forEach(el => {
+            el.textContent = isMac ? '⌘K' : 'Ctrl+K';
+        });
+        const footerHint = document.getElementById('cmd-footer-hint');
+        if (footerHint) {
+            footerHint.textContent = isMac ? '⌘K / /' : 'Ctrl+K · Alt+K · /';
         }
         if (input) {
             input.addEventListener('input', () => {
@@ -181,6 +222,17 @@
                 render();
             });
         }
+    });
+
+    // Intercept any /#section links globally so URL bar stays clean without #hash
+    document.addEventListener('click', (e) => {
+        const anchor = e.target.closest('a[href^="/#"]');
+        if (!anchor) return;
+        const href = anchor.getAttribute('href') || '';
+        const sec = href.replace('/#', '').trim();
+        if (!sec) return;
+        e.preventDefault();
+        navigateToHomeSection(sec);
     });
 })();
 </script>

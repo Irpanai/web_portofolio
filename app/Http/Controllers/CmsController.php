@@ -405,6 +405,12 @@ class CmsController extends Controller
                         'chat_id' => $chatId,
                         'text' => $text,
                         'parse_mode' => 'HTML',
+                        'reply_markup' => [
+                            'inline_keyboard' => [[
+                                ['text' => '✅ ACC / Approve', 'callback_data' => "testi:approved:{$testimonial->id}"],
+                                ['text' => '❌ Reject', 'callback_data' => "testi:rejected:{$testimonial->id}"],
+                            ]],
+                        ],
                     ]);
                 }
             } catch (\Throwable $e) {

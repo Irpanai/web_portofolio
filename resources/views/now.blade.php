@@ -43,7 +43,7 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Current Focus -->
-            <section class="dark:bg-[#121212] bg-white border dark:border-white/15 border-black/10 rounded-2xl p-6 md:p-8">
+            <section class="dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-2xl p-6 md:p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
                 <div class="font-mono text-[10px] text-emerald-500 tracking-widest uppercase mb-4">01 // CURRENT FOCUS</div>
                 <ul class="space-y-3 text-sm dark:text-zinc-300 text-zinc-700 leading-relaxed lang-en">
                     @foreach($nowData['focus_en'] ?? [] as $item)
@@ -58,7 +58,7 @@
             </section>
 
             <!-- Recent Changelog -->
-            <section class="dark:bg-[#121212] bg-white border dark:border-white/15 border-black/10 rounded-2xl p-6 md:p-8">
+            <section class="dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-2xl p-6 md:p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
                 <div class="font-mono text-[10px] text-emerald-500 tracking-widest uppercase mb-4">02 // SYSTEM CHANGELOG</div>
                 <div class="space-y-4">
                     @foreach($nowData['changelog'] ?? [] as $entry)
@@ -70,7 +70,6 @@
                 </div>
             </section>
         </div>
-    </main>
 
         @include('partials.footer', ['data' => $data])
     </main>

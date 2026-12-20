@@ -486,6 +486,7 @@
                         </div>
                         <div style="margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
                             <button type="button" onclick="testTelegramNotif()" class="btn btn-outline mono text-xs" style="padding: 6px 12px; border-color: #34d399; color: #34d399;">TEST TELEGRAM NOTIF</button>
+                            <button type="button" onclick="registerTelegramWebhook()" class="btn btn-outline mono text-xs" style="padding: 6px 12px; border-color: #3b82f6; color: #60a5fa;">SET TELEGRAM WEBHOOK</button>
                             <span id="telegram-test-status" class="mono text-xs text-muted"></span>
                         </div>
                         <p class="mono text-xs text-muted" style="margin-top: 10px;">
@@ -1452,6 +1453,27 @@
         }).then(r => r.json()).then(res => {
             if (statusEl) statusEl.textContent = res.success ? 'CACHE CLEARED!' : 'FAILED';
             setTimeout(() => { if (statusEl) statusEl.textContent = ''; }, 2500);
+        });
+    }
+
+    function registerTelegramWebhook() {
+        const statusEl = document.getElementById('telegram-test-status');
+        const token = document.getElementById('input-telegram-token')?.value || '';
+        if (statusEl) statusEl.textContent = 'REGISTERING WEBHOOK...';
+        fetch('/dashboard/telegram/set-webhook', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify({ token })
+        }).then(r => r.json()).then(res => {
+            if (statusEl) {
+                statusEl.style.color = res.success ? '#34d399' : '#ef4444';
+                statusEl.textContent = res.message || (res.success ? 'Webhook active!' : 'Failed');
+            }
+        }).catch(() => {
+            if (statusEl) statusEl.textContent = 'Network error';
         });
     }
 

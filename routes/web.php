@@ -4,6 +4,7 @@ use App\Http\Controllers\AiChatController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CmsController;
 use App\Http\Controllers\InquiryController;
+use App\Http\Controllers\TelegramWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [CmsController::class, 'index']);
@@ -29,6 +30,7 @@ Route::view('/offline', 'offline')->name('offline');
 Route::post('/inquiry', [InquiryController::class, 'store'])->name('inquiry.store');
 Route::post('/testimonials', [CmsController::class, 'submitTestimonial'])->middleware('throttle:10,1')->name('testimonials.store');
 Route::post('/chat', [AiChatController::class, 'chat'])->middleware('throttle:25,1')->name('ai.chat');
+Route::post('/telegram/webhook', [TelegramWebhookController::class, 'handle'])->name('telegram.webhook');
 
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login')->middleware('guest');
 Route::post('/login', [AuthController::class, 'login'])->middleware('guest');
@@ -40,6 +42,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/dashboard/analytics/reset', [CmsController::class, 'resetAnalytics'])->name('dashboard.analytics.reset');
     Route::post('/dashboard/cache/clear', [CmsController::class, 'clearCache'])->name('dashboard.cache.clear');
     Route::post('/dashboard/test-telegram', [CmsController::class, 'testTelegram'])->name('dashboard.test.telegram');
+    Route::post('/dashboard/telegram/set-webhook', [TelegramWebhookController::class, 'setWebhook'])->name('dashboard.telegram.webhook');
     Route::get('/dashboard/export-json', [CmsController::class, 'exportJson'])->name('dashboard.export');
     Route::post('/dashboard/import-json', [CmsController::class, 'importJson'])->name('dashboard.import');
     Route::post('/dashboard/upload-image', [CmsController::class, 'uploadImage'])->name('dashboard.upload.image');

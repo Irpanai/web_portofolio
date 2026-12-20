@@ -1042,7 +1042,6 @@
                 <a href="#skills" onclick="toggleMobileMenu()" class="dark:text-zinc-300 text-zinc-700 hover:text-black dark:hover:text-white transition-colors border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Skills</span><span class="lang-id">Keahlian</span></a>
                 <a href="#experience" onclick="toggleMobileMenu()" class="dark:text-zinc-300 text-zinc-700 hover:text-black dark:hover:text-white transition-colors border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Experience</span><span class="lang-id">Pengalaman</span></a>
                 <a href="#portfolio" onclick="toggleMobileMenu()" class="dark:text-zinc-300 text-zinc-700 hover:text-black dark:hover:text-white transition-colors border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Portfolio</span><span class="lang-id">Portofolio</span></a>
-                <a href="#services" onclick="toggleMobileMenu()" class="dark:text-zinc-300 text-zinc-700 hover:text-black dark:hover:text-white transition-colors border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Services</span><span class="lang-id">Layanan</span></a>
                 <a href="#contact" onclick="toggleMobileMenu()" class="dark:text-zinc-300 text-zinc-700 hover:text-black dark:hover:text-white transition-colors border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Contact</span><span class="lang-id">Kontak</span></a>
                 <a href="{{ route('journey') }}" onclick="toggleMobileMenu()" class="dark:text-zinc-300 text-zinc-700 hover:text-black dark:hover:text-white transition-colors border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Journey</span><span class="lang-id">Perjalanan</span></a>
                 <a href="{{ route('notes.index') }}" onclick="toggleMobileMenu()" class="dark:text-zinc-300 text-zinc-700 hover:text-black dark:hover:text-white transition-colors border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Notes</span><span class="lang-id">Catatan</span></a>
@@ -1549,6 +1548,48 @@
                 navigator.serviceWorker.register('/sw.js').catch(() => {});
             });
         }
+
+        // Smooth scroll for in-page #anchor links & cross-page section jumps without #hash in URL
+        (function () {
+            const pendingSection = sessionStorage.getItem('scrollToSection') || (window.location.hash ? window.location.hash.replace('#', '') : '');
+            if (pendingSection) {
+                sessionStorage.removeItem('scrollToSection');
+                const runScroll = () => {
+                    if (typeof window.navigateToHomeSection === 'function') {
+                        window.navigateToHomeSection(pendingSection);
+                    }
+                };
+                if (document.readyState === 'complete') {
+                    setTimeout(runScroll, 80);
+                } else {
+                    window.addEventListener('load', () => setTimeout(runScroll, 80));
+                }
+            }
+        })();
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            if (anchor.hasAttribute('data-nav-section')) return;
+            anchor.addEventListener('click', (e) => {
+                const hash = anchor.getAttribute('href');
+                if (!hash || hash === '#') return;
+                if (hash === '#about') {
+                    e.preventDefault();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    return;
+                }
+                const target = document.querySelector(hash);
+                if (target) {
+                    e.preventDefault();
+                    const headerWrap = document.getElementById('site-navbar-wrap');
+                    const navOffset = (headerWrap ? headerWrap.offsetHeight : 88) + 18;
+                    const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - navOffset);
+                    window.scrollTo({ top, behavior: 'smooth' });
+                    if (window.location.hash) {
+                        history.replaceState(null, '', window.location.pathname + window.location.search);
+                    }
+                }
+            });
+        });
 
         function toggleReviewForm() {
             const panel = document.getElementById('testimonial-submit-panel');

@@ -25,7 +25,7 @@
                 </a>
 
                 <div class="flex items-center gap-2 lg:hidden">
-                    <button type="button" onclick="openCommandPalette()" aria-label="Open command palette" class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 dark:text-zinc-400 text-zinc-500 dark:hover:text-white hover:text-black px-2.5 h-8 rounded-full flex items-center justify-center font-mono text-[10px] transition-colors shadow-sm cursor-pointer">⌘K</button>
+                    <button type="button" onclick="openCommandPalette()" aria-label="Open command palette" class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 dark:text-zinc-400 text-zinc-500 dark:hover:text-white hover:text-black px-2.5 h-8 rounded-full flex items-center justify-center font-mono text-[10px] transition-colors shadow-sm cursor-pointer cmd-shortcut-label">Ctrl+K</button>
                     <button onclick="toggleTheme()" aria-label="Toggle theme" class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 dark:text-zinc-400 text-zinc-500 dark:hover:text-white hover:text-black w-8 h-8 rounded-full flex items-center justify-center transition-colors shadow-sm cursor-pointer">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
                     </button>
@@ -49,9 +49,6 @@
                 <a href="{{ $prefix }}#portfolio" data-nav-section="portfolio" class="{{ $isProject ? $activeClass : $inactiveClass }}">
                     <span class="lang-en">Portfolio</span><span class="lang-id">Portofolio</span>
                 </a>
-                <a href="{{ $prefix }}#services" data-nav-section="services" class="{{ $inactiveClass }}">
-                    <span class="lang-en">Services</span><span class="lang-id">Layanan</span>
-                </a>
                 <a href="{{ $prefix }}#contact" data-nav-section="contact" class="{{ $inactiveClass }}">
                     <span class="lang-en">Contact</span><span class="lang-id">Kontak</span>
                 </a>
@@ -63,7 +60,7 @@
             <!-- Right: Actions (Desktop) -->
             <div class="hidden lg:flex items-center gap-3">
                 <button type="button" onclick="openCommandPalette()" aria-label="Open command palette" class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 dark:hover:bg-[#1a1a1a] hover:bg-zinc-50 dark:text-zinc-400 text-zinc-600 px-3 py-1.5 rounded-full text-[11px] font-mono flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer">
-                    <span>⌘K</span>
+                    <span class="cmd-shortcut-label">Ctrl+K</span>
                 </button>
                 <div class="dark:bg-[#121212] bg-white border dark:border-[#222] border-zinc-200 rounded-full p-1 flex text-xs font-mono cursor-pointer shadow-sm" onclick="toggleLang()">
                     <span id="lang-en-btn" class="dark:bg-white bg-black dark:text-black text-white px-3 py-1.5 rounded-full font-bold transition-colors">EN</span>
@@ -113,7 +110,7 @@
         const activeClasses = @json(explode(' ', $activeClass));
         const inactiveClasses = @json(explode(' ', $inactiveClass));
         const navLinks = Array.from(document.querySelectorAll('#desktop-nav-links a[data-nav-section]'));
-        const sectionIds = ['about', 'skills', 'experience', 'portfolio', 'services', 'contact'];
+        const sectionIds = ['about', 'skills', 'experience', 'portfolio', 'contact'];
         let currentActiveSection = 'about';
         let clickLockUntil = 0;
 
@@ -127,12 +124,30 @@
             });
         }
 
+        function scrollToSectionClean(targetId) {
+            if (targetId === 'about') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+            const targetEl = document.getElementById(targetId);
+            if (!targetEl) return;
+            const headerWrap = document.getElementById('site-navbar-wrap');
+            const navOffset = (headerWrap ? headerWrap.offsetHeight : 88) + 18;
+            const top = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - navOffset);
+            window.scrollTo({ top, behavior: 'smooth' });
+        }
+
         navLinks.forEach(link => {
-            link.addEventListener('click', () => {
+            link.addEventListener('click', (e) => {
                 const target = link.getAttribute('data-nav-section');
                 if (target) {
+                    e.preventDefault();
                     clickLockUntil = Date.now() + 850;
                     setActiveNav(target);
+                    scrollToSectionClean(target);
+                    if (window.location.hash) {
+                        history.replaceState(null, '', window.location.pathname + window.location.search);
+                    }
                 }
             });
         });
@@ -148,18 +163,7 @@
                 if (!el) continue;
                 const top = el.getBoundingClientRect().top + window.scrollY;
                 if (scrollPos >= top) {
-                    // On desktop, #services and #contact share the same row top; preserve explicit selection
-                    if (id === 'contact' && matched === 'services') {
-                        const servicesEl = document.getElementById('services');
-                        const servicesTop = servicesEl ? servicesEl.getBoundingClientRect().top + window.scrollY : top;
-                        if (Math.abs(top - servicesTop) < 30 && currentActiveSection === 'contact') {
-                            matched = 'contact';
-                        } else if (Math.abs(top - servicesTop) >= 30) {
-                            matched = 'contact';
-                        }
-                    } else {
-                        matched = id;
-                    }
+                    matched = id;
                 }
             }
 

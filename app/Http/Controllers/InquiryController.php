@@ -50,7 +50,7 @@ class InquiryController extends Controller
                 return;
             }
 
-            $text = "📩 <b>New Portfolio Inquiry</b>\n\n"
+            $text = "📩 <b>New Portfolio Inquiry #{$inquiry->id}</b>\n\n"
                 .'👤 <b>Name:</b> '.e($inquiry->name)."\n"
                 .'📧 <b>Email:</b> '.e($inquiry->email)."\n"
                 .'🏷 <b>Scope:</b> '.e($inquiry->category ?: 'General')."\n\n"
@@ -60,6 +60,13 @@ class InquiryController extends Controller
                 'chat_id' => $chatId,
                 'text' => $text,
                 'parse_mode' => 'HTML',
+                'reply_markup' => [
+                    'inline_keyboard' => [[
+                        ['text' => '👀 Contacted', 'callback_data' => "inq:contacted:{$inquiry->id}"],
+                        ['text' => '🚀 In Progress', 'callback_data' => "inq:in_progress:{$inquiry->id}"],
+                        ['text' => '📦 Archive', 'callback_data' => "inq:archived:{$inquiry->id}"],
+                    ]],
+                ],
             ]);
         } catch (\Throwable $e) {
             Log::warning('Telegram inquiry notification failed: '.$e->getMessage());

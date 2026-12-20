@@ -363,9 +363,12 @@
                 <a href="/#skills" class="dark:text-zinc-300 text-zinc-700 border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Skills</span><span class="lang-id">Keahlian</span></a>
                 <a href="/#experience" class="dark:text-zinc-300 text-zinc-700 border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Experience</span><span class="lang-id">Pengalaman</span></a>
                 <a href="/#portfolio" class="dark:text-zinc-300 text-zinc-700 border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Portfolio</span><span class="lang-id">Portofolio</span></a>
-                <a href="/#services" class="dark:text-zinc-300 text-zinc-700 border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Services</span><span class="lang-id">Layanan</span></a>
                 <a href="/#contact" class="dark:text-zinc-300 text-zinc-700 border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Contact</span><span class="lang-id">Kontak</span></a>
                 <a href="{{ route('journey') }}" class="dark:text-white text-black font-semibold border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Journey</span><span class="lang-id">Perjalanan</span></a>
+                <a href="{{ route('notes.index') }}" class="dark:text-zinc-300 text-zinc-700 border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Notes</span><span class="lang-id">Catatan</span></a>
+                <a href="{{ route('book.show') }}" class="dark:text-emerald-400 text-emerald-600 font-semibold border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Schedule</span><span class="lang-id">Jadwal</span></a>
+                <a href="{{ route('certificates.index') }}" class="dark:text-zinc-300 text-zinc-700 border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Certificates</span><span class="lang-id">Sertifikat</span></a>
+                <a href="{{ route('card.show') }}" class="dark:text-zinc-300 text-zinc-700 border-b dark:border-[#222] border-zinc-100 pb-3"><span class="lang-en">Digital Card</span><span class="lang-id">Kartu Digital</span></a>
                 <a href="{{ route('cv.view') }}" target="_blank" class="dark:text-emerald-400 text-emerald-600 font-semibold pb-3"><span class="lang-en">View CV (PDF) &nearr;</span><span class="lang-id">Lihat CV (PDF) &nearr;</span></a>
             </div>
             <div class="mt-auto flex flex-col gap-4">

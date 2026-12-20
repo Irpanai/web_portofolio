@@ -28,6 +28,27 @@ class AiChatController extends Controller
         $startedAt = microtime(true);
         $userMessage = trim($validated['message']);
         $preferredLang = $validated['lang'] ?? 'id';
+        $result = $this->generateReply($userMessage, $preferredLang);
+
+        $logId = $this->recordChatLog($request, $userMessage, $result['reply'], $result['lang'], $result['source'], $startedAt);
+        $this->notifyTelegramHiringIntent($userMessage, $result['reply']);
+
+        return response()->json([
+            'success' => true,
+            'reply' => $result['reply'],
+            'lang' => $result['lang'],
+            'source' => $result['source'],
+            'log_id' => $logId,
+        ]);
+    }
+
+    /**
+     * Generate a portfolio AI reply (shared by web chat and Telegram bot).
+     *
+     * @return array{reply: string, lang: string, source: string}
+     */
+    public function generateReply(string $userMessage, string $preferredLang = 'id'): array
+    {
         $detectedLang = $this->detectLanguage($userMessage, $preferredLang);
         $context = $this->buildPortfolioContext();
 
@@ -45,30 +66,19 @@ class AiChatController extends Controller
         if (! empty($apiKey)) {
             $aiReply = $this->askGemini($apiKey, $userMessage, $detectedLang, $context);
             if ($aiReply !== null) {
-                $logId = $this->recordChatLog($request, $userMessage, $aiReply, $detectedLang, 'gemini', $startedAt);
-                $this->notifyTelegramHiringIntent($userMessage, $aiReply);
-
-                return response()->json([
-                    'success' => true,
+                return [
                     'reply' => $aiReply,
                     'lang' => $detectedLang,
                     'source' => 'gemini',
-                    'log_id' => $logId,
-                ]);
+                ];
             }
         }
 
-        $localReply = $this->localFallbackReply($userMessage, $detectedLang, $context);
-        $logId = $this->recordChatLog($request, $userMessage, $localReply, $detectedLang, 'local', $startedAt);
-        $this->notifyTelegramHiringIntent($userMessage, $localReply);
-
-        return response()->json([
-            'success' => true,
-            'reply' => $localReply,
+        return [
+            'reply' => $this->localFallbackReply($userMessage, $detectedLang, $context),
             'lang' => $detectedLang,
             'source' => 'local',
-            'log_id' => $logId,
-        ]);
+        ];
     }
 
     private function notifyTelegramHiringIntent(string $userMessage, string $botReply): void
