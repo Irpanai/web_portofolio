@@ -17,10 +17,10 @@
     <aside class="sidebar" id="cms-sidebar">
         <div class="sidebar-header">
             <div class="d-flex align-center gap-1">
-                <div style="width: 8px; height: 8px; background: white;"></div>
-                <h2 style="font-size: 14px; letter-spacing: 0.1em; font-weight: 700;">STUDIO //</h2>
+                <div style="width: 8px; height: 8px; border-radius: 2px; background: #10b981; box-shadow: 0 0 10px rgba(16, 185, 129, 0.65);"></div>
+                <h2 style="font-size: 14px; letter-spacing: 0.1em; font-weight: 700;">ARCH.01 // CMS</h2>
             </div>
-            <div class="mono text-muted text-xs mt-1" style="margin-top: 4px;">CMS STATE ENGINE</div>
+            <div class="mono text-muted text-xs mt-1" style="margin-top: 4px;">PORTFOLIO STATE ENGINE</div>
         </div>
         
         <nav class="sidebar-nav" style="overflow-y: auto;">
@@ -63,12 +63,15 @@
                 <a href="/" target="_blank" style="color: inherit;">PORTFOLIO &nearr;</a>
             </div>
             <div class="user-card">
-                <div class="avatar">MA</div>
+                <div class="avatar" style="border-color: rgba(16, 185, 129, 0.45); color: #34d399;">IA</div>
                 <div style="flex-grow: 1;">
                     <div style="font-size: 11px; font-weight: 500;">M. Irfan Akbar</div>
                     <div class="text-xs text-muted">SYS ADMIN</div>
                 </div>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-sec"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
+                    @csrf
+                    <button type="submit" title="Logout" class="btn btn-ghost" style="padding: 4px 8px; font-size: 10px; color: #ef4444;">LOGOUT</button>
+                </form>
             </div>
         </div>
     </aside>
