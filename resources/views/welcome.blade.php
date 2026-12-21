@@ -263,7 +263,7 @@
         </div>
         
         <!-- Skills Matrix Section -->
-        <div class="mt-32 mb-20" id="skills">
+        <div class="mt-20 md:mt-24 mb-14 md:mb-16" id="skills">
             <!-- Section Header -->
             <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-6" data-aos="fade-up">
                 <div>
@@ -326,7 +326,7 @@
         </div>
         
         <!-- Core Tooling Suite Section -->
-        <div class="interactive-card mb-24 dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-xl p-4 md:p-5 flex flex-col xl:flex-row items-center xl:justify-between gap-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+        <div class="interactive-card mb-14 md:mb-16 dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-xl p-4 md:p-5 flex flex-col xl:flex-row items-center xl:justify-between gap-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
             <div class="flex items-center gap-3 font-mono text-[10px] dark:text-zinc-400 text-zinc-500 tracking-widest uppercase shrink-0 w-full xl:w-auto">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
                 CORE TOOLING SUITE //
@@ -344,7 +344,7 @@
         </div>
 
         <!-- Featured Portfolio Section -->
-        <div class="mb-20" id="portfolio">
+        <div class="mb-10 md:mb-12" id="portfolio">
             <!-- Header -->
             <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-6">
                 <div>
@@ -433,7 +433,7 @@
             <!-- GitHub Live Telemetry Strip (Async Client-Side with 6h Cache) -->
             @php $ghUser = $githubUsername ?? 'Irpanai'; @endphp
             <div id="github-telemetry-card" data-username="{{ $ghUser }}" class="interactive-card mt-10 dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-2xl p-6 md:p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" data-aos="fade-up">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
                     <div>
                         <div class="font-mono text-[10px] dark:text-emerald-400 text-emerald-600 tracking-widest uppercase mb-1 flex items-center gap-2">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -446,20 +446,39 @@
                             </span>
                         </h3>
                     </div>
-                    <a href="https://github.com/{{ $ghUser }}" target="_blank" rel="noopener noreferrer" class="font-mono text-xs uppercase tracking-wider px-4 py-2 rounded-full dark:bg-emerald-500/15 bg-emerald-500/10 border border-emerald-500/35 dark:text-emerald-300 text-emerald-700 hover:bg-emerald-500/25 transition-all inline-flex items-center gap-2 self-start md:self-auto">
-                        <span class="lang-en">View GitHub Profile</span>
-                        <span class="lang-id">Lihat Profil GitHub</span>
-                        <span>&nearr;</span>
-                    </a>
+                    <div class="flex items-center gap-2 self-start md:self-auto flex-wrap">
+                        <button type="button" onclick="scrollGithubRepos(-1)" aria-label="Scroll Repositories Left" class="w-9 h-9 rounded-full dark:bg-white/[0.04] bg-black/[0.04] border dark:border-white/15 border-black/15 dark:text-zinc-300 text-zinc-700 hover:border-emerald-500/50 hover:text-emerald-400 flex items-center justify-center font-mono text-sm transition-all">
+                            &larr;
+                        </button>
+                        <button type="button" onclick="scrollGithubRepos(1)" aria-label="Scroll Repositories Right" class="w-9 h-9 rounded-full dark:bg-white/[0.04] bg-black/[0.04] border dark:border-white/15 border-black/15 dark:text-zinc-300 text-zinc-700 hover:border-emerald-500/50 hover:text-emerald-400 flex items-center justify-center font-mono text-sm transition-all">
+                            &rarr;
+                        </button>
+                        <a href="https://github.com/{{ $ghUser }}" target="_blank" rel="noopener noreferrer" class="font-mono text-xs uppercase tracking-wider px-4 py-2 rounded-full dark:bg-emerald-500/15 bg-emerald-500/10 border border-emerald-500/35 dark:text-emerald-300 text-emerald-700 hover:bg-emerald-500/25 transition-all inline-flex items-center gap-2">
+                            <span class="lang-en">View GitHub Profile</span>
+                            <span class="lang-id">Lihat Profil GitHub</span>
+                            <span>&nearr;</span>
+                        </a>
+                    </div>
                 </div>
-                <div id="github-repos-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+                <!-- Overall GitHub Language Distribution Bar -->
+                <div id="github-lang-summary" class="mb-6 hidden dark:bg-white/[0.02] bg-black/[0.02] border dark:border-white/10 border-black/10 rounded-xl p-4">
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <span class="font-mono text-[10px] uppercase tracking-widest dark:text-zinc-400 text-zinc-600">LANGUAGES BREAKDOWN // ACROSS PUBLIC REPOS</span>
+                        <span id="github-repo-count-pill" class="font-mono text-[10px] dark:text-emerald-400 text-emerald-600"></span>
+                    </div>
+                    <div id="github-lang-bar" class="w-full h-2.5 rounded-full overflow-hidden flex gap-0.5 dark:bg-zinc-900 bg-zinc-200 mb-3"></div>
+                    <div id="github-lang-legend" class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-mono"></div>
+                </div>
+
+                <div id="github-repos-grid" class="flex overflow-x-auto gap-4 pb-2 snap-x snap-mandatory scroll-smooth"></div>
             </div>
         </div>
         
     </div> <!-- End of main max-w container -->
 
     <!-- Unified Background Wrapper for Experience & Services (Edge-to-Edge) -->
-    <div class="w-full py-24 md:py-32 mt-20 mb-10 dark:bg-[#0a0a0a]/85 bg-zinc-100/85 border-y dark:border-[#222]/60 border-zinc-200/60 shadow-2xl relative z-10 overflow-hidden">
+    <div class="w-full py-14 md:py-16 mt-6 mb-8 dark:bg-[#0a0a0a]/85 bg-zinc-100/85 border-y dark:border-[#222]/60 border-zinc-200/60 shadow-2xl relative z-10 overflow-hidden">
         <!-- PCB Circuit & Architectural Blueprint Background SVG (Matching /journey) -->
         <svg class="absolute inset-0 w-full h-full opacity-[0.06] dark:opacity-[0.09] pointer-events-none z-0" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 1400">
             <defs>
@@ -522,7 +541,7 @@
         <div class="max-w-[1800px] mx-auto px-6 md:px-12 w-full relative z-10">
             
             <!-- Experience & Credentials Section -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-32" id="experience">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16 md:mb-20" id="experience">
             
             <!-- Left Column: Professional Experience -->
             <div class="flex flex-col gap-4">
@@ -610,7 +629,7 @@
         
         <!-- Testimonials & Endorsements Section -->
         @if(!empty($data['testimonials']))
-        <div class="mb-20" id="testimonials">
+        <div class="mb-16 md:mb-20" id="testimonials">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
                 <div>
                     <div class="font-mono text-[10px] text-emerald-500 tracking-widest uppercase mb-2">SOCIAL PROOF // ENDORSEMENTS</div>
@@ -1462,6 +1481,12 @@
             });
         })();
 
+        function scrollGithubRepos(direction) {
+            const gridEl = document.getElementById('github-repos-grid');
+            if (!gridEl) return;
+            gridEl.scrollBy({ left: direction * 350, behavior: 'smooth' });
+        }
+
         // Async GitHub Live Telemetry (6h localStorage cache, non-blocking TTFB)
         (function () {
             const card = document.getElementById('github-telemetry-card');
@@ -1469,30 +1494,120 @@
             const username = card.dataset.username || 'Irpanai';
             const metaEl = document.getElementById('github-meta-stats');
             const gridEl = document.getElementById('github-repos-grid');
-            const cacheKey = 'irfan_github_stats_' + username;
+            const langSummaryEl = document.getElementById('github-lang-summary');
+            const langBarEl = document.getElementById('github-lang-bar');
+            const langLegendEl = document.getElementById('github-lang-legend');
+            const countPillEl = document.getElementById('github-repo-count-pill');
+            const cacheKey = 'irfan_github_stats_v2_' + username;
+
+            const langColors = {
+                Blade: '#f7523f',
+                PHP: '#4F5D95',
+                JavaScript: '#f1e05a',
+                TypeScript: '#3178c6',
+                Python: '#3572A5',
+                Dart: '#00B4AB',
+                HTML: '#e34c26',
+                CSS: '#563d7c',
+                Vue: '#41b883',
+                'C++': '#f34b7d',
+                C: '#555555',
+                Shell: '#89e051',
+                Jupyter: '#DA5B0B',
+                Code: '#10b981'
+            };
+
+            function esc(str) {
+                return String(str || '').replace(/[&<>"']/g, m => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[m]));
+            }
+
+            function smartDescription(repo) {
+                if (repo.description && repo.description.trim() !== '') {
+                    return repo.description.trim();
+                }
+                const n = (repo.name || '').toLowerCase();
+                if (n.includes('porto') || n.includes('portfolio')) {
+                    return 'Personal full-stack portfolio & dynamic CMS built with Laravel, Tailwind CSS, AI assistant, and serverless optimization.';
+                }
+                if (n.includes('ai-agent') || n.includes('agent') || n.includes('bot')) {
+                    return 'Autonomous AI agent & workflow automation experiment powered by modern LLM APIs and tool orchestration.';
+                }
+                if (n.includes('iot') || n.includes('esp32') || n.includes('smart') || n.includes('fuzzy')) {
+                    return 'IoT telemetry & intelligent control system bridging microcontroller sensors with real-time web monitoring.';
+                }
+                if (n.includes('laravel') || n.includes('si') || n.includes('absensi') || n.includes('web')) {
+                    return 'Full-stack web application featuring modular MVC architecture, REST APIs, and responsive user interface.';
+                }
+                if (n === 'main' || n === username.toLowerCase()) {
+                    return 'Core repository, profile configuration, and reusable engineering templates & utilities.';
+                }
+                const lang = repo.language && repo.language !== 'Code' ? repo.language : 'software';
+                return `Open-source ${lang} project implementing clean architecture, modular utilities, and practical problem solving.`;
+            }
+
+            function getColor(lang) {
+                return langColors[lang] || '#10b981';
+            }
 
             function renderGithub(data) {
                 if (metaEl) {
                     metaEl.textContent = `• ${data.public_repos ?? 0} Public Repos • ${data.followers ?? 0} Followers`;
                 }
+                if (countPillEl && Array.isArray(data.repos)) {
+                    countPillEl.textContent = `SHOWING ${data.repos.length} REPOSITORIES (SCROLL →)`;
+                }
+
+                if (langSummaryEl && langBarEl && langLegendEl && Array.isArray(data.languages) && data.languages.length > 0) {
+                    langSummaryEl.classList.remove('hidden');
+                    langBarEl.innerHTML = data.languages.map(l =>
+                        `<div title="${esc(l.name)} ${l.pct}%" style="width: ${l.pct}%; background-color: ${getColor(l.name)};" class="h-full transition-all duration-500"></div>`
+                    ).join('');
+                    langLegendEl.innerHTML = data.languages.map(l =>
+                        `<span class="inline-flex items-center gap-1.5 dark:text-zinc-300 text-zinc-700">
+                            <span class="w-2 h-2 rounded-full inline-block" style="background-color: ${getColor(l.name)};"></span>
+                            <span class="font-semibold">${esc(l.name)}</span>
+                            <span class="dark:text-zinc-500 text-zinc-500">${l.pct}%</span>
+                        </span>`
+                    ).join('');
+                }
+
                 if (gridEl && Array.isArray(data.repos)) {
-                    gridEl.innerHTML = data.repos.map(r => `
-                        <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="dark:bg-white/[0.03] bg-black/[0.03] border dark:border-white/10 border-black/10 hover:border-emerald-500/40 rounded-xl p-4 flex flex-col justify-between transition-all group">
+                    gridEl.innerHTML = data.repos.map(r => {
+                        const langs = Array.isArray(r.langs) && r.langs.length > 0
+                            ? r.langs
+                            : [{ name: r.language || 'Code', pct: 100 }];
+                        const miniBar = `<div class="w-full h-1.5 rounded-full overflow-hidden flex gap-0.5 dark:bg-zinc-900 bg-zinc-200 mb-2">
+                            ${langs.map(l => `<div style="width:${l.pct}%; background:${getColor(l.name)};" class="h-full"></div>`).join('')}
+                        </div>`;
+                        const miniLegend = langs.slice(0, 3).map(l =>
+                            `<span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full" style="background:${getColor(l.name)};"></span>${esc(l.name)} ${l.pct}%</span>`
+                        ).join('<span class="mx-1 opacity-40">·</span>');
+
+                        return `
+                        <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" class="min-w-[285px] sm:min-w-[330px] max-w-[340px] shrink-0 snap-start dark:bg-white/[0.03] bg-black/[0.03] border dark:border-white/10 border-black/10 hover:border-emerald-500/40 rounded-xl p-4 flex flex-col justify-between transition-all group">
                             <div>
-                                <div class="flex items-center justify-between gap-2 mb-1.5">
-                                    <span class="font-mono text-xs font-bold dark:text-white text-black group-hover:text-emerald-400 transition-colors truncate">${r.name}</span>
-                                    <span class="font-mono text-[10px] dark:text-zinc-400 text-zinc-500 shrink-0">&starf; ${r.stars}</span>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="font-mono text-xs font-bold dark:text-white text-black group-hover:text-emerald-400 transition-colors truncate">${esc(r.name)}</span>
+                                    <div class="flex items-center gap-2 font-mono text-[10px] dark:text-zinc-400 text-zinc-500 shrink-0">
+                                        <span>&starf; ${r.stars}</span>
+                                        ${r.forks > 0 ? `<span>&#9095; ${r.forks}</span>` : ''}
+                                    </div>
                                 </div>
-                                <p class="text-xs dark:text-zinc-400 text-zinc-600 line-clamp-2 leading-relaxed">
-                                    ${r.description || 'Repository source code & implementation.'}
+                                <p class="text-xs dark:text-zinc-400 text-zinc-600 line-clamp-3 leading-relaxed mb-3">
+                                    ${esc(smartDescription(r))}
                                 </p>
                             </div>
-                            <div class="mt-3 pt-2.5 border-t dark:border-white/10 border-black/10 font-mono text-[10px] dark:text-emerald-400 text-emerald-600 flex justify-between items-center">
-                                <span>${r.language || 'Code'}</span>
-                                <span>&nearr;</span>
+                            <div class="pt-2.5 border-t dark:border-white/10 border-black/10">
+                                ${miniBar}
+                                <div class="font-mono text-[10px] dark:text-zinc-300 text-zinc-700 flex justify-between items-center gap-2">
+                                    <div class="truncate">${miniLegend}</div>
+                                    <span class="dark:text-emerald-400 text-emerald-600 shrink-0">&nearr;</span>
+                                </div>
                             </div>
-                        </a>
-                    `).join('');
+                        </a>`;
+                    }).join('');
                 }
             }
 
@@ -1504,30 +1619,83 @@
                 }
             } catch (e) {}
 
-            function loadGithubTelemetry() {
-                Promise.all([
-                    fetch(`https://api.github.com/users/${encodeURIComponent(username)}`).then(r => r.ok ? r.json() : null),
-                    fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=3`).then(r => r.ok ? r.json() : [])
-                ]).then(([user, repos]) => {
-                    if (!user) return;
+            async function loadGithubTelemetry() {
+                try {
+                    const [userRes, reposRes] = await Promise.all([
+                        fetch(`https://api.github.com/users/${encodeURIComponent(username)}`),
+                        fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=100`)
+                    ]);
+                    const user = userRes.ok ? await userRes.json() : null;
+                    const reposRaw = reposRes.ok ? await reposRes.json() : [];
+                    if (!user || !Array.isArray(reposRaw)) return;
+
+                    // Fetch language bytes for up to 10 most recent repos
+                    const sampleRepos = reposRaw.slice(0, 10);
+                    const langResponses = await Promise.all(
+                        sampleRepos.map(r =>
+                            fetch(r.languages_url)
+                                .then(res => res.ok ? res.json() : null)
+                                .catch(() => null)
+                        )
+                    );
+
+                    const totalLangBytes = {};
+                    const repoLangMap = {};
+
+                    sampleRepos.forEach((r, idx) => {
+                        const langObj = langResponses[idx];
+                        if (langObj && typeof langObj === 'object' && Object.keys(langObj).length > 0) {
+                            const sum = Object.values(langObj).reduce((a, b) => a + b, 0);
+                            const list = Object.entries(langObj)
+                                .sort((a, b) => b[1] - a[1])
+                                .map(([name, bytes]) => {
+                                    totalLangBytes[name] = (totalLangBytes[name] || 0) + bytes;
+                                    return { name, pct: Math.max(1, Math.round((bytes / sum) * 1000) / 10) };
+                                });
+                            repoLangMap[r.name] = list.slice(0, 4);
+                        }
+                    });
+
+                    // Fallback to repo primary language if language bytes unavailable
+                    if (Object.keys(totalLangBytes).length === 0) {
+                        reposRaw.forEach(r => {
+                            const lang = r.language || 'Code';
+                            totalLangBytes[lang] = (totalLangBytes[lang] || 0) + 1;
+                        });
+                    }
+
+                    const grandTotal = Object.values(totalLangBytes).reduce((a, b) => a + b, 0) || 1;
+                    const sortedLangs = Object.entries(totalLangBytes).sort((a, b) => b[1] - a[1]);
+                    const topLangs = sortedLangs.slice(0, 6).map(([name, val]) => ({
+                        name,
+                        pct: Math.round((val / grandTotal) * 1000) / 10
+                    }));
+                    const othersVal = sortedLangs.slice(6).reduce((acc, [, val]) => acc + val, 0);
+                    if (othersVal > 0) {
+                        topLangs.push({ name: 'Other', pct: Math.round((othersVal / grandTotal) * 1000) / 10 });
+                    }
+
                     const payload = {
-                        public_repos: user.public_repos ?? 0,
+                        public_repos: user.public_repos ?? reposRaw.length,
                         followers: user.followers ?? 0,
-                        repos: Array.isArray(repos) ? repos.slice(0, 3).map(r => ({
+                        languages: topLangs,
+                        repos: reposRaw.map(r => ({
                             name: r.name || '',
                             description: r.description || '',
                             language: r.language || 'Code',
+                            langs: repoLangMap[r.name] || [{ name: r.language || 'Code', pct: 100 }],
                             stars: r.stargazers_count || 0,
+                            forks: r.forks_count || 0,
                             url: r.html_url || `https://github.com/${username}`
-                        })) : []
+                        }))
                     };
                     try {
                         localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: payload }));
                     } catch (e) {}
                     renderGithub(payload);
-                }).catch(() => {
+                } catch (e) {
                     if (metaEl) metaEl.textContent = '• Open Source & Repositories';
-                });
+                }
             }
 
             if ('IntersectionObserver' in window) {
