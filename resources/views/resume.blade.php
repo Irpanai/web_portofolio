@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Resume | {{ $data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR' }}</title>
+    <title>Web Resume | MIA Portfolio</title>
     @include('partials.seo-meta', ['pageTitle' => 'Resume | ' . ($data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR'), 'pageDescription' => 'Dynamic ATS-friendly web resume synchronized with portfolio CMS.'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

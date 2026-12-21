@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Now & Changelog | {{ $data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR' }}</title>
+    <title>Now &amp; Changelog | MIA Portfolio</title>
     @include('partials.seo-meta', ['pageTitle' => 'Now | ' . ($data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR'), 'pageDescription' => 'Current focus, active builds, and recent portfolio changelog.'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

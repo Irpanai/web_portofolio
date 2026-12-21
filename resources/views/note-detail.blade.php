@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $note['title_en'] ?? 'Engineering Note' }} | {{ $data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR' }}</title>
+    <title>{{ $note['title_en'] ?? 'Engineering Note' }} | MIA Portfolio</title>
     @include('partials.seo-meta', [
         'seoTitle' => ($note['title_en'] ?? 'Note') . ' | ' . ($data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR'),
         'seoDescription' => $note['excerpt_en'] ?? '',

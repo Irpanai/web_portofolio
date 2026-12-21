@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Digital Card | {{ $data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR' }}</title>
+    <title>Digital Card | MIA Portfolio</title>
     @include('partials.seo-meta', ['seoTitle' => 'Digital Business Card | ' . ($data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR'), 'seoDescription' => 'Scan QR code or save contact vCard (.vcf) for Muhammad Irfan Akbar.'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

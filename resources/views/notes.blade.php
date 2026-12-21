@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Engineering Notes | {{ $data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR' }}</title>
+    <title>Engineering Notes | MIA Portfolio</title>
     @include('partials.seo-meta', ['pageTitle' => 'Engineering Notes | ' . ($data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR'), 'pageDescription' => 'Technical notes, architecture breakdowns, and performance case studies.'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

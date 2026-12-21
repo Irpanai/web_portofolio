@@ -39,6 +39,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [CmsController::class, 'dashboard'])->name('dashboard');
     Route::post('/dashboard/save', [CmsController::class, 'save'])->name('dashboard.save');
+    Route::post('/dashboard/account/update', [AuthController::class, 'updateAccount'])->name('dashboard.account.update');
     Route::post('/dashboard/analytics/reset', [CmsController::class, 'resetAnalytics'])->name('dashboard.analytics.reset');
     Route::post('/dashboard/cache/clear', [CmsController::class, 'clearCache'])->name('dashboard.cache.clear');
     Route::post('/dashboard/test-telegram', [CmsController::class, 'testTelegram'])->name('dashboard.test.telegram');
@@ -53,6 +54,7 @@ Route::middleware('auth')->group(function () {
     // Manage inquiries
     Route::post('/dashboard/inquiries/{id}/read', [InquiryController::class, 'markAsRead'])->name('inquiry.read');
     Route::post('/dashboard/inquiries/{id}/status', [InquiryController::class, 'updateStatus'])->name('inquiry.status');
+    Route::post('/dashboard/inquiries/{id}/reply', [InquiryController::class, 'reply'])->name('inquiry.reply');
     Route::delete('/dashboard/inquiries/{id}', [InquiryController::class, 'destroy'])->name('inquiry.destroy');
 
     // Manage AI chat logs
@@ -64,3 +66,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/dashboard/testimonials/{id}/status', [CmsController::class, 'moderateTestimonial'])->name('testimonials.status');
     Route::delete('/dashboard/testimonials/{id}', [CmsController::class, 'deleteTestimonial'])->name('testimonials.destroy');
 });
+
+if (app()->environment('local')) {
+    Route::get('/preview-error/{code}', function (string $code) {
+        abort_unless(in_array($code, ['404', '500', '503'], true), 404);
+
+        return response()->view("errors.{$code}", [], (int) $code);
+    });
+}

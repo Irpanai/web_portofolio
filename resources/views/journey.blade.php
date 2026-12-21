@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR' }} | Life Journey & CV Timeline</title>
+    <title>Life Journey &amp; Timeline | MIA Portfolio</title>
     @include('partials.seo-meta', [
         'data' => $data,
         'pageTitle' => ($data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR') . ' | Life Journey & CV Timeline',

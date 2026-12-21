@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $project['title_en'] }} — {{ $data['hero_name'] ?? 'Portfolio' }}</title>
+    <title>{{ $project['title_en'] }} — Case Study | MIA Portfolio</title>
     @include('partials.seo-meta', [
         'data' => $data,
         'seoTitle' => ($project['title_en'] ?? 'Case Study') . ' — ' . ($data['hero_name'] ?? 'Muhammad Irfan Akbar'),
@@ -47,8 +47,19 @@
         <div class="h-20 lg:h-24"></div>
 
         <!-- Breadcrumb & Back -->
+        @php
+            $rawGallery = (string) ($project['gallery_images'] ?? '');
+            $extraGallery = array_values(array_filter(array_map('trim', preg_split("/\r\n|\n|\r/", $rawGallery) ?: [])));
+            $allSlides = array_values(array_filter(array_merge([! empty($project['image']) ? $project['image'] : null], $extraGallery)));
+            $videoUrl = trim((string) ($project['demo_video_url'] ?? ''));
+            $youtubeId = null;
+            if ($videoUrl !== '' && preg_match('~(?:youtu\.be/|youtube\.com/(?:watch\?v=|embed/|shorts/))([A-Za-z0-9_-]{11})~', $videoUrl, $ytMatch)) {
+                $youtubeId = $ytMatch[1];
+            }
+            $isDirectVideo = $videoUrl !== '' && preg_match('~\.(mp4|webm)(\?.*)?$~i', $videoUrl);
+        @endphp
         <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
-            <a href="/#portfolio" class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest dark:bg-white/[0.04] bg-black/[0.04] border dark:border-white/10 border-black/10 px-4 py-2 rounded-full dark:text-zinc-300 text-zinc-700 hover:border-emerald-500/40 dark:hover:text-emerald-400 hover:text-emerald-600 transition-all">
+            <a href="/" onclick="event.preventDefault(); sessionStorage.setItem('scrollToSection', 'portfolio'); window.location.href='/';" class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest dark:bg-white/[0.04] bg-black/[0.04] border dark:border-white/10 border-black/10 px-4 py-2 rounded-full dark:text-zinc-300 text-zinc-700 hover:border-emerald-500/40 dark:hover:text-emerald-400 hover:text-emerald-600 transition-all">
                 <span>&larr;</span>
                 <span class="lang-en">Back to Portfolio</span>
                 <span class="lang-id">Kembali ke Portofolio</span>
@@ -61,9 +72,13 @@
         <!-- Hero Card -->
         <div class="interactive-card dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-2xl overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] mb-10">
             @if (!empty($project['image']))
-                <div class="w-full h-64 sm:h-80 md:h-[460px] relative overflow-hidden border-b dark:border-white/10 border-black/10">
-                    <img src="{{ $project['image'] }}" alt="{{ $project['title_en'] }}" class="w-full h-full object-cover">
+                <div onclick="openProjectLightbox(0)" class="w-full h-64 sm:h-80 md:h-[460px] relative overflow-hidden border-b dark:border-white/10 border-black/10 cursor-zoom-in group">
+                    <img src="{{ $project['image'] }}" alt="{{ $project['title_en'] }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>
+                    <div class="absolute top-4 right-4 font-mono text-[10px] uppercase tracking-widest px-3 py-1 rounded-full bg-black/60 border border-white/15 text-zinc-200 backdrop-blur-md opacity-90 group-hover:border-emerald-400/50 group-hover:text-emerald-300 transition-all">
+                        <span class="lang-en">&#128269; Click to Zoom</span>
+                        <span class="lang-id">&#128269; Klik untuk Perbesar</span>
+                    </div>
                     <div class="absolute bottom-5 left-6 right-6 flex flex-wrap items-center justify-between gap-3">
                         <span class="font-mono text-[10px] uppercase tracking-widest px-3 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 backdrop-blur-md">
                             {{ $project['category'] ?? 'PROJECT' }}
@@ -119,7 +134,7 @@
                                 <span>&nearr;</span>
                             </a>
                         @endif
-                        <a href="/#contact" class="dark:bg-white/[0.04] bg-black/[0.04] border dark:border-white/10 border-black/10 dark:text-zinc-200 text-zinc-800 font-semibold text-sm px-5 py-3 rounded-xl flex items-center justify-between hover:border-emerald-500/40 transition-all">
+                        <a href="/" onclick="event.preventDefault(); sessionStorage.setItem('scrollToSection', 'contact'); window.location.href='/';" class="dark:bg-white/[0.04] bg-black/[0.04] border dark:border-white/10 border-black/10 dark:text-zinc-200 text-zinc-800 font-semibold text-sm px-5 py-3 rounded-xl flex items-center justify-between hover:border-emerald-500/40 transition-all">
                             <span class="lang-en">Discuss Similar Project</span>
                             <span class="lang-id">Diskusikan Proyek Serupa</span>
                             <span>&rarr;</span>
@@ -165,6 +180,85 @@
                 </p>
             </div>
         </div>
+
+        @if ($videoUrl !== '')
+            <div class="mb-14">
+                <div class="flex items-center justify-between gap-4 mb-4">
+                    <div>
+                        <div class="font-mono text-[10px] dark:text-emerald-400 text-emerald-600 uppercase tracking-widest mb-1">04 // VIDEO WALKTHROUGH</div>
+                        <h2 class="text-2xl font-bold dark:text-white text-black tracking-tight uppercase">
+                            <span class="lang-en">Interactive Demo &amp; Walkthrough</span>
+                            <span class="lang-id">Demo Video &amp; Penjelasan Sistem</span>
+                        </h2>
+                    </div>
+                </div>
+
+                <div class="interactive-card dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-2xl p-3 md:p-4 overflow-hidden">
+                    @if ($youtubeId)
+                        <div class="w-full aspect-video rounded-xl overflow-hidden bg-black border dark:border-white/10 border-black/10">
+                            <iframe
+                                src="https://www.youtube-nocookie.com/embed/{{ $youtubeId }}"
+                                title="{{ $project['title_en'] }} Video Demo"
+                                class="w-full h-full"
+                                loading="lazy"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                allowfullscreen></iframe>
+                        </div>
+                    @elseif ($isDirectVideo)
+                        <video controls preload="metadata" class="w-full aspect-video rounded-xl bg-black border dark:border-white/10 border-black/10">
+                            <source src="{{ $videoUrl }}">
+                        </video>
+                    @else
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4">
+                            <div>
+                                <div class="font-mono text-xs dark:text-emerald-400 text-emerald-600 uppercase tracking-wider mb-1">EXTERNAL VIDEO STREAM</div>
+                                <p class="text-sm dark:text-zinc-300 text-zinc-700">
+                                    <span class="lang-en">Watch the full recorded walkthrough and live feature demonstration.</span>
+                                    <span class="lang-id">Tonton rekaman demo lengkap dan alur penggunaan fitur secara langsung.</span>
+                                </p>
+                            </div>
+                            <a href="{{ $videoUrl }}" target="_blank" rel="noopener noreferrer" class="shrink-0 font-mono text-xs uppercase tracking-widest px-5 py-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 dark:text-emerald-300 text-emerald-700 font-bold hover:bg-emerald-500/30 transition-all">
+                                <span class="lang-en">Watch Video Demo &nearr;</span>
+                                <span class="lang-id">Tonton Demo Video &nearr;</span>
+                            </a>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        @endif
+
+        @if (count($extraGallery) > 0)
+            <div class="mb-14">
+                <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+                    <div>
+                        <div class="font-mono text-[10px] dark:text-emerald-400 text-emerald-600 uppercase tracking-widest mb-1">VISUAL GALLERY // SCREENSHOTS</div>
+                        <h2 class="text-2xl font-bold dark:text-white text-black tracking-tight uppercase">
+                            <span class="lang-en">Interface &amp; System Captures</span>
+                            <span class="lang-id">Tangkapan Layar &amp; Antarmuka</span>
+                        </h2>
+                    </div>
+                    <span class="font-mono text-[11px] dark:text-zinc-400 text-zinc-600">
+                        {{ count($extraGallery) }} {{ count($extraGallery) === 1 ? 'SCREENSHOT' : 'SCREENSHOTS' }} · CLICK TO ZOOM
+                    </span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    @foreach ($extraGallery as $gIdx => $imgUrl)
+                        @php $slideIndex = !empty($project['image']) ? ($gIdx + 1) : $gIdx; @endphp
+                        <button type="button" onclick="openProjectLightbox({{ $slideIndex }})" class="interactive-card group text-left dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-xl overflow-hidden cursor-zoom-in focus:outline-none focus:border-emerald-500/60 transition-all">
+                            <div class="w-full h-52 sm:h-56 relative overflow-hidden bg-zinc-900">
+                                <img src="{{ $imgUrl }}" alt="{{ $project['title_en'] }} Screenshot {{ $gIdx + 1 }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-between p-4">
+                                    <span class="font-mono text-[10px] uppercase tracking-widest text-emerald-300 bg-black/70 border border-emerald-500/40 px-2.5 py-1 rounded-full">
+                                        CAPTURE_{{ sprintf('%02d', $gIdx + 1) }}
+                                    </span>
+                                    <span class="font-mono text-xs text-white bg-black/70 border border-white/20 px-2.5 py-1 rounded-full">ZOOM +</span>
+                                </div>
+                            </div>
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+        @endif
 
         @include('partials.reaction-bar', ['reactType' => 'project', 'reactSlug' => (string) ($project['id'] ?? '1'), 'reactionCount' => $reactionCount ?? 0])
 
@@ -236,7 +330,77 @@
         </div>
     </div>
 
+    <!-- Full-Screen Lightbox Zoom Modal -->
+    @if (count($allSlides) > 0)
+        <div id="project-lightbox" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/90 backdrop-blur-md p-4 md:p-8" onclick="if(event.target === this) closeProjectLightbox()">
+            <button type="button" onclick="closeProjectLightbox()" aria-label="Close Lightbox" class="absolute top-4 right-4 md:top-6 md:right-6 w-11 h-11 rounded-full bg-white/10 hover:bg-emerald-500/30 border border-white/20 text-white flex items-center justify-center font-mono text-lg transition-all z-10">
+                &times;
+            </button>
+
+            @if (count($allSlides) > 1)
+                <button type="button" onclick="stepProjectLightbox(-1)" aria-label="Previous Image" class="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 hover:bg-emerald-500/30 border border-white/20 text-white flex items-center justify-center font-mono text-lg transition-all z-10">
+                    &larr;
+                </button>
+                <button type="button" onclick="stepProjectLightbox(1)" aria-label="Next Image" class="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 hover:bg-emerald-500/30 border border-white/20 text-white flex items-center justify-center font-mono text-lg transition-all z-10">
+                    &rarr;
+                </button>
+            @endif
+
+            <div class="max-w-6xl w-full flex flex-col items-center gap-3">
+                <img id="project-lightbox-img" src="{{ $allSlides[0] }}" alt="{{ $project['title_en'] }}" class="max-h-[82vh] max-w-full w-auto object-contain rounded-xl border border-white/15 shadow-2xl">
+                <div class="flex items-center gap-3 font-mono text-xs text-zinc-300 bg-white/[0.06] border border-white/10 px-4 py-1.5 rounded-full">
+                    <span id="project-lightbox-counter" class="text-emerald-400 font-bold">1 / {{ count($allSlides) }}</span>
+                    <span class="text-zinc-500">|</span>
+                    <span class="truncate max-w-[240px] sm:max-w-md">{{ $project['title_en'] }}</span>
+                </div>
+            </div>
+        </div>
+    @endif
+
     <script>
+        const projectLightboxSlides = @json($allSlides);
+        let activeLightboxIndex = 0;
+
+        function openProjectLightbox(index) {
+            if (!projectLightboxSlides.length) return;
+            const modal = document.getElementById('project-lightbox');
+            if (!modal) return;
+            activeLightboxIndex = ((index % projectLightboxSlides.length) + projectLightboxSlides.length) % projectLightboxSlides.length;
+            syncProjectLightbox();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeProjectLightbox() {
+            const modal = document.getElementById('project-lightbox');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function stepProjectLightbox(delta) {
+            if (!projectLightboxSlides.length) return;
+            activeLightboxIndex = ((activeLightboxIndex + delta) % projectLightboxSlides.length + projectLightboxSlides.length) % projectLightboxSlides.length;
+            syncProjectLightbox();
+        }
+
+        function syncProjectLightbox() {
+            const img = document.getElementById('project-lightbox-img');
+            const counter = document.getElementById('project-lightbox-counter');
+            if (img) img.src = projectLightboxSlides[activeLightboxIndex];
+            if (counter) counter.textContent = (activeLightboxIndex + 1) + ' / ' + projectLightboxSlides.length;
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('project-lightbox');
+            if (!modal || modal.classList.contains('hidden')) return;
+            if (e.key === 'Escape') closeProjectLightbox();
+            if (e.key === 'ArrowRight') stepProjectLightbox(1);
+            if (e.key === 'ArrowLeft') stepProjectLightbox(-1);
+        });
+
         function toggleMobileMenu() {
             const sidebar = document.getElementById('mobile-sidebar');
             if (sidebar.classList.contains('translate-x-full')) {

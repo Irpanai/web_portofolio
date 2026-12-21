@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\InquiryReplyMail;
 use App\Mail\NewInquiryMail;
 use App\Models\PortfolioInquiry;
 use App\Models\PortfolioSetting;
@@ -124,5 +125,45 @@ class InquiryController extends Controller
         $inquiry->delete();
 
         return response()->json(['success' => true]);
+    }
+
+    public function reply(Request $request, int $id)
+    {
+        $validated = $request->validate([
+            'subject' => 'required|string|max:200',
+            'reply_message' => 'required|string|min:3|max:5000',
+        ]);
+
+        $inquiry = PortfolioInquiry::findOrFail($id);
+        $senderName = PortfolioSetting::where('key', 'hero_name')->value('value') ?: 'Muhammad Irfan Akbar, S.Tr.Kom.';
+
+        try {
+            Mail::to($inquiry->email)->send(new InquiryReplyMail(
+                $inquiry,
+                trim($validated['subject']),
+                trim($validated['reply_message']),
+                (string) $senderName
+            ));
+        } catch (\Throwable $e) {
+            Log::error('Failed sending inquiry reply email: '.$e->getMessage());
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to send email: '.$e->getMessage(),
+            ], 500);
+        }
+
+        $nextStatus = ($inquiry->status ?? 'new') === 'new' ? 'contacted' : $inquiry->status;
+        $inquiry->update([
+            'is_read' => true,
+            'status' => $nextStatus,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'status' => $inquiry->status,
+            'is_read' => true,
+            'message' => 'Email reply sent to '.$inquiry->email,
+        ]);
     }
 }

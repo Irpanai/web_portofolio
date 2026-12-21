@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR' }} | {{ $data['hero_role'] ?? 'Full-Stack Web Developer & Software Engineer' }}</title>
+    <title>MIA // Digital Portfolio — Full-Stack &amp; IoT Engineering</title>
     @include('partials.seo-meta', ['data' => $data])
     @php $heroImgSrc = $data['hero_image'] ?? '/portfolio/fix.jpg'; @endphp
     @if (!str_starts_with($heroImgSrc, 'data:'))

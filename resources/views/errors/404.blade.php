@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 — Route Not Found | ARCH.01</title>
+    <title>404 — Route Not Found | MIA</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         .bg-grid-dark { background-image: linear-gradient(to right, #1f1f1f 1px, transparent 1px), linear-gradient(to bottom, #1f1f1f 1px, transparent 1px); background-size: 40px 40px; }

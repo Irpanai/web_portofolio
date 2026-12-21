@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\InquiryReplyMail;
 use App\Models\AiChatLog;
 use App\Models\PortfolioInquiry;
 use App\Models\PortfolioSetting;
@@ -10,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 
 class TelegramWebhookController extends Controller
 {
@@ -236,9 +238,46 @@ class TelegramWebhookController extends Controller
                 $lines = ["📩 <b>5 Inquiry Terbaru</b>\n"];
                 foreach ($items as $i => $item) {
                     $st = strtoupper(str_replace('_', ' ', $item->status ?? 'new'));
-                    $lines[] = ($i + 1).'. <b>'.e($item->name).'</b> ('.e($item->email).")\n   🏷 ".e($item->category ?: 'General')." · <code>{$st}</code>";
+                    $lines[] = "#{$item->id} · <b>".e($item->name).'</b> ('.e($item->email).")\n   🏷 ".e($item->category ?: 'General')." · <code>{$st}</code>";
                 }
+                $lines[] = '💡 <i>Balas cepat:</i> <code>/reply ID pesan Anda</code>';
                 $this->sendMessage($token, $chatId, implode("\n\n", $lines));
+
+                return;
+            }
+
+            if (str_starts_with($lower, '/reply ')) {
+                $rest = trim(substr($text, 7));
+                $parts = preg_split('/\s+/', $rest, 2);
+                $inqId = isset($parts[0]) ? (int) ltrim($parts[0], '#') : 0;
+                $replyBody = trim((string) ($parts[1] ?? ''));
+
+                if ($inqId <= 0 || $replyBody === '') {
+                    $this->sendMessage($token, $chatId, 'Format: <code>/reply ID pesan balasan</code>');
+
+                    return;
+                }
+
+                $inq = PortfolioInquiry::find($inqId);
+                if (! $inq) {
+                    $this->sendMessage($token, $chatId, "❌ Inquiry #{$inqId} tidak ditemukan.");
+
+                    return;
+                }
+
+                try {
+                    $senderName = PortfolioSetting::where('key', 'hero_name')->value('value') ?: 'Muhammad Irfan Akbar, S.Tr.Kom.';
+                    $subject = 'Re: '.($inq->category ?: 'Portfolio Collaboration').' — '.$senderName;
+                    Mail::to($inq->email)->send(new InquiryReplyMail($inq, $subject, $replyBody, (string) $senderName));
+
+                    $inq->update([
+                        'is_read' => true,
+                        'status' => ($inq->status ?? 'new') === 'new' ? 'contacted' : $inq->status,
+                    ]);
+                    $this->sendMessage($token, $chatId, '✅ Email balasan terkirim ke <b>'.e($inq->email)."</b> (Inquiry #{$inq->id} → CONTACTED).");
+                } catch (\Throwable $e) {
+                    $this->sendMessage($token, $chatId, '❌ Gagal mengirim email: '.e($e->getMessage()));
+                }
 
                 return;
             }

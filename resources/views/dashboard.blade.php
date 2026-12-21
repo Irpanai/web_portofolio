@@ -44,6 +44,7 @@
                 <a href="#" class="sidebar-section-link text-sm text-sec" data-target="sec-testimonials">10 // Testimonials &amp; Acc @if(($analytics['pending_testimonials'] ?? 0) > 0)<span class="badge mono" style="background: #f59e0b; color: #000; font-size: 9px; padding: 1px 5px; margin-left: 4px;">{{ $analytics['pending_testimonials'] }}</span>@endif</a>
                 <a href="#" class="sidebar-section-link text-sm text-sec" data-target="sec-credentials">11 // Certificates &amp; Awards</a>
                 <a href="#" class="sidebar-section-link text-sm text-sec" data-target="sec-now">12 // Now &amp; Changelog</a>
+                <a href="#" class="sidebar-section-link text-sm text-sec" data-target="sec-account">13 // Account Security</a>
             </div>
 
             <a href="#" id="nav-inbox" class="nav-item" onclick="event.preventDefault(); document.querySelectorAll('.editor-section').forEach(el => el.style.display = 'none'); document.getElementById('sec-inbox').style.display = 'block'; document.querySelectorAll('.sidebar-section-link').forEach(el => el.classList.remove('active')); document.getElementById('nav-landing-page').classList.remove('active'); document.getElementById('nav-chat-logs')?.classList.remove('active'); this.classList.add('active'); toggleCmsSidebar(false);">
@@ -65,7 +66,7 @@
             <div class="user-card">
                 <div class="avatar" style="border-color: rgba(16, 185, 129, 0.45); color: #34d399;">IA</div>
                 <div style="flex-grow: 1;">
-                    <div style="font-size: 11px; font-weight: 500;">M. Irfan Akbar</div>
+                    <div id="sidebar-admin-name" style="font-size: 11px; font-weight: 500;">{{ auth()->user()?->name ?? 'M. Irfan Akbar' }}</div>
                     <div class="text-xs text-muted">SYS ADMIN</div>
                 </div>
                 <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
@@ -365,6 +366,20 @@
                             <div class="form-group" style="grid-column: span 2;"><label class="form-label">Description ID</label><textarea class="form-input p-desc-id" rows="2">{{ $item['description_id'] ?? '' }}</textarea></div>
                             <div class="form-group"><label class="form-label">Tags (comma separated)</label><input type="text" class="form-input p-tags" value="{{ $item['tags'] ?? '' }}"></div>
                             <div class="form-group"><label class="form-label">Link</label><input type="text" class="form-input p-link" value="{{ $item['link'] ?? '' }}"></div>
+                            <div class="form-group" style="grid-column: span 2;">
+                                <label class="form-label">Demo Video URL (YouTube / MP4 — Optional)</label>
+                                <input type="text" class="form-input p-video" placeholder="https://www.youtube.com/watch?v=... or https://.../demo.mp4" value="{{ $item['demo_video_url'] ?? '' }}">
+                            </div>
+                            <div class="form-group" style="grid-column: span 2;">
+                                <div class="d-flex justify-between align-center" style="margin-bottom: 6px;">
+                                    <label class="form-label" style="margin-bottom: 0;">Gallery Screenshot URLs (1 URL per line — Lightbox Zoom)</label>
+                                    <label class="btn btn-outline mono text-xs" style="padding: 3px 10px; cursor: pointer; margin: 0; border-color: #34d399; color: #34d399;">
+                                        + UPLOAD SCREENSHOT
+                                        <input type="file" accept="image/*" style="display: none;" onchange="uploadProjectGalleryImage(event, this)">
+                                    </label>
+                                </div>
+                                <textarea class="form-input p-gallery mono" rows="3" style="font-size: 11px;" placeholder="https://example.com/screen-1.jpg&#10;https://example.com/screen-2.jpg">{{ $item['gallery_images'] ?? '' }}</textarea>
+                            </div>
                             <button type="button" class="btn btn-outline text-xs" style="grid-column: span 2; border-color: #ef4444; color: #ef4444;" onclick="this.parentElement.remove()">Remove</button>
                         </div>
                         @endforeach
@@ -677,6 +692,50 @@
                     </div>
                 </div>
 
+                <!-- SEC 13: ACCOUNT SECURITY -->
+                <div class="card editor-section" id="sec-account" style="display: none;">
+                    <div class="card-header">
+                        <div class="d-flex align-center">
+                            <span class="badge mono text-xs" style="background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35);">SEC 13</span>
+                            <h2 style="font-size: 13px; font-weight: 600;">CMS Account &amp; Password Security</h2>
+                        </div>
+                        <span class="mono text-xs text-muted">AUTH CREDENTIALS</span>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted text-xs" style="margin-bottom: 16px;">
+                            Update your administrator display name, login email, or password. Your current password is required to authorize any credential change.
+                        </p>
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label class="form-label">ADMIN DISPLAY NAME</label>
+                                <input type="text" id="acc-name" class="form-input" value="{{ auth()->user()?->name ?? 'M. Irfan Akbar' }}">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">LOGIN EMAIL ADDRESS</label>
+                                <input type="email" id="acc-email" class="form-input" value="{{ auth()->user()?->email ?? '' }}">
+                            </div>
+                            <div class="form-group" style="grid-column: span 2;">
+                                <label class="form-label">CURRENT PASSWORD <span style="color: #34d399;">*REQUIRED TO CONFIRM</span></label>
+                                <input type="password" id="acc-current-password" class="form-input" placeholder="Enter current password">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">NEW PASSWORD (OPTIONAL — MIN 8 CHARS)</label>
+                                <input type="password" id="acc-new-password" class="form-input" placeholder="Leave blank to keep current password">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">CONFIRM NEW PASSWORD</label>
+                                <input type="password" id="acc-new-password-confirmation" class="form-input" placeholder="Repeat new password">
+                            </div>
+                        </div>
+                        <div class="d-flex justify-between align-center" style="margin-top: 12px; flex-wrap: wrap; gap: 10px;">
+                            <span id="acc-status" class="mono text-xs" style="color: #34d399;"></span>
+                            <button type="button" onclick="updateAdminAccount()" id="btn-update-account" class="btn btn-white mono text-xs" style="padding: 8px 18px;">
+                                UPDATE CREDENTIALS
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- INBOX SECTION -->
                 <div class="card editor-section" id="sec-inbox" style="display: none;">
                     <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
@@ -714,16 +773,35 @@
                                         {!! nl2br(e($msg->message)) !!}
                                     </div>
                                     <div class="d-flex gap-2" style="flex-wrap: wrap; align-items: center;">
-                                        <select onchange="updateInquiryStatus({{ $msg->id }}, this.value)" class="form-input mono text-xs" style="width: auto; padding: 6px 10px;">
+                                        <select id="status-select-{{ $msg->id }}" onchange="updateInquiryStatus({{ $msg->id }}, this.value)" class="form-input mono text-xs" style="width: auto; padding: 6px 10px;">
                                             <option value="new" {{ $msgStatus === 'new' ? 'selected' : '' }}>Status: NEW</option>
                                             <option value="contacted" {{ $msgStatus === 'contacted' ? 'selected' : '' }}>Status: CONTACTED</option>
                                             <option value="in_progress" {{ $msgStatus === 'in_progress' ? 'selected' : '' }}>Status: IN PROGRESS</option>
                                             <option value="archived" {{ $msgStatus === 'archived' ? 'selected' : '' }}>Status: ARCHIVED</option>
                                         </select>
+                                        <button type="button" class="btn btn-outline text-xs mono" onclick="toggleInquiryReply({{ $msg->id }})" style="padding: 6px 12px; border-color: #34d399; color: #34d399;">&#9993; REPLY VIA EMAIL</button>
                                         @if(!$msg->is_read)
                                         <button class="btn btn-white text-xs mono" onclick="markAsRead({{ $msg->id }})" id="btn-read-{{ $msg->id }}" style="padding: 6px 12px;">MARK AS READ</button>
                                         @endif
                                         <button class="btn btn-outline text-xs mono" onclick="deleteInquiry({{ $msg->id }})" style="padding: 6px 12px; border-color: #ef4444; color: #ef4444;">DELETE</button>
+                                    </div>
+                                    <div id="reply-box-{{ $msg->id }}" style="display: none; margin-top: 14px; padding: 16px; border-radius: 10px; background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.25);">
+                                        <div class="mono text-xs" style="color: #34d399; margin-bottom: 10px;">DIRECT EMAIL REPLY &rarr; {{ $msg->email }}</div>
+                                        <div class="form-group" style="margin-bottom: 10px;">
+                                            <label class="form-label">SUBJECT</label>
+                                            <input type="text" id="reply-subject-{{ $msg->id }}" class="form-input" value="Re: {{ $msg->category ?? 'Portfolio Collaboration' }} — {{ $data['hero_name'] ?? 'Muhammad Irfan Akbar' }}">
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 10px;">
+                                            <label class="form-label">MESSAGE</label>
+                                            <textarea id="reply-body-{{ $msg->id }}" class="form-input" rows="4" placeholder="Halo {{ $msg->name }}, terima kasih sudah menghubungi saya..."></textarea>
+                                        </div>
+                                        <div class="d-flex justify-between align-center" style="flex-wrap: wrap; gap: 10px;">
+                                            <span id="reply-status-{{ $msg->id }}" class="mono text-xs" style="color: #34d399;"></span>
+                                            <div class="d-flex gap-2">
+                                                <button type="button" class="btn btn-ghost mono text-xs" onclick="toggleInquiryReply({{ $msg->id }})">CANCEL</button>
+                                                <button type="button" id="btn-send-reply-{{ $msg->id }}" class="btn btn-white mono text-xs" onclick="sendInquiryReply({{ $msg->id }})" style="padding: 6px 16px;">SEND EMAIL &nearr;</button>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                                 @endforeach
@@ -888,6 +966,7 @@
             link.classList.add('active');
             document.getElementById('nav-landing-page')?.classList.add('active');
             document.getElementById('nav-inbox')?.classList.remove('active');
+            document.getElementById('nav-chat-logs')?.classList.remove('active');
             
             // Hide all sections
             editorSections.forEach(sec => sec.style.display = 'none');
@@ -1107,7 +1186,9 @@
             description_en: el.querySelector('.p-desc-en').value,
             description_id: el.querySelector('.p-desc-id').value,
             tags: el.querySelector('.p-tags').value,
-            link: el.querySelector('.p-link').value
+            link: el.querySelector('.p-link').value,
+            demo_video_url: el.querySelector('.p-video') ? el.querySelector('.p-video').value.trim() : '',
+            gallery_images: el.querySelector('.p-gallery') ? el.querySelector('.p-gallery').value.trim() : ''
         }));
 
         payload.experiences = Array.from(document.querySelectorAll('.experience-item')).map(el => ({
@@ -1198,6 +1279,20 @@
                 <div class="form-group" style="grid-column: span 2;"><label class="form-label">Description ID</label><textarea class="form-input p-desc-id" rows="2"></textarea></div>
                 <div class="form-group"><label class="form-label">Tags (comma separated)</label><input type="text" class="form-input p-tags" value="UX, UI"></div>
                 <div class="form-group"><label class="form-label">Link</label><input type="text" class="form-input p-link" value="https://"></div>
+                <div class="form-group" style="grid-column: span 2;">
+                    <label class="form-label">Demo Video URL (YouTube / MP4 — Optional)</label>
+                    <input type="text" class="form-input p-video" placeholder="https://www.youtube.com/watch?v=... or https://.../demo.mp4" value="">
+                </div>
+                <div class="form-group" style="grid-column: span 2;">
+                    <div class="d-flex justify-between align-center" style="margin-bottom: 6px;">
+                        <label class="form-label" style="margin-bottom: 0;">Gallery Screenshot URLs (1 URL per line — Lightbox Zoom)</label>
+                        <label class="btn btn-outline mono text-xs" style="padding: 3px 10px; cursor: pointer; margin: 0; border-color: #34d399; color: #34d399;">
+                            + UPLOAD SCREENSHOT
+                            <input type="file" accept="image/*" style="display: none;" onchange="uploadProjectGalleryImage(event, this)">
+                        </label>
+                    </div>
+                    <textarea class="form-input p-gallery mono" rows="3" style="font-size: 11px;" placeholder="https://example.com/screen-1.jpg&#10;https://example.com/screen-2.jpg"></textarea>
+                </div>
                 <button type="button" class="btn btn-outline text-xs" style="grid-column: span 2; border-color: #ef4444; color: #ef4444;" onclick="this.parentElement.remove()">Remove</button>
             </div>
         `;
@@ -1371,6 +1466,174 @@
         })
         .finally(() => {
             event.target.value = '';
+        });
+    }
+
+    function uploadProjectGalleryImage(event, inputEl) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        const card = inputEl.closest('.portfolio-item');
+        const textarea = card ? card.querySelector('.p-gallery') : null;
+        if (!textarea) return;
+
+        const labelEl = inputEl.parentElement;
+        const prevText = labelEl ? labelEl.childNodes[0].textContent : '+ UPLOAD SCREENSHOT';
+        if (labelEl) labelEl.childNodes[0].textContent = 'UPLOADING... ';
+
+        const formData = new FormData();
+        formData.append('image', file);
+
+        fetch('{{ route('dashboard.upload.image') }}', {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Accept': 'application/json'
+            },
+            body: formData
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.success && res.url) {
+                const existing = textarea.value.trim();
+                textarea.value = existing ? (existing + '\n' + res.url) : res.url;
+            } else {
+                alert(res.message || 'Failed uploading screenshot');
+            }
+        })
+        .catch(() => alert('Network error while uploading screenshot'))
+        .finally(() => {
+            if (labelEl) labelEl.childNodes[0].textContent = prevText;
+            event.target.value = '';
+        });
+    }
+
+    function updateAdminAccount() {
+        const statusEl = document.getElementById('acc-status');
+        const btn = document.getElementById('btn-update-account');
+        const payload = {
+            name: document.getElementById('acc-name')?.value || '',
+            email: document.getElementById('acc-email')?.value || '',
+            current_password: document.getElementById('acc-current-password')?.value || '',
+            new_password: document.getElementById('acc-new-password')?.value || '',
+            new_password_confirmation: document.getElementById('acc-new-password-confirmation')?.value || '',
+        };
+
+        if (statusEl) {
+            statusEl.style.color = '#a1a1aa';
+            statusEl.textContent = 'VERIFYING & UPDATING...';
+        }
+        if (btn) btn.disabled = true;
+
+        fetch('{{ route('dashboard.account.update') }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(async r => ({ ok: r.ok, data: await r.json().catch(() => ({})) }))
+        .then(({ ok, data }) => {
+            if (ok && data.success) {
+                if (statusEl) {
+                    statusEl.style.color = '#34d399';
+                    statusEl.textContent = data.message || 'Account updated!';
+                }
+                const sidebarName = document.getElementById('sidebar-admin-name');
+                if (sidebarName && data.user?.name) sidebarName.textContent = data.user.name;
+                document.getElementById('acc-current-password').value = '';
+                document.getElementById('acc-new-password').value = '';
+                document.getElementById('acc-new-password-confirmation').value = '';
+            } else {
+                const firstErr = data.errors ? Object.values(data.errors)[0]?.[0] : null;
+                if (statusEl) {
+                    statusEl.style.color = '#ef4444';
+                    statusEl.textContent = firstErr || data.message || 'Update failed.';
+                }
+            }
+        })
+        .catch(() => {
+            if (statusEl) {
+                statusEl.style.color = '#ef4444';
+                statusEl.textContent = 'Network error.';
+            }
+        })
+        .finally(() => {
+            if (btn) btn.disabled = false;
+        });
+    }
+
+    function toggleInquiryReply(id) {
+        const box = document.getElementById('reply-box-' + id);
+        if (!box) return;
+        box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function sendInquiryReply(id) {
+        const subject = document.getElementById('reply-subject-' + id)?.value || '';
+        const reply_message = document.getElementById('reply-body-' + id)?.value || '';
+        const statusEl = document.getElementById('reply-status-' + id);
+        const btn = document.getElementById('btn-send-reply-' + id);
+
+        if (!reply_message.trim()) {
+            if (statusEl) {
+                statusEl.style.color = '#ef4444';
+                statusEl.textContent = 'Please enter a reply message.';
+            }
+            return;
+        }
+
+        if (statusEl) {
+            statusEl.style.color = '#a1a1aa';
+            statusEl.textContent = 'SENDING EMAIL...';
+        }
+        if (btn) btn.disabled = true;
+
+        fetch(`/dashboard/inquiries/${id}/reply`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify({ subject, reply_message })
+        })
+        .then(async r => ({ ok: r.ok, data: await r.json().catch(() => ({})) }))
+        .then(({ ok, data }) => {
+            if (ok && data.success) {
+                if (statusEl) {
+                    statusEl.style.color = '#34d399';
+                    statusEl.textContent = data.message || 'Email sent!';
+                }
+                const row = document.getElementById('msg-' + id);
+                const badge = document.getElementById('status-badge-' + id);
+                const select = document.getElementById('status-select-' + id);
+                const readBtn = document.getElementById('btn-read-' + id);
+                if (row) {
+                    row.dataset.status = data.status || 'contacted';
+                    row.style.background = 'transparent';
+                }
+                if (badge) badge.textContent = (data.status || 'contacted').replace('_', ' ').toUpperCase();
+                if (select && data.status) select.value = data.status;
+                if (readBtn) readBtn.remove();
+                document.getElementById('reply-body-' + id).value = '';
+            } else {
+                const firstErr = data.errors ? Object.values(data.errors)[0]?.[0] : null;
+                if (statusEl) {
+                    statusEl.style.color = '#ef4444';
+                    statusEl.textContent = firstErr || data.message || 'Failed sending email.';
+                }
+            }
+        })
+        .catch(() => {
+            if (statusEl) {
+                statusEl.style.color = '#ef4444';
+                statusEl.textContent = 'Network error.';
+            }
+        })
+        .finally(() => {
+            if (btn) btn.disabled = false;
         });
     }
 
