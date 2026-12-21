@@ -91,7 +91,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                     <div>
                         <label for="book-day" class="block font-mono text-[10px] dark:text-zinc-400 text-zinc-500 tracking-widest uppercase mb-2">Preferred Day</label>
                         <input id="book-day" type="date" min="{{ date('Y-m-d') }}" value="{{ date('Y-m-d', strtotime('+1 day')) }}" class="w-full dark:bg-[#0a0a0a] bg-zinc-50 border dark:border-[#222] border-zinc-200 rounded-md px-4 py-3 text-sm focus:outline-none focus:border-emerald-500/60">
@@ -99,9 +99,17 @@
                     <div>
                         <label for="book-slot" class="block font-mono text-[10px] dark:text-zinc-400 text-zinc-500 tracking-widest uppercase mb-2">Time Slot (WITA)</label>
                         <select id="book-slot" class="w-full dark:bg-[#0a0a0a] bg-zinc-50 border dark:border-[#222] border-zinc-200 rounded-md px-4 py-3 text-sm focus:outline-none focus:border-emerald-500/60">
-                            <option>09:00 – 11:30 WITA (Morning)</option>
-                            <option>13:30 – 16:30 WITA (Afternoon)</option>
-                            <option>19:30 – 21:00 WITA (Evening)</option>
+                            <option value="09:00 – 11:30 WITA">09:00 – 11:30 WITA</option>
+                            <option value="13:30 – 16:30 WITA">13:30 – 16:30 WITA</option>
+                            <option value="19:30 – 21:00 WITA">19:30 – 21:00 WITA</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="book-duration" class="block font-mono text-[10px] dark:text-zinc-400 text-zinc-500 tracking-widest uppercase mb-2">Duration</label>
+                        <select id="book-duration" class="w-full dark:bg-[#0a0a0a] bg-zinc-50 border dark:border-[#222] border-zinc-200 rounded-md px-4 py-3 text-sm focus:outline-none focus:border-emerald-500/60">
+                            <option value="15">15 Minutes</option>
+                            <option value="30" selected>30 Minutes</option>
+                            <option value="60">60 Minutes</option>
                         </select>
                     </div>
                     <div>
@@ -120,6 +128,11 @@
                 </div>
 
                 <div id="book-status" class="hidden font-mono text-xs p-3.5 rounded-xl"></div>
+                <div id="book-ics-wrap" class="hidden">
+                    <button type="button" id="book-ics-btn" class="font-mono text-xs uppercase tracking-wider px-4 py-2.5 rounded-xl dark:bg-white/[0.05] bg-black/[0.05] border dark:border-emerald-500/40 border-emerald-500/30 dark:text-emerald-300 text-emerald-700 hover:bg-emerald-500/20 transition-all cursor-pointer">
+                        &#128197; Download Calendar Invite (.ics) &darr;
+                    </button>
+                </div>
 
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
                     <span class="font-mono text-[10px] text-zinc-500 uppercase tracking-widest">ESTIMATED RESPONSE: &lt; 24 HOURS</span>
@@ -144,35 +157,52 @@
             const email = document.getElementById('book-email').value.trim();
             const day = document.getElementById('book-day').value;
             const slot = document.getElementById('book-slot').value;
+            const duration = Number(document.getElementById('book-duration')?.value || 30);
             const channel = document.getElementById('book-channel').value;
             const notes = document.getElementById('book-notes').value.trim();
             const website = document.getElementById('book-website')?.value || '';
+            const icsWrap = document.getElementById('book-ics-wrap');
+            const icsBtn = document.getElementById('book-ics-btn');
 
             btn.disabled = true;
             btn.textContent = 'Sending Request...';
 
-            fetch('/inquiry', {
+            fetch('/book', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Accept': 'application/json',
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
                 },
                 body: JSON.stringify({
                     name,
                     email,
-                    category: `Call Booking (${channel})`,
-                    message: `Requested Date: ${day}\nTime Slot: ${slot}\nChannel: ${channel}\n\nAgenda:\n${notes}`,
+                    day,
+                    slot,
+                    duration,
+                    channel,
+                    notes,
                     website
                 })
             }).then(r => r.json()).then(res => {
                 status.classList.remove('hidden');
                 if (res.success) {
                     status.className = 'font-mono text-xs p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-400';
-                    status.textContent = 'Call request sent! Confirmation will be sent to ' + email;
+                    status.textContent = res.message || ('Call confirmed! Calendar invite (.ics) sent to ' + email);
+                    if (res.ics && icsWrap && icsBtn) {
+                        icsWrap.classList.remove('hidden');
+                        icsBtn.onclick = () => {
+                            const blob = new Blob([res.ics], { type: 'text/calendar;charset=utf-8' });
+                            const a = document.createElement('a');
+                            a.href = URL.createObjectURL(blob);
+                            a.download = `call-booking-${day}.ics`;
+                            a.click();
+                        };
+                    }
                     e.target.reset();
                 } else {
                     status.className = 'font-mono text-xs p-3.5 rounded-xl bg-red-500/15 border border-red-500/35 text-red-400';
-                    status.textContent = 'Please check all required fields.';
+                    status.textContent = res.message || 'Please check all required fields.';
                 }
             }).finally(() => {
                 btn.disabled = false;

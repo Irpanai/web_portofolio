@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\AiChatLog;
+use App\Models\ClientProject;
+use App\Models\GuestbookEntry;
 use App\Models\PortfolioCatalog;
 use App\Models\PortfolioExperience;
 use App\Models\PortfolioInquiry;
@@ -18,6 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
@@ -144,6 +147,219 @@ class CmsController extends Controller
         $data = $this->getPortfolioData();
 
         return view('book', compact('data'));
+    }
+
+    public function status()
+    {
+        $data = $this->getPortfolioData();
+        $dbOk = true;
+        $dbLatencyMs = 0;
+
+        try {
+            $t0 = microtime(true);
+            DB::select('SELECT 1');
+            $dbLatencyMs = (int) round((microtime(true) - $t0) * 1000);
+        } catch (\Throwable $e) {
+            $dbOk = false;
+        }
+
+        $geminiOk = ! empty(env('GEMINI_API_KEY'));
+        $tgOk = ! empty(env('TELEGRAM_BOT_TOKEN') ?: ($data['telegram_bot_token'] ?? ''));
+
+        $health = [
+            'db_ok' => $dbOk,
+            'php_version' => PHP_VERSION,
+            'laravel_version' => app()->version(),
+            'checked_at' => now()->format('Y-m-d H:i:s T'),
+            'services' => [
+                [
+                    'category' => 'CORE // RUNTIME',
+                    'name' => 'Laravel Web Engine',
+                    'status' => 'OPERATIONAL',
+                    'ok' => true,
+                    'detail' => 'Handling SSR Blade views, routes, and REST endpoints.',
+                    'metric' => 'PHP '.PHP_VERSION,
+                ],
+                [
+                    'category' => 'DATA // TIDB CLOUD',
+                    'name' => 'MySQL / TiDB Serverless',
+                    'status' => $dbOk ? 'OPERATIONAL' : 'DEGRADED',
+                    'ok' => $dbOk,
+                    'detail' => 'Primary persistent store for CMS, inquiries, logs, and tracker.',
+                    'metric' => $dbOk ? "{$dbLatencyMs} ms" : 'UNREACHABLE',
+                ],
+                [
+                    'category' => 'PERFORMANCE // CACHE',
+                    'name' => 'Portfolio Cache Store',
+                    'status' => 'ACTIVE',
+                    'ok' => true,
+                    'detail' => 'In-memory / file cache layer reducing serverless DB round-trips.',
+                    'metric' => strtoupper((string) config('cache.default', 'file')),
+                ],
+                [
+                    'category' => 'AI // GEMINI',
+                    'name' => 'IRFAN.AI Assistant & Matchmaker',
+                    'status' => $geminiOk ? 'CONNECTED' : 'LOCAL FALLBACK',
+                    'ok' => true,
+                    'detail' => $geminiOk ? 'Gemini API key configured with automatic local fallback.' : 'Running deterministic local knowledge engine.',
+                    'metric' => $geminiOk ? 'GEMINI + LOCAL' : 'LOCAL ENGINE',
+                ],
+                [
+                    'category' => 'BOT // AUTOMATION',
+                    'name' => 'Two-Way Telegram Webhook',
+                    'status' => $tgOk ? 'CONFIGURED' : 'STANDBY',
+                    'ok' => $tgOk,
+                    'detail' => 'Real-time inquiry alerts, inline moderation, and /reply command.',
+                    'metric' => $tgOk ? 'WEBHOOK READY' : 'NOT SET',
+                ],
+            ],
+        ];
+
+        return view('status', compact('data', 'health'));
+    }
+
+    public function match()
+    {
+        $data = $this->getPortfolioData();
+
+        return view('match', compact('data'));
+    }
+
+    public function track(Request $request, ?string $code = null)
+    {
+        $data = $this->getPortfolioData();
+        $lookupCode = strtoupper(trim((string) ($code ?: $request->query('code', ''))));
+        $trackedProject = $lookupCode !== ''
+            ? ClientProject::where('tracking_code', $lookupCode)->first()
+            : null;
+
+        return view('track', compact('data', 'lookupCode', 'trackedProject'));
+    }
+
+    public function guestbook()
+    {
+        $data = $this->getPortfolioData();
+        $entries = GuestbookEntry::where('is_approved', true)->latest()->limit(60)->get();
+
+        return view('guestbook', compact('data', 'entries'));
+    }
+
+    public function storeGuestbook(Request $request): JsonResponse
+    {
+        if (! empty($request->input('website'))) {
+            return response()->json(['success' => true]);
+        }
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:80',
+            'role_badge' => 'required|in:Developer,Recruiter,Client,Visitor',
+            'message' => 'required|string|min:3|max:500',
+        ]);
+
+        $entry = GuestbookEntry::create([
+            'name' => trim($validated['name']),
+            'role_badge' => $validated['role_badge'],
+            'message' => trim($validated['message']),
+            'is_approved' => true,
+            'visitor_hash' => substr(hash('sha256', (string) $request->ip()), 0, 12),
+        ]);
+
+        if (! app()->runningUnitTests()) {
+            try {
+                $token = env('TELEGRAM_BOT_TOKEN') ?: PortfolioSetting::where('key', 'telegram_bot_token')->value('value');
+                $chatId = env('TELEGRAM_CHAT_ID') ?: PortfolioSetting::where('key', 'telegram_chat_id')->value('value');
+                if (! empty($token) && ! empty($chatId)) {
+                    $text = "✍️ <b>New Guestbook Signature</b>\n\n"
+                        .'👤 <b>'.e($entry->name).'</b> (<code>'.e($entry->role_badge)."</code>)\n"
+                        .'💬 '.e($entry->message);
+                    Http::timeout(3)->post("https://api.telegram.org/bot{$token}/sendMessage", [
+                        'chat_id' => $chatId,
+                        'text' => $text,
+                        'parse_mode' => 'HTML',
+                        'reply_markup' => [
+                            'inline_keyboard' => [[
+                                ['text' => '🗑 Hapus dari Guestbook', 'callback_data' => "guestbook:delete:{$entry->id}"],
+                            ]],
+                        ],
+                    ]);
+                }
+            } catch (\Throwable $e) {
+                // Non-blocking notification
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'entry' => [
+                'id' => $entry->id,
+                'name' => $entry->name,
+                'role_badge' => $entry->role_badge,
+                'message' => $entry->message,
+            ],
+        ]);
+    }
+
+    public function deleteGuestbook(int $id): JsonResponse
+    {
+        GuestbookEntry::findOrFail($id)->delete();
+        $this->recordAuditLog('Deleted Guestbook Entry #'.$id);
+
+        return response()->json(['success' => true]);
+    }
+
+    public function storeClientProject(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'tracking_code' => 'required|string|max:40',
+            'client_name' => 'required|string|max:120',
+            'project_title' => 'required|string|max:180',
+            'status' => 'required|in:planning,in_progress,review,completed',
+            'progress' => 'required|integer|min:0|max:100',
+            'current_phase' => 'nullable|string|max:120',
+            'eta_date' => 'nullable|string|max:40',
+            'notes' => 'nullable|string|max:2000',
+            'milestones_text' => 'nullable|string|max:3000',
+        ]);
+
+        $milestones = [];
+        foreach (preg_split("/\r\n|\n|\r/", (string) ($validated['milestones_text'] ?? '')) ?: [] as $line) {
+            $trim = trim($line);
+            if ($trim === '') {
+                continue;
+            }
+            $done = str_starts_with($trim, '[x]') || str_starts_with($trim, '[X]');
+            $title = trim(preg_replace('/^\[[xX\s]?\]\s*/', '', $trim) ?? $trim);
+            if ($title !== '') {
+                $milestones[] = ['title' => $title, 'done' => $done];
+            }
+        }
+
+        $code = strtoupper(trim($validated['tracking_code']));
+        $project = ClientProject::updateOrCreate(
+            ['tracking_code' => $code],
+            [
+                'client_name' => trim($validated['client_name']),
+                'project_title' => trim($validated['project_title']),
+                'status' => $validated['status'],
+                'progress' => (int) $validated['progress'],
+                'current_phase' => trim((string) ($validated['current_phase'] ?? '')),
+                'eta_date' => trim((string) ($validated['eta_date'] ?? '')),
+                'notes' => trim((string) ($validated['notes'] ?? '')),
+                'milestones_json' => $milestones,
+            ]
+        );
+
+        $this->recordAuditLog("Saved Client Tracker {$code} ({$project->progress}%)");
+
+        return response()->json(['success' => true, 'project' => $project]);
+    }
+
+    public function deleteClientProject(int $id): JsonResponse
+    {
+        ClientProject::findOrFail($id)->delete();
+        $this->recordAuditLog('Deleted Client Tracker #'.$id);
+
+        return response()->json(['success' => true]);
     }
 
     public function ogImage(string $type, string $slug): Response
@@ -352,6 +568,8 @@ class CmsController extends Controller
         $inquiries = PortfolioInquiry::latest()->get();
         $chatLogs = AiChatLog::latest()->limit(100)->get();
         $submittedTestimonials = PortfolioTestimonial::latest()->get();
+        $clientProjects = ClientProject::latest()->get();
+        $guestbookEntries = GuestbookEntry::latest()->limit(50)->get();
         $auditLogs = $this->getAuditLogs();
         $reactionsTotal = array_sum(array_map('intval', $data['reactions'] ?? []));
         $analytics = [
@@ -365,7 +583,7 @@ class CmsController extends Controller
             'pending_testimonials' => $submittedTestimonials->where('status', 'pending')->count(),
         ];
 
-        return view('dashboard', compact('data', 'inquiries', 'chatLogs', 'submittedTestimonials', 'auditLogs', 'analytics'));
+        return view('dashboard', compact('data', 'inquiries', 'chatLogs', 'submittedTestimonials', 'clientProjects', 'guestbookEntries', 'auditLogs', 'analytics'));
     }
 
     public function submitTestimonial(Request $request): JsonResponse

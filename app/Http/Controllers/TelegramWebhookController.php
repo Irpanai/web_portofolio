@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\InquiryReplyMail;
 use App\Models\AiChatLog;
+use App\Models\GuestbookEntry;
 use App\Models\PortfolioInquiry;
 use App\Models\PortfolioSetting;
 use App\Models\PortfolioTestimonial;
@@ -151,6 +152,24 @@ class TelegramWebhookController extends Controller
                         ],
                     ]);
                 }
+            }
+
+            return;
+        }
+
+        if ($scope === 'guestbook' && ($parts[1] ?? '') === 'delete' && isset($parts[2])) {
+            $id = (int) $parts[2];
+            $entry = GuestbookEntry::find($id);
+            if ($entry) {
+                $entry->delete();
+            }
+            $this->answerCallback($token, $callbackId, '🗑 Deleted from Guestbook');
+            if ($messageId > 0) {
+                $this->editMessageReplyMarkup($token, $chatId, $messageId, [
+                    'inline_keyboard' => [
+                        [['text' => '🗑 Deleted from Guestbook', 'callback_data' => 'noop']],
+                    ],
+                ]);
             }
 
             return;

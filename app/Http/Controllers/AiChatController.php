@@ -383,4 +383,108 @@ class AiChatController extends Controller
             ? "I'm {$context['name']}'s bilingual AI assistant! Ask me about:\n• Profile & availability\n• Featured projects (Huma IoT, CerdasSampah, ViaSpace, KSPSS Intira)\n• Tech stack & services\n• Work experience & career journey\n• Education (GPA 3.90), awards & BNSP certs\n• Contact & PDF CV"
             : "Saya asisten AI portofolio {$context['name']} (mendukung Bahasa Indonesia & English)! Anda dapat menanyakan tentang:\n• Profil & ketersediaan kerja\n• Proyek unggulan (Huma IoT, CerdasSampah, ViaSpace, KSPSS Intira)\n• Keahlian teknis & layanan jasa\n• Pengalaman kerja & perjalanan karier\n• Pendidikan (IPK 3.90), prestasi lomba & sertifikasi BNSP\n• Kontak & unduh CV PDF";
     }
+
+    public function matchmaker(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'query' => 'required|string|min:10|max:3000',
+            'lang' => 'nullable|string|in:en,id',
+        ]);
+
+        $queryText = trim($validated['query']);
+        $lang = $validated['lang'] ?? $this->detectLanguage($queryText, 'en');
+        $context = $this->buildPortfolioContext();
+
+        $allKeywords = [
+            'laravel', 'php', 'mysql', 'sql', 'tidb', 'react', 'javascript', 'js', 'tailwind', 'css', 'html',
+            'flutter', 'dart', 'mobile', 'android', 'python', 'flask', 'iot', 'esp32', 'fuzzy', 'mamdani',
+            'rest', 'api', 'figma', 'ui', 'ux', 'design', 'git', 'github', 'vercel', 'ai', 'whatsapp', 'telegram',
+            'fullstack', 'full-stack', 'backend', 'frontend', 'web', 'gis', 'leaflet', 'bnsp', 'cum laude',
+        ];
+
+        $lower = mb_strtolower($queryText);
+        $matched = [];
+        foreach ($allKeywords as $kw) {
+            if (str_contains($lower, $kw)) {
+                $matched[] = strtoupper($kw);
+            }
+        }
+        $matched = array_values(array_unique($matched));
+
+        // Match projects by tag/title/description overlap
+        $relevantProjects = collect($context['projects'])->map(function ($p) use ($lower) {
+            $haystack = mb_strtolower(($p['title_en'] ?? '').' '.($p['category'] ?? '').' '.($p['tags'] ?? '').' '.($p['description_en'] ?? ''));
+            $score = 0;
+            foreach (preg_split('/[\s,;\/]+/', $lower) ?: [] as $word) {
+                if (strlen($word) >= 3 && str_contains($haystack, $word)) {
+                    $score++;
+                }
+            }
+
+            return ['project' => $p, 'score' => $score];
+        })->sortByDesc('score')->take(3)->values()->map(fn ($item) => [
+            'id' => $item['project']['id'] ?? null,
+            'title' => $item['project']['title_en'] ?? 'Project',
+            'category' => $item['project']['category'] ?? 'PROJECT',
+            'tags' => $item['project']['tags'] ?? '',
+            'url' => ! empty($item['project']['id']) ? route('projects.show', $item['project']['id']) : '/#portfolio',
+        ])->all();
+
+        $baseScore = 76 + min(21, count($matched) * 4);
+        if (count($matched) === 0) {
+            $baseScore = 72;
+        }
+        $score = min(98, $baseScore);
+
+        $verdict = $score >= 90
+            ? ($lang === 'id' ? 'SANGAT COCOK // HIGH FIT' : 'STRONG MATCH // HIGH FIT')
+            : ($score >= 80
+                ? ($lang === 'id' ? 'COCOK // SOLID FIT' : 'GREAT FIT // RECOMMENDED')
+                : ($lang === 'id' ? 'RELEVAN // ADAPTABLE' : 'GOOD FIT // ADAPTABLE'));
+
+        $summaryEn = count($matched) > 0
+            ? 'Strong alignment detected across '.implode(', ', array_slice($matched, 0, 6)).". {$context['name']} combines BNSP-certified Web & Software Engineering with production Laravel, Flutter, and IoT delivery."
+            : "{$context['name']} brings end-to-end Full-Stack Web, Mobile, and UI/UX engineering experience (GPA 3.90 Cum Laude, 3x BNSP certified) ready to adapt to your architecture.";
+
+        $summaryId = count($matched) > 0
+            ? 'Kecocokan kuat terdeteksi pada '.implode(', ', array_slice($matched, 0, 6)).". {$context['name']} memadukan sertifikasi BNSP Web & Software Programmer dengan pengalaman produksi Laravel, Flutter, dan IoT."
+            : "{$context['name']} memiliki rekam jejak Full-Stack Web, Mobile, dan UI/UX (IPK 3.90 Cum Laude, 3x sertifikasi BNSP) yang siap beradaptasi dengan kebutuhan tim Anda.";
+
+        $apiKey = env('GEMINI_API_KEY');
+        $source = 'local';
+        if (! empty($apiKey) && ! app()->runningUnitTests()) {
+            try {
+                $prompt = "You are a technical recruiter evaluator for {$context['name']}. Given this job/project requirement:\n\"{$queryText}\"\n\nReturn ONLY raw JSON with keys: score (int 70-98), summary_en (2 sentences), summary_id (2 sentences).";
+                $resp = Http::timeout(6)->post(
+                    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={$apiKey}",
+                    ['contents' => [['parts' => [['text' => $prompt]]]]]
+                );
+                if ($resp->successful()) {
+                    $rawText = (string) ($resp->json('candidates.0.content.parts.0.text') ?? '');
+                    if (preg_match('/\{.*\}/s', $rawText, $jsonMatch)) {
+                        $parsed = json_decode($jsonMatch[0], true);
+                        if (is_array($parsed) && ! empty($parsed['summary_en'])) {
+                            $score = max(70, min(99, (int) ($parsed['score'] ?? $score)));
+                            $summaryEn = (string) $parsed['summary_en'];
+                            $summaryId = (string) ($parsed['summary_id'] ?? $summaryId);
+                            $source = 'gemini';
+                        }
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Fallback to deterministic score
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'score' => $score,
+            'verdict' => $verdict,
+            'summary_en' => $summaryEn,
+            'summary_id' => $summaryId,
+            'matched_skills' => count($matched) > 0 ? $matched : ['FULL-STACK WEB', 'LARAVEL', 'UI/UX', 'REST API'],
+            'relevant_projects' => $relevantProjects,
+            'source' => $source,
+        ]);
+    }
 }

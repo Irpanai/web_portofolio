@@ -261,6 +261,7 @@
         @endif
 
         @include('partials.reaction-bar', ['reactType' => 'project', 'reactSlug' => (string) ($project['id'] ?? '1'), 'reactionCount' => $reactionCount ?? 0])
+        @include('partials.share-print-bar', ['shareUrl' => url()->current(), 'shareTitle' => $project['title_en'] ?? 'Case Study'])
 
         <!-- Other Projects -->
         @if (count($relatedProjects))

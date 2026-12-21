@@ -17,6 +17,13 @@ Route::get('/certificates', [CmsController::class, 'certificates'])->name('certi
 Route::get('/resume', [CmsController::class, 'resume'])->name('resume.show');
 Route::get('/now', [CmsController::class, 'now'])->name('now.show');
 Route::get('/book', [CmsController::class, 'book'])->name('book.show');
+Route::post('/book', [InquiryController::class, 'storeBooking'])->middleware('throttle:10,1')->name('book.store');
+Route::get('/status', [CmsController::class, 'status'])->name('status.show');
+Route::get('/match', [CmsController::class, 'match'])->name('match.show');
+Route::post('/match', [AiChatController::class, 'matchmaker'])->middleware('throttle:15,1')->name('match.analyze');
+Route::get('/track/{code?}', [CmsController::class, 'track'])->name('track.show');
+Route::get('/guestbook', [CmsController::class, 'guestbook'])->name('guestbook.index');
+Route::post('/guestbook', [CmsController::class, 'storeGuestbook'])->middleware('throttle:10,1')->name('guestbook.store');
 Route::get('/og/{type}/{slug}', [CmsController::class, 'ogImage'])->name('og.image');
 Route::post('/react', [CmsController::class, 'react'])->middleware('throttle:30,1')->name('react.store');
 Route::get('/card', [CmsController::class, 'card'])->name('card.show');
@@ -65,6 +72,11 @@ Route::middleware('auth')->group(function () {
     // Manage submitted testimonials
     Route::post('/dashboard/testimonials/{id}/status', [CmsController::class, 'moderateTestimonial'])->name('testimonials.status');
     Route::delete('/dashboard/testimonials/{id}', [CmsController::class, 'deleteTestimonial'])->name('testimonials.destroy');
+
+    // Manage client project tracker & guestbook
+    Route::post('/dashboard/tracker', [CmsController::class, 'storeClientProject'])->name('tracker.store');
+    Route::delete('/dashboard/tracker/{id}', [CmsController::class, 'deleteClientProject'])->name('tracker.destroy');
+    Route::delete('/dashboard/guestbook/{id}', [CmsController::class, 'deleteGuestbook'])->name('guestbook.destroy');
 });
 
 if (app()->environment('local')) {

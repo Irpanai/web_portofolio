@@ -90,6 +90,7 @@
                 @endforeach
             </div>
             @include('partials.reaction-bar', ['reactType' => 'note', 'reactSlug' => (string) ($note['slug'] ?? 'note'), 'reactionCount' => $reactionCount ?? 0])
+            @include('partials.share-print-bar', ['shareUrl' => url()->current(), 'shareTitle' => $note['title_en'] ?? 'Engineering Note'])
         </article>
 
         @include('partials.footer', ['data' => $data])

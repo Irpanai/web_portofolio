@@ -45,6 +45,8 @@
                 <a href="#" class="sidebar-section-link text-sm text-sec" data-target="sec-credentials">11 // Certificates &amp; Awards</a>
                 <a href="#" class="sidebar-section-link text-sm text-sec" data-target="sec-now">12 // Now &amp; Changelog</a>
                 <a href="#" class="sidebar-section-link text-sm text-sec" data-target="sec-account">13 // Account Security</a>
+                <a href="#" class="sidebar-section-link text-sm text-sec" data-target="sec-tracker">14 // Client Tracker</a>
+                <a href="#" class="sidebar-section-link text-sm text-sec" data-target="sec-guestbook">15 // Guestbook Wall</a>
             </div>
 
             <a href="#" id="nav-inbox" class="nav-item" onclick="event.preventDefault(); document.querySelectorAll('.editor-section').forEach(el => el.style.display = 'none'); document.getElementById('sec-inbox').style.display = 'block'; document.querySelectorAll('.sidebar-section-link').forEach(el => el.classList.remove('active')); document.getElementById('nav-landing-page').classList.remove('active'); document.getElementById('nav-chat-logs')?.classList.remove('active'); this.classList.add('active'); toggleCmsSidebar(false);">
@@ -733,6 +735,86 @@
                                 UPDATE CREDENTIALS
                             </button>
                         </div>
+                    </div>
+                </div>
+
+                <!-- SEC 14: CLIENT TRACKER -->
+                <div class="card editor-section" id="sec-tracker" style="display: none;">
+                    <div class="card-header">
+                        <div class="d-flex align-center">
+                            <span class="badge mono text-xs" style="background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35);">SEC 14</span>
+                            <h2 style="font-size: 13px; font-weight: 600;">Client Project Progress Tracker (/track)</h2>
+                        </div>
+                        <a href="{{ route('track.show') }}" target="_blank" class="btn btn-outline mono text-xs" style="padding: 4px 10px; text-decoration: none;">OPEN /track &nearr;</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="grid-2" style="background: var(--bg-input); padding: 16px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 18px;">
+                            <div class="form-group"><label class="form-label">TRACKING CODE (e.g. MIA-2026-01)</label><input type="text" id="tr-code" class="form-input mono" placeholder="MIA-2026-01"></div>
+                            <div class="form-group"><label class="form-label">CLIENT NAME</label><input type="text" id="tr-client" class="form-input" placeholder="PT / Client Name"></div>
+                            <div class="form-group"><label class="form-label">PROJECT TITLE</label><input type="text" id="tr-title" class="form-input" placeholder="Web Platform / Mobile App"></div>
+                            <div class="form-group"><label class="form-label">STATUS</label>
+                                <select id="tr-status" class="form-input">
+                                    <option value="planning">PLANNING</option>
+                                    <option value="in_progress" selected>IN PROGRESS</option>
+                                    <option value="review">REVIEW</option>
+                                    <option value="completed">COMPLETED</option>
+                                </select>
+                            </div>
+                            <div class="form-group"><label class="form-label">PROGRESS (0–100%)</label><input type="number" id="tr-progress" min="0" max="100" class="form-input" value="45"></div>
+                            <div class="form-group"><label class="form-label">CURRENT PHASE</label><input type="text" id="tr-phase" class="form-input" placeholder="Backend API &amp; Auth"></div>
+                            <div class="form-group" style="grid-column: span 2;"><label class="form-label">ETA / DELIVERY DATE</label><input type="text" id="tr-eta" class="form-input" placeholder="2026-12-30"></div>
+                            <div class="form-group" style="grid-column: span 2;"><label class="form-label">MILESTONES (1 PER LINE — PREFIX [x] FOR DONE)</label><textarea id="tr-milestones" class="form-input mono" rows="4" style="font-size: 11px;" placeholder="[x] UI/UX Wireframe &amp; Database Schema&#10;[x] Core Authentication &amp; CMS&#10;[ ] Payment &amp; Deployment"></textarea></div>
+                            <div class="form-group" style="grid-column: span 2;"><label class="form-label">LATEST ENGINEER NOTE</label><textarea id="tr-notes" class="form-input" rows="2" placeholder="Latest update for the client..."></textarea></div>
+                            <div class="d-flex justify-between align-center" style="grid-column: span 2;">
+                                <span id="tr-save-status" class="mono text-xs" style="color: #34d399;"></span>
+                                <button type="button" onclick="saveClientTracker()" class="btn btn-white mono text-xs" style="padding: 8px 16px;">SAVE / UPDATE TRACKER</button>
+                            </div>
+                        </div>
+
+                        <div id="tracker-list" style="display: flex; flex-direction: column; gap: 10px;">
+                            @forelse(($clientProjects ?? []) as $cp)
+                            <div id="cp-row-{{ $cp->id }}" style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                                <div>
+                                    <div class="mono text-xs" style="color: #34d399;">{{ $cp->tracking_code }} · {{ strtoupper($cp->status) }} ({{ $cp->progress }}%)</div>
+                                    <div style="font-weight: 600; font-size: 14px; color: #fff;">{{ $cp->project_title }} <span class="text-xs text-muted">— {{ $cp->client_name }}</span></div>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <a href="{{ route('track.show', $cp->tracking_code) }}" target="_blank" class="btn btn-outline mono text-xs" style="padding: 4px 10px; text-decoration: none;">VIEW &nearr;</a>
+                                    <button type="button" onclick="deleteClientTracker({{ $cp->id }})" class="btn btn-outline mono text-xs" style="padding: 4px 10px; border-color: #ef4444; color: #ef4444;">DELETE</button>
+                                </div>
+                            </div>
+                            @empty
+                            <div class="text-xs text-muted mono">No client tracking projects created yet.</div>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SEC 15: GUESTBOOK -->
+                <div class="card editor-section" id="sec-guestbook" style="display: none;">
+                    <div class="card-header">
+                        <div class="d-flex align-center">
+                            <span class="badge mono text-xs" style="background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35);">SEC 15</span>
+                            <h2 style="font-size: 13px; font-weight: 600;">Developer Guestbook Wall (/guestbook)</h2>
+                        </div>
+                        <a href="{{ route('guestbook.index') }}" target="_blank" class="btn btn-outline mono text-xs" style="padding: 4px 10px; text-decoration: none;">OPEN /guestbook &nearr;</a>
+                    </div>
+                    <div class="card-body">
+                        @if(isset($guestbookEntries) && count($guestbookEntries) > 0)
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                @foreach($guestbookEntries as $gb)
+                                <div id="gb-cms-{{ $gb->id }}" style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+                                    <div>
+                                        <div style="font-size: 13px; font-weight: 600; color: #fff;">{{ $gb->name }} <span class="badge mono text-xs" style="margin-left: 6px;">{{ $gb->role_badge }}</span></div>
+                                        <div style="font-size: 12px; color: #a1a1aa; margin-top: 6px;">{{ $gb->message }}</div>
+                                    </div>
+                                    <button type="button" onclick="deleteGuestbookEntry({{ $gb->id }})" class="btn btn-outline mono text-xs" style="padding: 4px 10px; border-color: #ef4444; color: #ef4444; shrink: 0;">DELETE</button>
+                                </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="text-xs text-muted mono">No guestbook signatures yet.</div>
+                        @endif
                     </div>
                 </div>
 
@@ -1561,6 +1643,59 @@
         })
         .finally(() => {
             if (btn) btn.disabled = false;
+        });
+    }
+
+    function saveClientTracker() {
+        const statusEl = document.getElementById('tr-save-status');
+        const payload = {
+            tracking_code: document.getElementById('tr-code')?.value || '',
+            client_name: document.getElementById('tr-client')?.value || '',
+            project_title: document.getElementById('tr-title')?.value || '',
+            status: document.getElementById('tr-status')?.value || 'in_progress',
+            progress: Number(document.getElementById('tr-progress')?.value || 0),
+            current_phase: document.getElementById('tr-phase')?.value || '',
+            eta_date: document.getElementById('tr-eta')?.value || '',
+            milestones_text: document.getElementById('tr-milestones')?.value || '',
+            notes: document.getElementById('tr-notes')?.value || '',
+        };
+        if (statusEl) statusEl.textContent = 'SAVING...';
+        fetch('/dashboard/tracker', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify(payload)
+        }).then(r => r.json()).then(res => {
+            if (res.success) {
+                if (statusEl) statusEl.textContent = 'SAVED! RELOADING...';
+                setTimeout(() => window.location.reload(), 700);
+            } else if (statusEl) {
+                statusEl.style.color = '#ef4444';
+                statusEl.textContent = res.message || 'Validation error.';
+            }
+        });
+    }
+
+    function deleteClientTracker(id) {
+        if (!confirm('Delete this client tracker entry?')) return;
+        fetch(`/dashboard/tracker/${id}`, {
+            method: 'DELETE',
+            headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content') }
+        }).then(r => r.json()).then(res => {
+            if (res.success) document.getElementById('cp-row-' + id)?.remove();
+        });
+    }
+
+    function deleteGuestbookEntry(id) {
+        if (!confirm('Delete this guestbook signature?')) return;
+        fetch(`/dashboard/guestbook/${id}`, {
+            method: 'DELETE',
+            headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content') }
+        }).then(r => r.json()).then(res => {
+            if (res.success) document.getElementById('gb-cms-' + id)?.remove();
         });
     }
 

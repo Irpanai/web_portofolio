@@ -58,6 +58,18 @@
                 <a href="{{ route('book.show') }}" class="dark:text-zinc-400 text-zinc-600 hover:text-black dark:hover:text-white transition-colors">
                     <span class="lang-en">Book a Call</span><span class="lang-id">Jadwal Call</span>
                 </a>
+                <a href="{{ route('match.show') }}" class="dark:text-zinc-400 text-zinc-600 hover:text-black dark:hover:text-white transition-colors">
+                    <span class="lang-en">AI Matchmaker</span><span class="lang-id">AI Matchmaker</span>
+                </a>
+                <a href="{{ route('track.show') }}" class="dark:text-zinc-400 text-zinc-600 hover:text-black dark:hover:text-white transition-colors">
+                    <span class="lang-en">Client Tracker</span><span class="lang-id">Lacak Proyek</span>
+                </a>
+                <a href="{{ route('guestbook.index') }}" class="dark:text-zinc-400 text-zinc-600 hover:text-black dark:hover:text-white transition-colors">
+                    <span>Guestbook</span>
+                </a>
+                <a href="{{ route('status.show') }}" class="dark:text-zinc-400 text-zinc-600 hover:text-black dark:hover:text-white transition-colors">
+                    <span>System Status</span>
+                </a>
                 <a href="{{ route('notes.feed') }}" class="dark:text-zinc-400 text-zinc-600 hover:text-black dark:hover:text-white transition-colors">
                     <span>RSS Feed</span>
                 </a>
@@ -86,6 +98,12 @@
     <!-- Bottom Bar -->
     <div class="pt-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 font-mono text-[10px] dark:text-zinc-400 text-zinc-600 tracking-widest uppercase">
         <div>&copy; {{ date('Y') }} {{ rtrim($data['hero_name'] ?? 'MUHAMMAD IRFAN AKBAR', '.') }}. ALL RIGHTS RESERVED.</div>
-        <div>ARCH.01 // SYSTEM V2.4</div>
+        <div class="flex items-center gap-4">
+            <a href="{{ route('status.show') }}" class="inline-flex items-center gap-1.5 text-emerald-400 hover:underline">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                ALL SYSTEMS OPERATIONAL
+            </a>
+            <span>MIA // SYSTEM V2.5</span>
+        </div>
     </div>
 </footer>
