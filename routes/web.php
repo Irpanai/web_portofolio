@@ -18,6 +18,7 @@ Route::get('/resume', [CmsController::class, 'resume'])->name('resume.show');
 Route::get('/now', [CmsController::class, 'now'])->name('now.show');
 Route::get('/book', [CmsController::class, 'book'])->name('book.show');
 Route::post('/book', [InquiryController::class, 'storeBooking'])->middleware('throttle:10,1')->name('book.store');
+Route::get('/api/pagespeed', [CmsController::class, 'pagespeedMetrics'])->middleware('throttle:20,1')->name('pagespeed.metrics');
 Route::get('/status', [CmsController::class, 'status'])->name('status.show');
 Route::get('/match', [CmsController::class, 'match'])->name('match.show');
 Route::post('/match', [AiChatController::class, 'matchmaker'])->middleware('throttle:15,1')->name('match.analyze');

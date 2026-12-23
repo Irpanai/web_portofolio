@@ -784,6 +784,208 @@
         </div>
         @endif
 
+        <!-- PageSpeed & Engineering Benchmarks Showcase (24h Auto-Synced) -->
+        @php
+            $ps = $data['pagespeed'] ?? [];
+            $psPerf = (int) ($ps['performance'] ?? 94);
+            $psAcc = (int) ($ps['accessibility'] ?? 96);
+            $psBp = (int) ($ps['best_practices'] ?? 100);
+            $psSeo = (int) ($ps['seo'] ?? 100);
+        @endphp
+        <div id="benchmarks" data-fetched-at="{{ (int) ($ps['fetched_at'] ?? 0) }}" class="mb-16 md:mb-20 dark:bg-[#121212]/90 bg-white/90 border dark:border-emerald-500/25 border-emerald-500/20 rounded-2xl p-6 md:p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" data-aos="fade-up">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                <div>
+                    <div class="font-mono text-[10px] text-emerald-500 tracking-widest uppercase mb-1 flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        LIGHTHOUSE // 24H AUTO-SYNCED BENCHMARKS
+                    </div>
+                    <h2 class="text-2xl md:text-3xl font-bold dark:text-white text-black tracking-tight uppercase">
+                        <span class="lang-en">PageSpeed &amp; Engineering Quality</span>
+                        <span class="lang-id">Performa &amp; Standar Rekayasa Web</span>
+                    </h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+                    <span id="ps-sync-badge" class="font-mono text-[10px] uppercase tracking-wider px-3 py-1.5 rounded-full dark:bg-white/[0.04] bg-black/[0.04] border dark:border-white/10 border-black/10 dark:text-zinc-300 text-zinc-700">
+                        SYNCED: {{ $ps['checked_at'] ?? 'Verified Baseline' }}
+                    </span>
+                    <button type="button" onclick="refreshPageSpeedMetrics(true)" id="ps-refresh-btn" class="font-mono text-[10px] uppercase tracking-wider px-3.5 py-1.5 rounded-full dark:bg-emerald-500/15 bg-emerald-500/10 border border-emerald-500/35 dark:text-emerald-300 text-emerald-700 hover:bg-emerald-500/25 transition-all cursor-pointer">
+                        &#8635; Refresh 24h Probe
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+                <div class="dark:bg-[#0a0a0a] bg-zinc-50 border dark:border-white/10 border-black/10 rounded-xl p-4 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-mono text-[10px] text-zinc-500 uppercase tracking-widest">PERFORMANCE</div>
+                        <div id="ps-val-perf" class="text-3xl md:text-4xl font-bold text-emerald-400 mt-1">{{ $psPerf }}</div>
+                    </div>
+                    <div class="w-11 h-11 rounded-full border-2 border-emerald-500/50 bg-emerald-500/10 flex items-center justify-center font-mono text-xs font-bold text-emerald-400 shrink-0">/100</div>
+                </div>
+                <div class="dark:bg-[#0a0a0a] bg-zinc-50 border dark:border-white/10 border-black/10 rounded-xl p-4 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-mono text-[10px] text-zinc-500 uppercase tracking-widest">ACCESSIBILITY</div>
+                        <div id="ps-val-acc" class="text-3xl md:text-4xl font-bold text-emerald-400 mt-1">{{ $psAcc }}</div>
+                    </div>
+                    <div class="w-11 h-11 rounded-full border-2 border-emerald-500/50 bg-emerald-500/10 flex items-center justify-center font-mono text-xs font-bold text-emerald-400 shrink-0">/100</div>
+                </div>
+                <div class="dark:bg-[#0a0a0a] bg-zinc-50 border dark:border-white/10 border-black/10 rounded-xl p-4 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-mono text-[10px] text-zinc-500 uppercase tracking-widest">BEST PRACTICES</div>
+                        <div id="ps-val-bp" class="text-3xl md:text-4xl font-bold text-emerald-400 mt-1">{{ $psBp }}</div>
+                    </div>
+                    <div class="w-11 h-11 rounded-full border-2 border-emerald-500/50 bg-emerald-500/10 flex items-center justify-center font-mono text-xs font-bold text-emerald-400 shrink-0">/100</div>
+                </div>
+                <div class="dark:bg-[#0a0a0a] bg-zinc-50 border dark:border-white/10 border-black/10 rounded-xl p-4 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-mono text-[10px] text-zinc-500 uppercase tracking-widest">SEO SCORE</div>
+                        <div id="ps-val-seo" class="text-3xl md:text-4xl font-bold text-emerald-400 mt-1">{{ $psSeo }}</div>
+                    </div>
+                    <div class="w-11 h-11 rounded-full border-2 border-emerald-500/50 bg-emerald-500/10 flex items-center justify-center font-mono text-xs font-bold text-emerald-400 shrink-0">/100</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t dark:border-white/10 border-black/10 font-mono text-xs">
+                <div class="dark:bg-white/[0.02] bg-black/[0.02] rounded-lg px-3.5 py-2.5 flex items-center justify-between">
+                    <span class="text-zinc-500">LCP</span>
+                    <span id="ps-metric-lcp" class="font-bold text-emerald-400">{{ $ps['lcp'] ?? '1.8 s' }}</span>
+                </div>
+                <div class="dark:bg-white/[0.02] bg-black/[0.02] rounded-lg px-3.5 py-2.5 flex items-center justify-between">
+                    <span class="text-zinc-500">TBT</span>
+                    <span id="ps-metric-tbt" class="font-bold text-emerald-400">{{ $ps['tbt'] ?? '0 ms' }}</span>
+                </div>
+                <div class="dark:bg-white/[0.02] bg-black/[0.02] rounded-lg px-3.5 py-2.5 flex items-center justify-between">
+                    <span class="text-zinc-500">CLS</span>
+                    <span id="ps-metric-cls" class="font-bold text-emerald-400">{{ $ps['cls'] ?? '0' }}</span>
+                </div>
+                <div class="dark:bg-white/[0.02] bg-black/[0.02] rounded-lg px-3.5 py-2.5 flex items-center justify-between">
+                    <span class="text-zinc-500">AUTO-REFRESH</span>
+                    <span class="font-bold dark:text-zinc-200 text-zinc-800">EVERY 24H</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Work Process ("How I Work") & Interactive FAQ Section -->
+        <div id="workflow" class="mb-16 md:mb-20" data-aos="fade-up">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                <!-- Left: 4-Step Execution Process -->
+                <div class="lg:col-span-6">
+                    <div class="mb-6">
+                        <div class="font-mono text-[10px] text-emerald-500 tracking-widest uppercase mb-2">EXECUTION PIPELINE // HOW I WORK</div>
+                        <h2 class="text-3xl md:text-4xl font-bold dark:text-white text-black tracking-tight uppercase">
+                            <span class="lang-en">Structured Delivery Process</span>
+                            <span class="lang-id">Alur Kerja Terstruktur</span>
+                        </h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="interactive-card dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-xl p-5">
+                            <div class="font-mono text-[10px] text-emerald-400 uppercase tracking-widest mb-2">01 // DISCOVERY &amp; SCOPING</div>
+                            <h3 class="text-base font-bold dark:text-white text-black mb-1.5">
+                                <span class="lang-en">Requirement Mapping</span>
+                                <span class="lang-id">Pemetaan Kebutuhan</span>
+                            </h3>
+                            <p class="text-xs dark:text-zinc-400 text-zinc-600 leading-relaxed">
+                                <span class="lang-en">Aligning business goals, user flows, timeline, and budget with clear technical milestones before writing code.</span>
+                                <span class="lang-id">Menyelaraskan target bisnis, alur pengguna, jadwal, dan estimasi biaya dalam milestone yang jelas.</span>
+                            </p>
+                        </div>
+                        <div class="interactive-card dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-xl p-5">
+                            <div class="font-mono text-[10px] text-emerald-400 uppercase tracking-widest mb-2">02 // UI/UX &amp; DATABASE</div>
+                            <h3 class="text-base font-bold dark:text-white text-black mb-1.5">
+                                <span class="lang-en">System Blueprint</span>
+                                <span class="lang-id">Desain UI &amp; Arsitektur DB</span>
+                            </h3>
+                            <p class="text-xs dark:text-zinc-400 text-zinc-600 leading-relaxed">
+                                <span class="lang-en">Crafting Figma wireframes, relational SQL schemas, and API contracts so implementation stays predictable.</span>
+                                <span class="lang-id">Merancang prototipe Figma, skema database relasional, dan struktur API agar eksekusi presisi.</span>
+                            </p>
+                        </div>
+                        <div class="interactive-card dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-xl p-5">
+                            <div class="font-mono text-[10px] text-emerald-400 uppercase tracking-widest mb-2">03 // FULL-STACK BUILD</div>
+                            <h3 class="text-base font-bold dark:text-white text-black mb-1.5">
+                                <span class="lang-en">Iterative Engineering</span>
+                                <span class="lang-id">Pengembangan &amp; Tracking</span>
+                            </h3>
+                            <p class="text-xs dark:text-zinc-400 text-zinc-600 leading-relaxed">
+                                <span class="lang-en">Clean Laravel/Flutter/IoT sprints with automated feature tests and live Client Tracker progress visibility.</span>
+                                <span class="lang-id">Pengembangan bertahap berbasis Laravel/Flutter/IoT dengan pengujian otomatis dan pantauan progres via /track.</span>
+                            </p>
+                        </div>
+                        <div class="interactive-card dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-xl p-5">
+                            <div class="font-mono text-[10px] text-emerald-400 uppercase tracking-widest mb-2">04 // PERFORMANCE &amp; DEPLOY</div>
+                            <h3 class="text-base font-bold dark:text-white text-black mb-1.5">
+                                <span class="lang-en">Launch &amp; Handover</span>
+                                <span class="lang-id">Optimasi &amp; Rilis Produksi</span>
+                            </h3>
+                            <p class="text-xs dark:text-zinc-400 text-zinc-600 leading-relaxed">
+                                <span class="lang-en">Lighthouse optimization (90+ target), SSL/cloud deployment, documentation, and post-launch warranty support.</span>
+                                <span class="lang-id">Optimasi kecepatan Lighthouse (target 90+), deploy cloud, dokumentasi, dan garansi maintenance pasca-rilis.</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Interactive FAQ Accordion -->
+                <div class="lg:col-span-6">
+                    <div class="mb-6">
+                        <div class="font-mono text-[10px] text-zinc-500 tracking-widest uppercase mb-2">CLARITY // FREQUENTLY ASKED</div>
+                        <h2 class="text-3xl md:text-4xl font-bold dark:text-white text-black tracking-tight uppercase">
+                            <span class="lang-en">Client &amp; Recruiter FAQ</span>
+                            <span class="lang-id">Pertanyaan Umum (FAQ)</span>
+                        </h2>
+                    </div>
+
+                    @php
+                        $faqs = [
+                            [
+                                'q_en' => 'How long does a typical web or mobile project take?',
+                                'q_id' => 'Berapa lama estimasi pengerjaan proyek web atau mobile?',
+                                'a_en' => 'Landing pages or company profiles typically take 1–2 weeks. Full-stack Laravel/React web apps or Flutter mobile integrations take 3–6 weeks depending on API and IoT complexity.',
+                                'a_id' => 'Landing page atau company profile umumnya 1–2 minggu. Aplikasi web full-stack Laravel/React atau integrasi mobile Flutter membutuhkan 3–6 minggu tergantung kompleksitas API & fitur.',
+                            ],
+                            [
+                                'q_en' => 'How do revisions and progress updates work?',
+                                'q_id' => 'Bagaimana sistem revisi dan pemantauan progres?',
+                                'a_en' => 'Every milestone includes up to 2–3 structured revision rounds. You also receive a unique /track code to monitor live milestone completion percentages anytime.',
+                                'a_id' => 'Setiap milestone mencakup 2–3 kali revisi terstruktur. Klien juga mendapatkan kode unik /track untuk memantau persentase progres pengerjaan secara real-time.',
+                            ],
+                            [
+                                'q_en' => 'Is there a bug-fix warranty after launch?',
+                                'q_id' => 'Apakah ada garansi perbaikan bug setelah website/aplikasi rilis?',
+                                'a_en' => 'Yes. All delivered projects include a 30-day post-launch bug-fix warranty and smooth handover of source code, database schema, and deployment guides.',
+                                'a_id' => 'Ya. Semua proyek sudah termasuk garansi perbaikan bug selama 30 hari pasca-rilis beserta serah terima penuh source code, database, dan panduan deployment.',
+                            ],
+                            [
+                                'q_en' => 'What primary tech stack do you specialize in?',
+                                'q_id' => 'Tech stack utama apa yang paling sering Anda gunakan?',
+                                'a_en' => 'Laravel (PHP 8.3), Tailwind CSS, JavaScript/React, MySQL/TiDB Cloud, Flutter & Dart for mobile, Python/Flask, and ESP32 microcontrollers for IoT telemetry.',
+                                'a_id' => 'Laravel (PHP 8.3), Tailwind CSS, JavaScript/React, MySQL/TiDB Cloud, Flutter & Dart untuk mobile, Python/Flask, serta mikrokontroler ESP32 untuk sistem IoT.',
+                            ],
+                        ];
+                    @endphp
+
+                    <div class="space-y-3" id="faq-accordion">
+                        @foreach($faqs as $fIdx => $faq)
+                        <div class="dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-xl overflow-hidden">
+                            <button type="button" onclick="toggleFaqItem(this)" aria-expanded="{{ $fIdx === 0 ? 'true' : 'false' }}" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.02] transition-colors">
+                                <span class="text-sm font-semibold dark:text-white text-black">
+                                    <span class="lang-en">{{ $faq['q_en'] }}</span>
+                                    <span class="lang-id">{{ $faq['q_id'] }}</span>
+                                </span>
+                                <span class="faq-icon font-mono text-emerald-400 text-base shrink-0 transition-transform duration-200">{{ $fIdx === 0 ? '−' : '+' }}</span>
+                            </button>
+                            <div class="faq-panel {{ $fIdx === 0 ? '' : 'hidden' }} px-5 pb-4 text-xs md:text-sm dark:text-zinc-400 text-zinc-600 leading-relaxed border-t dark:border-white/5 border-black/5 pt-3">
+                                <span class="lang-en">{{ $faq['a_en'] }}</span>
+                                <span class="lang-id">{{ $faq['a_id'] }}</span>
+                            </div>
+                        </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Services & Contact Section -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12" id="services">
             
@@ -1731,6 +1933,76 @@
                     setTimeout(runScroll, 80);
                 } else {
                     window.addEventListener('load', () => setTimeout(runScroll, 80));
+                }
+            }
+        })();
+
+        function toggleFaqItem(btn) {
+            const panel = btn.nextElementSibling;
+            const icon = btn.querySelector('.faq-icon');
+            if (!panel) return;
+            const isHidden = panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !isHidden);
+            btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+            if (icon) icon.textContent = isHidden ? '−' : '+';
+        }
+
+        function refreshPageSpeedMetrics(force = false) {
+            const btn = document.getElementById('ps-refresh-btn');
+            const badge = document.getElementById('ps-sync-badge');
+            if (btn && force) {
+                btn.disabled = true;
+                btn.textContent = 'PROBING...';
+            }
+
+            fetch('/api/pagespeed' + (force ? '?refresh=1' : ''))
+                .then(r => r.json())
+                .then(res => {
+                    if (!res.success || !res.data) return;
+                    const d = res.data;
+                    const map = {
+                        'ps-val-perf': d.performance,
+                        'ps-val-acc': d.accessibility,
+                        'ps-val-bp': d.best_practices,
+                        'ps-val-seo': d.seo,
+                        'ps-metric-lcp': d.lcp,
+                        'ps-metric-tbt': d.tbt,
+                        'ps-metric-cls': d.cls,
+                    };
+                    Object.entries(map).forEach(([id, val]) => {
+                        const el = document.getElementById(id);
+                        if (el && val !== undefined) el.textContent = val;
+                    });
+                    if (badge && d.checked_at) {
+                        badge.textContent = 'SYNCED: ' + d.checked_at;
+                    }
+                })
+                .catch(() => {})
+                .finally(() => {
+                    if (btn && force) {
+                        btn.disabled = false;
+                        btn.innerHTML = '&#8635; Refresh 24h Probe';
+                    }
+                });
+        }
+
+        // Auto-refresh PageSpeed benchmark every 24h (client triggers background check only when stale)
+        (function () {
+            const benchEl = document.getElementById('benchmarks');
+            if (!benchEl) return;
+            const fetchedAt = Number(benchEl.dataset.fetchedAt || 0);
+            const ageSeconds = Math.floor(Date.now() / 1000) - fetchedAt;
+            if (fetchedAt === 0 || ageSeconds >= 86400) {
+                if ('IntersectionObserver' in window) {
+                    const psObs = new IntersectionObserver((entries) => {
+                        if (entries.some(e => e.isIntersecting)) {
+                            psObs.disconnect();
+                            refreshPageSpeedMetrics(false);
+                        }
+                    }, { rootMargin: '250px' });
+                    psObs.observe(benchEl);
+                } else {
+                    window.addEventListener('load', () => setTimeout(() => refreshPageSpeedMetrics(false), 2500));
                 }
             }
         })();

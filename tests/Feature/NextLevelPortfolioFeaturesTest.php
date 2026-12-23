@@ -6,6 +6,7 @@ use App\Mail\BookingConfirmationMail;
 use App\Models\ClientProject;
 use App\Models\GuestbookEntry;
 use App\Models\PortfolioInquiry;
+use App\Models\PortfolioSetting;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
@@ -140,6 +141,40 @@ class NextLevelPortfolioFeaturesTest extends TestCase
                 GuestbookEntry::where('id', $gbId)->delete();
             }
             $tempUser->delete();
+            Cache::forget('portfolio_data');
+        }
+    }
+
+    public function test_homepage_renders_work_process_faq_and_24h_pagespeed_api(): void
+    {
+        $origPs = PortfolioSetting::where('key', 'pagespeed_cache_json')->value('value');
+
+        try {
+            $home = $this->get('/');
+            $home->assertOk()
+                ->assertSee('PageSpeed &amp; Engineering Quality', false)
+                ->assertSee('01 // DISCOVERY &amp; SCOPING', false)
+                ->assertSee('id="faq-accordion"', false);
+
+            $psResp = $this->getJson('/api/pagespeed');
+            $psResp->assertOk()
+                ->assertJson(['success' => true])
+                ->assertJsonStructure([
+                    'success',
+                    'cached',
+                    'data' => ['performance', 'accessibility', 'best_practices', 'seo', 'lcp', 'tbt', 'cls', 'fetched_at'],
+                ]);
+
+            // Second call within 24 hours must return cached: true
+            $psCached = $this->getJson('/api/pagespeed');
+            $psCached->assertOk()
+                ->assertJson(['success' => true, 'cached' => true]);
+        } finally {
+            if ($origPs === null) {
+                PortfolioSetting::where('key', 'pagespeed_cache_json')->delete();
+            } else {
+                PortfolioSetting::updateOrCreate(['key' => 'pagespeed_cache_json'], ['value' => $origPs]);
+            }
             Cache::forget('portfolio_data');
         }
     }
