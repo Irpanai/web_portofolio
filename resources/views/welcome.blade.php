@@ -425,7 +425,7 @@
                                 <a href="{{ !empty($project['id']) ? route('projects.show', $project['id']) : '#' }}" class="flex-1 sm:flex-initial justify-center whitespace-nowrap backdrop-blur-md dark:bg-emerald-500/20 bg-emerald-500/15 border border-emerald-500/40 dark:text-emerald-300 text-emerald-700 hover:bg-emerald-500/30 rounded-xl text-xs font-bold px-4 py-2.5 flex items-center gap-2 transition-all shadow-sm">
                                     CASE STUDY &rarr;
                                 </a>
-                                @if($isSpotlight && !empty($project['link']) && $project['link'] !== '#')
+                                @if(!empty($project['link']) && $project['link'] !== '#' && str_starts_with($project['link'], 'http'))
                                 <a href="{{ $project['link'] }}" target="_blank" rel="noopener noreferrer" class="whitespace-nowrap dark:bg-white/[0.05] bg-black/[0.04] border dark:border-white/15 border-black/15 rounded-xl dark:text-zinc-200 text-zinc-800 hover:border-emerald-500/40 text-xs font-bold px-4 py-2.5 flex items-center justify-center gap-1.5 transition-colors shrink-0">
                                     LIVE &nearr;
                                 </a>
