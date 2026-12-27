@@ -346,12 +346,12 @@
         <!-- Featured Portfolio Section -->
         <div class="mb-10 md:mb-12" id="portfolio">
             <!-- Header -->
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-6">
-                <div>
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-end mb-10 gap-5">
+                <div class="shrink-0">
                     <div class="font-mono text-[10px] text-zinc-500 tracking-widest uppercase mb-2">CURATED WORKS // Q1 2026</div>
                     <h2 class="text-4xl md:text-5xl font-bold dark:text-white text-black tracking-tight uppercase">FEATURED PORTFOLIO</h2>
                 </div>
-                <div class="w-full md:w-auto max-w-full flex items-center gap-2 dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-full p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                <div class="w-full lg:w-auto lg:max-w-[62%] min-w-0 overflow-hidden flex items-center gap-2 dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-full p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
                     <span class="hidden sm:inline-flex items-center gap-1.5 pl-3 pr-1 font-mono text-[9px] dark:text-zinc-500 text-zinc-400 tracking-widest uppercase shrink-0">
                         <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-500"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
                         FILTER
