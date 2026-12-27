@@ -387,8 +387,8 @@
                 @php $isSpotlight = $index === 0; @endphp
                 <!-- Project {{ $index + 1 }} -->
                 <div class="portfolio-card interactive-card {{ $isSpotlight ? 'md:col-span-2 md:grid md:grid-cols-12 border-emerald-500/35 dark:border-emerald-500/35' : 'flex flex-col' }} dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-2xl overflow-hidden group shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" data-aos="fade-up" data-aos-delay="{{ ($index % 2) * 120 }}" data-category="{{ strtolower($project['category'] ?? 'web platform') }}">
-                    <div class="relative {{ $isSpotlight ? 'md:col-span-7 h-64 sm:h-80 md:h-full min-h-[280px] md:border-r md:border-b-0' : 'h-64 md:h-[340px]' }} w-full overflow-hidden dark:bg-[#0a0a0a] bg-zinc-200 border-b dark:border-[#222] border-zinc-200">
-                        <img src="{{ $project['image'] }}" alt="{{ $project['title_en'] }}" loading="lazy" decoding="async" class="w-full h-full object-cover {{ $isSpotlight ? 'object-top group-hover:scale-[1.03]' : 'grayscale opacity-80 group-hover:grayscale-0 group-hover:scale-105' }} transition-all duration-700">
+                    <div class="relative {{ $isSpotlight ? 'md:col-span-6 h-60 md:h-[340px] md:border-r md:border-b-0' : 'h-64 md:h-[340px]' }} w-full overflow-hidden dark:bg-[#0a0a0a] bg-zinc-200 border-b dark:border-[#222] border-zinc-200">
+                        <img src="{{ $project['image'] }}" alt="{{ $project['title_en'] }}" loading="lazy" decoding="async" class="w-full h-full object-cover {{ $isSpotlight ? 'object-center grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105' : 'grayscale opacity-80 group-hover:grayscale-0 group-hover:scale-105' }} transition-all duration-700">
                         <div class="absolute top-4 left-4 flex flex-wrap items-center gap-2 z-10">
                             @if($isSpotlight)
                             <span class="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 backdrop-blur-md shadow-lg">
@@ -400,7 +400,7 @@
                             @endif
                         </div>
                     </div>
-                    <div class="{{ $isSpotlight ? 'md:col-span-5' : '' }} p-5 md:p-8 flex flex-col flex-grow">
+                    <div class="{{ $isSpotlight ? 'md:col-span-6' : '' }} p-5 md:p-8 flex flex-col flex-grow">
                         <div class="flex justify-between items-start mb-4">
                             <div class="font-mono text-[10px] {{ $isSpotlight ? 'text-emerald-400' : 'text-zinc-500' }} tracking-widest uppercase">{{ $project['category'] ?? 'WEB PLATFORM' }}</div>
                             <div class="font-bold text-sm dark:text-zinc-300 text-zinc-700">{{ $project['year'] ?? '2024' }}</div>
