@@ -1253,7 +1253,7 @@ class CmsController extends Controller
             return array_merge($settings, [
                 'stats' => PortfolioStat::all()->toArray(),
                 'skills' => PortfolioSkill::all()->toArray(),
-                'projects' => PortfolioProject::all()->toArray(),
+                'projects' => PortfolioProject::orderByRaw("CASE WHEN title_en LIKE '%PanDeck%' THEN 0 ELSE 1 END, id ASC")->get()->toArray(),
                 'experiences' => PortfolioExperience::all()->toArray(),
                 'services' => PortfolioService::all()->toArray(),
                 'catalogs' => PortfolioCatalog::all()->toArray(),
@@ -1291,21 +1291,22 @@ class CmsController extends Controller
     private function defaultNow(): array
     {
         return [
-            'updated_at' => '2026-12-19',
+            'updated_at' => '2026-12-27',
             'location' => 'Banjarmasin, Indonesia',
             'focus_en' => [
+                'Just shipped PanDeck — a 1.65 MB Rust + Tauri v2 Dynamic Island & Split-Pill Floating Dock for Windows 10/11 with 22 offline utilities.',
                 'Architecting full-stack Laravel & React web platforms with high Lighthouse/PageSpeed scores (90+ across all metrics).',
-                'Building automated WhatsApp & Telegram workflow integrations for business operations.',
-                'Open to full-time Software Engineer roles & selective freelance web/IoT projects.',
+                'Open to full-time Software Engineer roles & selective freelance web/desktop/IoT projects.',
             ],
             'focus_id' => [
+                'Baru saja merilis PanDeck — Dynamic Island & Split-Pill Floating Dock 1.65 MB berbasis Rust + Tauri v2 untuk Windows 10/11 dengan 22 alat harian offline.',
                 'Merancang platform web full-stack Laravel & React dengan skor Lighthouse/PageSpeed tinggi (90+ di semua metrik).',
-                'Membangun integrasi otomasi alur kerja WhatsApp & Telegram untuk operasional bisnis.',
-                'Terbuka untuk posisi full-time Software Engineer maupun proyek freelance web/IoT terpilih.',
+                'Terbuka untuk posisi full-time Software Engineer maupun proyek freelance web/desktop/IoT terpilih.',
             ],
             'changelog' => [
+                ['date' => '2026-12-27', 'title' => 'Released PanDeck (Rust + Tauri v2 + Win32 API) & highlighted as #1 Featured Case Study'],
+                ['date' => '2026-12-23', 'title' => 'Added 24h PageSpeed Benchmarks, Work Process, FAQ, /match, /track & /guestbook'],
                 ['date' => '2026-12-19', 'title' => 'Launched /resume, /now, /feed.xml & AI Chat Logs in CMS'],
-                ['date' => '2026-12-19', 'title' => 'Added Engineering Notes (/notes), Certificates Vault, Digital Card & Command Palette (⌘K)'],
                 ['date' => '2026-12-18', 'title' => 'Tuned Laravel + Vercel serverless cache to 94/96/100/100 PageSpeed'],
             ],
         ];
@@ -1314,6 +1315,19 @@ class CmsController extends Controller
     private function defaultNotes(): array
     {
         return [
+            [
+                'slug' => 'building-pandeck-windows-dynamic-island-rust-tauri-v2',
+                'tag' => 'DESKTOP // RUST + TAURI V2',
+                'published_at' => '2026-12-27',
+                'read_time' => '5 MIN READ',
+                'title_en' => 'Building PanDeck: A 1.65 MB Windows Dynamic Island & Dock with Rust + Tauri v2',
+                'title_id' => 'Membangun PanDeck: Dynamic Island & Dock Windows 1.65 MB dengan Rust + Tauri v2',
+                'excerpt_en' => 'Why I replaced heavy Electron overlays with a 1.65 MB Rust + Tauri v2 + Win32 API desktop companion featuring 22 offline utilities and Alt+Space global hotkey.',
+                'excerpt_id' => 'Mengapa saya memilih Rust + Tauri v2 + Win32 API untuk menghasilkan aplikasi Windows 1.65 MB super hemat RAM dengan 22 fitur offline dan hotkey Alt+Space.',
+                'content_en' => "## Why Rust + Tauri v2 Instead of Electron\nMany Windows dock and Dynamic Island clones bundle an entire Chromium runtime (100+ MB) and sit idle consuming hundreds of megabytes of RAM. By pairing a Rust backend with Tauri v2's native WebView2 shell and React + Tailwind CSS, **PanDeck** ships as a tiny **1.65 MB `.exe` installer**.\n\n### 1. Native Win32 API Integration\n- **Always-on-Top Floating Island & Split-Pill Dock**: Uses Win32 window styling for click-through transparency, smooth notch/island morphing, and global `Alt+Space` hotkey summoning.\n- **Zero-Cloud System Controls**: Hardware brightness, master volume, mic mute, Keep Awake, and sleep/shutdown timers execute natively in Rust.\n\n### 2. 22 Daily Offline Utilities in One Pill\n- **Media & Synced Lyrics**: Real-time Spotify/YouTube Music detection with `-0.5s / +0.5s` lyric tempo offset.\n- **Local PDF & Image Tools**: Merge PDFs, convert images to PDF, and compress files 100% locally without uploading anything.\n- **Sky-Arc Prayer Times & Weather**: 5 daily prayer times arc, 6-hour rain forecast chart, Pomodoro timer, and PanBot quick assistant.",
+                'content_id' => "## Mengapa Rust + Tauri v2, Bukan Electron?\nBanyak aplikasi dock dan Dynamic Island di Windows membawa runtime Chromium penuh (100+ MB) yang boros RAM. Dengan memadukan backend Rust, WebView2 bawaan Tauri v2, serta React + Tailwind CSS, **PanDeck** hanya berukuran **1.65 MB** untuk installer `.exe`-nya.\n\n### 1. Integrasi Native Win32 API\n- **Floating Island & Split-Pill Dock**: Memanfaatkan Win32 API agar animasi transisi *Dynamic / Notch*, transparansi, dan pemanggilan global hotkey `Alt+Space` terasa instan.\n- **Kontrol Sistem Tanpa Cloud**: Slider kecerahan layar, volume, mic mute, Keep Awake, hingga timer sleep/off dieksekusi langsung secara native.\n\n### 2. 22 Alat Harian 100% Offline\n- **Musik & Lirik Sinkron**: Deteksi Spotify/YouTube Music dengan koreksi tempo lirik `-0.5s / +0.5s`.\n- **Alat PDF & Gambar Lokal**: Gabung PDF, gambar ke PDF, dan kompresi file tanpa perlu upload ke server mana pun.\n- **Sky-Arc Sholat & Cuaca**: Kurva 5 waktu sholat, grafik hujan 6 jam, Pomodoro, serta PanBot.",
+                'published' => true,
+            ],
             [
                 'slug' => 'optimizing-laravel-vercel-pagespeed-all-green',
                 'tag' => 'PERFORMANCE // VERCEL',

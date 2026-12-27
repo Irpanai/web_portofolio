@@ -396,7 +396,8 @@ class AiChatController extends Controller
         $context = $this->buildPortfolioContext();
 
         $allKeywords = [
-            'laravel', 'php', 'mysql', 'sql', 'tidb', 'react', 'javascript', 'js', 'tailwind', 'css', 'html',
+            'laravel', 'php', 'mysql', 'sql', 'tidb', 'react', 'javascript', 'js', 'typescript', 'tailwind', 'css', 'html',
+            'rust', 'tauri', 'win32', 'desktop', 'windows', 'pandeck',
             'flutter', 'dart', 'mobile', 'android', 'python', 'flask', 'iot', 'esp32', 'fuzzy', 'mamdani',
             'rest', 'api', 'figma', 'ui', 'ux', 'design', 'git', 'github', 'vercel', 'ai', 'whatsapp', 'telegram',
             'fullstack', 'full-stack', 'backend', 'frontend', 'web', 'gis', 'leaflet', 'bnsp', 'cum laude',

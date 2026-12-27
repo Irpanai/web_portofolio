@@ -384,17 +384,25 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="portfolio-grid">
                 
                 @foreach($data['projects'] ?? [] as $index => $project)
+                @php $isSpotlight = $index === 0; @endphp
                 <!-- Project {{ $index + 1 }} -->
-                <div class="portfolio-card interactive-card dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-2xl overflow-hidden flex flex-col group shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" data-aos="fade-up" data-aos-delay="{{ ($index % 2) * 120 }}" data-category="{{ strtolower($project['category'] ?? 'web platform') }}">
-                    <div class="relative h-64 md:h-[340px] w-full overflow-hidden dark:bg-[#0a0a0a] bg-zinc-200 border-b dark:border-[#222] border-zinc-200">
-                        <img src="{{ $project['image'] }}" alt="{{ $project['title_en'] }}" loading="lazy" decoding="async" class="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700">
-                        <div class="absolute top-4 left-4 font-mono text-[10px] text-white tracking-wider z-10 drop-shadow-md">
-                            <div class="uppercase">{{ $project['top_label'] ?? 'ID: PRJ-' . sprintf('%02d', $index + 1) . ' // WEB' }}</div>
+                <div class="portfolio-card interactive-card {{ $isSpotlight ? 'md:col-span-2 md:grid md:grid-cols-12 border-emerald-500/35 dark:border-emerald-500/35' : 'flex flex-col' }} dark:bg-[#121212]/90 bg-white/90 border dark:border-white/15 border-black/10 rounded-2xl overflow-hidden group shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" data-aos="fade-up" data-aos-delay="{{ ($index % 2) * 120 }}" data-category="{{ strtolower($project['category'] ?? 'web platform') }}">
+                    <div class="relative {{ $isSpotlight ? 'md:col-span-7 h-64 sm:h-80 md:h-full min-h-[280px] md:border-r md:border-b-0' : 'h-64 md:h-[340px]' }} w-full overflow-hidden dark:bg-[#0a0a0a] bg-zinc-200 border-b dark:border-[#222] border-zinc-200">
+                        <img src="{{ $project['image'] }}" alt="{{ $project['title_en'] }}" loading="lazy" decoding="async" class="w-full h-full object-cover {{ $isSpotlight ? 'object-top group-hover:scale-[1.03]' : 'grayscale opacity-80 group-hover:grayscale-0 group-hover:scale-105' }} transition-all duration-700">
+                        <div class="absolute top-4 left-4 flex flex-wrap items-center gap-2 z-10">
+                            @if($isSpotlight)
+                            <span class="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 backdrop-blur-md shadow-lg">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                ★ LATEST RELEASE
+                            </span>
+                            @else
+                            <div class="font-mono text-[10px] text-white tracking-wider drop-shadow-md uppercase">{{ $project['top_label'] ?? 'ID: PRJ-' . sprintf('%02d', $index + 1) . ' // WEB' }}</div>
+                            @endif
                         </div>
                     </div>
-                    <div class="p-5 md:p-8 flex flex-col flex-grow">
+                    <div class="{{ $isSpotlight ? 'md:col-span-5' : '' }} p-5 md:p-8 flex flex-col flex-grow">
                         <div class="flex justify-between items-start mb-4">
-                            <div class="font-mono text-[10px] text-zinc-500 tracking-widest uppercase">{{ $project['category'] ?? 'WEB PLATFORM' }}</div>
+                            <div class="font-mono text-[10px] {{ $isSpotlight ? 'text-emerald-400' : 'text-zinc-500' }} tracking-widest uppercase">{{ $project['category'] ?? 'WEB PLATFORM' }}</div>
                             <div class="font-bold text-sm dark:text-zinc-300 text-zinc-700">{{ $project['year'] ?? '2024' }}</div>
                         </div>
                         <h3 class="text-2xl sm:text-3xl font-bold dark:text-white text-black mb-3 sm:mb-4">
@@ -406,18 +414,22 @@
                             <span class="lang-id">{{ $project['description_id'] ?? $project['description_en'] }}</span>
                         </p>
                         <div class="mt-auto flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 pt-2">
-                            <div class="flex gap-2 flex-wrap sm:max-w-[60%]">
+                            <div class="flex gap-2 flex-wrap {{ $isSpotlight ? '' : 'sm:max-w-[60%]' }}">
                                 @if(!empty($project['tags']))
                                     @foreach(explode(',', $project['tags']) as $tag)
                                     <span class="dark:bg-[#1a1a1a] bg-zinc-100 dark:text-zinc-300 text-zinc-700 font-mono text-[10px] px-3 py-1.5 rounded-full">{{ trim($tag) }}</span>
                                     @endforeach
                                 @endif
                             </div>
-                            <div class="flex gap-2 w-full sm:w-auto">
+                            <div class="flex gap-2 w-full sm:w-auto shrink-0">
                                 <a href="{{ !empty($project['id']) ? route('projects.show', $project['id']) : '#' }}" class="flex-1 sm:flex-initial justify-center whitespace-nowrap backdrop-blur-md dark:bg-emerald-500/20 bg-emerald-500/15 border border-emerald-500/40 dark:text-emerald-300 text-emerald-700 hover:bg-emerald-500/30 rounded-xl text-xs font-bold px-4 py-2.5 flex items-center gap-2 transition-all shadow-sm">
                                     CASE STUDY &rarr;
                                 </a>
-                                @if(!empty($project['action_icon']))
+                                @if($isSpotlight && !empty($project['link']) && $project['link'] !== '#')
+                                <a href="{{ $project['link'] }}" target="_blank" rel="noopener noreferrer" class="whitespace-nowrap dark:bg-white/[0.05] bg-black/[0.04] border dark:border-white/15 border-black/15 rounded-xl dark:text-zinc-200 text-zinc-800 hover:border-emerald-500/40 text-xs font-bold px-4 py-2.5 flex items-center justify-center gap-1.5 transition-colors shrink-0">
+                                    LIVE &nearr;
+                                </a>
+                                @elseif(!empty($project['action_icon']))
                                 <a href="{{ $project['link'] }}" target="_blank" rel="noopener noreferrer" aria-label="Open external project link" class="dark:bg-[#1a1a1a] bg-zinc-100 border dark:border-white/10 border-black/10 rounded-xl dark:text-zinc-300 text-zinc-700 dark:hover:text-white hover:text-black px-3 py-2.5 flex items-center justify-center transition-colors shrink-0">
                                     {!! $project['action_icon'] !!}
                                 </a>
