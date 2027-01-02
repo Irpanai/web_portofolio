@@ -397,7 +397,7 @@ class AiChatController extends Controller
 
         $allKeywords = [
             'laravel', 'php', 'mysql', 'sql', 'tidb', 'react', 'javascript', 'js', 'typescript', 'tailwind', 'css', 'html',
-            'rust', 'tauri', 'win32', 'desktop', 'windows', 'pandeck',
+            'rust', 'tauri', 'win32', 'desktop', 'windows', 'pandeck', 'playsora', 'pwa', 'audio', 'dsp',
             'flutter', 'dart', 'mobile', 'android', 'python', 'flask', 'iot', 'esp32', 'fuzzy', 'mamdani',
             'rest', 'api', 'figma', 'ui', 'ux', 'design', 'git', 'github', 'vercel', 'ai', 'whatsapp', 'telegram',
             'fullstack', 'full-stack', 'backend', 'frontend', 'web', 'gis', 'leaflet', 'bnsp', 'cum laude',

@@ -1253,7 +1253,7 @@ class CmsController extends Controller
             return array_merge($settings, [
                 'stats' => PortfolioStat::all()->toArray(),
                 'skills' => PortfolioSkill::all()->toArray(),
-                'projects' => PortfolioProject::orderByRaw("CASE WHEN title_en LIKE '%PanDeck%' THEN 0 ELSE 1 END, id ASC")->get()->toArray(),
+                'projects' => PortfolioProject::orderByRaw("CASE WHEN title_en LIKE '%PlaySora%' THEN 0 WHEN title_en LIKE '%PanDeck%' THEN 1 ELSE 2 END, id ASC")->get()->toArray(),
                 'experiences' => PortfolioExperience::all()->toArray(),
                 'services' => PortfolioService::all()->toArray(),
                 'catalogs' => PortfolioCatalog::all()->toArray(),
@@ -1291,23 +1291,23 @@ class CmsController extends Controller
     private function defaultNow(): array
     {
         return [
-            'updated_at' => '2026-12-27',
+            'updated_at' => '2027-01-02',
             'location' => 'Banjarmasin, Indonesia',
             'focus_en' => [
-                'Just shipped PanDeck — a 1.65 MB Rust + Tauri v2 Dynamic Island & Split-Pill Floating Dock for Windows 10/11 with 22 offline utilities.',
-                'Architecting full-stack Laravel & React web platforms with high Lighthouse/PageSpeed scores (90+ across all metrics).',
+                'Just launched PlaySora — a fluid glassmorphism music player for Windows (1.9 MB Rust + Tauri v2), Web & Mobile PWA with Liquid Lyrics and 10-band Web Audio DSP.',
+                'Maintaining PanDeck — a 1.65 MB Rust + Tauri v2 Dynamic Island & Split-Pill Floating Dock for Windows 10/11.',
                 'Open to full-time Software Engineer roles & selective freelance web/desktop/IoT projects.',
             ],
             'focus_id' => [
-                'Baru saja merilis PanDeck — Dynamic Island & Split-Pill Floating Dock 1.65 MB berbasis Rust + Tauri v2 untuk Windows 10/11 dengan 22 alat harian offline.',
-                'Merancang platform web full-stack Laravel & React dengan skor Lighthouse/PageSpeed tinggi (90+ di semua metrik).',
+                'Baru saja merilis PlaySora — pemutar musik fluid glassmorphism untuk Windows (1.9 MB Rust + Tauri v2), Web & Mobile PWA dengan Liquid Lyrics dan 10-band Web Audio DSP.',
+                'Mengembangkan PanDeck — Dynamic Island & Split-Pill Floating Dock 1.65 MB berbasis Rust + Tauri v2 untuk Windows 10/11.',
                 'Terbuka untuk posisi full-time Software Engineer maupun proyek freelance web/desktop/IoT terpilih.',
             ],
             'changelog' => [
-                ['date' => '2026-12-27', 'title' => 'Released PanDeck (Rust + Tauri v2 + Win32 API) & highlighted as #1 Featured Case Study'],
+                ['date' => '2027-01-02', 'title' => 'Launched PlaySora (Rust + Tauri v2 + Web Audio DSP + PWA) as #1 Featured Case Study'],
+                ['date' => '2026-12-27', 'title' => 'Released PanDeck (Rust + Tauri v2 + Win32 API) & highlighted in Portfolio'],
                 ['date' => '2026-12-23', 'title' => 'Added 24h PageSpeed Benchmarks, Work Process, FAQ, /match, /track & /guestbook'],
                 ['date' => '2026-12-19', 'title' => 'Launched /resume, /now, /feed.xml & AI Chat Logs in CMS'],
-                ['date' => '2026-12-18', 'title' => 'Tuned Laravel + Vercel serverless cache to 94/96/100/100 PageSpeed'],
             ],
         ];
     }
@@ -1315,6 +1315,19 @@ class CmsController extends Controller
     private function defaultNotes(): array
     {
         return [
+            [
+                'slug' => 'building-playsora-music-player-tauri-v2-web-audio-dsp',
+                'tag' => 'AUDIO // TAURI V2 + WEB AUDIO DSP',
+                'published_at' => '2027-01-02',
+                'read_time' => '5 MIN READ',
+                'title_en' => 'Building PlaySora: Fluid Glassmorphism Music Player with Tauri v2 & Web Audio DSP',
+                'title_id' => 'Membangun PlaySora: Pemutar Musik Fluid Glassmorphism dengan Tauri v2 & Web Audio DSP',
+                'excerpt_en' => 'How I engineered a 1.9 MB Windows desktop + Mobile PWA music player featuring Liquid Synced Lyrics, live guitar chords, 10-band EQ, Karaoke mode, and real-time Listen-Together rooms.',
+                'excerpt_id' => 'Cara saya merancang pemutar musik Windows (1.9 MB) dan Mobile PWA lengkap dengan Liquid Synced Lyrics, chord gitar live, Equalizer 10-Band, Mode Karaoke, dan Room Dengar Bersama.',
+                'content_en' => "## Unified Web + 1.9 MB Desktop Shell\n**PlaySora** (`playsora.web.id`) delivers a single fluid glassmorphism experience across Web, Mobile PWA, and Windows 10/11 desktop. By wrapping the web engine inside **Rust + Tauri v2**, the Windows `.exe` installer weighs only **~1.9 MB** with System Tray support and automatic OTA web updates.\n\n### 1. Web Audio API Studio DSP\n- **10-Band Equalizer & Presets**: Real-time BiquadFilter chain supporting Bass Boost, 8D Spatial Audio, Hall Reverb, Slowed + Reverb, Audio Normalization, and Auto-DJ Crossfade.\n- **Karaoke Vocal Suppression**: Phase-inversion stereo processing to attenuate lead vocals directly in the browser.\n\n### 2. Liquid Synced Lyrics & Live Chords\n- **Kinetic Typography & Auto-Translation**: Line-by-line synced lyrics with seek-on-click, Indonesian translation, and PNG Lyric Quote Card export (`1:1`, `4:5`, `9:16`).\n- **Live Guitar Chord Diagrams**: Tempo-synced chord progression with interactive fret fingerings.\n\n### 3. Real-Time Listen-Together Rooms\n- Multi-device account sync, collaborative queues, Live Radio, and room codes so friends can listen in sync across Desktop and Mobile.",
+                'content_id' => "## Satu Mesin untuk Web, PWA & Desktop 1.9 MB\n**PlaySora** (`playsora.web.id`) menghadirkan antarmuka *fluid glassmorphism* yang konsisten di Web, Mobile PWA, dan Windows 10/11. Dengan membungkusnya menggunakan **Rust + Tauri v2**, installer `.exe` Windows-nya hanya berukuran **~1.9 MB** lengkap dengan System Tray dan pembaruan otomatis.\n\n### 1. Mesin Audio Studio (Web Audio DSP)\n- **Equalizer 10-Band & Efek**: Rantai filter audio real-time untuk Bass Boost, 8D Spatial Audio, Hall Reverb, Slowed + Reverb, Normalisasi Audio, serta Auto-DJ Crossfade.\n- **Mode Karaoke**: Peredaman vokal utama langsung di sisi klien.\n\n### 2. Liquid Synced Lyrics & Chord Gitar Live\n- **Lirik Kinetik & Terjemahan**: Klik baris lirik untuk melompat ke bagian lagu, terjemahan instan ke Bahasa Indonesia, serta ekspor Kartu Kutipan Lirik PNG (`1:1`, `4:5`, `9:16`).\n- **Diagram Chord Gitar**: Deteksi chord otomatis lengkap dengan posisi jari.\n\n### 3. Room Dengar Bersama Real-Time\n- Sinkronisasi akun, lagu, lirik, dan antrean kolaboratif antar Windows Desktop dan Mobile PWA.",
+                'published' => true,
+            ],
             [
                 'slug' => 'building-pandeck-windows-dynamic-island-rust-tauri-v2',
                 'tag' => 'DESKTOP // RUST + TAURI V2',
